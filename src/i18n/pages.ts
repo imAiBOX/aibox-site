@@ -688,8 +688,11 @@ const en = {
       getKey: 'Get a key',
       sharedWith: 'The same key works for {count} other apps here.',
       writtenTo: 'Configuration path from the catalog',
+      /** TokensHubs 卡片说明（支持 openrouter 的应用在卡片区头部插卡；en/zh 成对） */
+      tokensHubsDesc: 'OpenAI- and Anthropic-compatible API — one key for 49 models, pay-per-use credits.',
       names: {
         openrouter: 'OpenRouter',
+        TokensHubs: 'TokensHubs',
         anthropic: 'Anthropic (Claude)',
         openai: 'OpenAI',
         google: 'Google AI Studio',
@@ -1418,8 +1421,11 @@ const zh: PagesDict = {
       getKey: '去拿 key',
       sharedWith: '同一个 key 在这里还能用于另外 {count} 个应用。',
       writtenTo: '目录记录的配置路径',
+      /** TokensHubs 卡片说明（支持 openrouter 的应用在卡片区头部插卡；en/zh 成对） */
+      tokensHubsDesc: 'OpenAI / Anthropic 兼容接口，一个 key 通吃 49 个模型，按量计费。',
       names: {
         openrouter: 'OpenRouter',
+        TokensHubs: 'TokensHubs',
         anthropic: 'Anthropic（Claude）',
         openai: 'OpenAI',
         google: 'Google AI Studio',

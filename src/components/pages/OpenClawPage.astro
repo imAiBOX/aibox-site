@@ -15,6 +15,8 @@ interface Props {
 }
 const { lang } = Astro.props;
 const c = pt(lang).openclaw;
+// TokensHubs 卡片说明：与通用落地页共用同一 i18n key（landing.providers）
+const tokensHubsDesc = pt(lang).landing.providers.tokensHubsDesc;
 
 const [detail, registry] = await Promise.all([fetchAppDetail('openclaw'), fetchRegistry()]);
 const app = registry.apps.find((a) => a.id === 'openclaw');
@@ -78,13 +80,40 @@ const keyUrl = (id: string) => detail.providers?.find((p) => p.id === id)?.getKe
  * 「一个 key 通吃」：openclaw 支持的某个 key 服务商，还被多少个应用共用？
  * 数据源：registry index 每个条目的 `keyProviders`（与通用落地页、桌面端同一份口径）。
  */
+const sharedCountFor = (pid: string) =>
+  registry.apps.filter((a) => a.id !== 'openclaw' && (a.keyProviders ?? []).includes(pid)).length;
 const keyCoverage = (detail.providers ?? [])
   .filter((p) => p.authType === 'api-key')
   .map((p) => ({
     id: p.id,
-    count: registry.apps.filter((a) => a.id !== 'openclaw' && (a.keyProviders ?? []).includes(p.id)).length,
+    count: sharedCountFor(p.id),
   }))
   .sort((a, b) => b.count - a.count);
+
+/**
+ * TokensHubs 插卡（C 总拍板）：凡是支持 openrouter 的应用，卡片区头部一律露出 TokensHubs——
+ * 排第一、与其它路径卡完全同款（不标推荐、不加任何特殊样式）。
+ * 条件与交叉推荐同源：registry index 里 openclaw 的 keyProviders。
+ */
+const pathCards = c.config.paths.map((p) => ({
+  ...p,
+  sharedCount: keyCoverage.find((k) => k.id === p.id)?.count ?? 0,
+  getKeyUrl: keyUrl(p.id),
+}));
+if ((app?.keyProviders ?? []).includes('openrouter')) {
+  pathCards.unshift({
+    id: 'TokensHubs',
+    name: 'TokensHubs',
+    tag: '',
+    rebate: '',
+    why: tokensHubsDesc,
+    steps: [],
+    keyHint: '',
+    note: '',
+    sharedCount: sharedCountFor('TokensHubs'),
+    getKeyUrl: 'https://tokenshubs.com',
+  });
+}
 const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
 ---
 
@@ -251,31 +280,33 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
     <h3 class="mt-12 mb-6 font-[family-name:var(--font-display)] text-2xl font-semibold text-aibox-cream">{c.config.getKeyH}</h3>
     <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
       {
-        c.config.paths.map((p) => (
+        pathCards.map((p) => (
           <article class="relative flex flex-col gap-3 border border-aibox-line bg-aibox-raised p-5" style="border-radius:4px">
             {p.tag && <span class="badge badge-green absolute right-4 top-4">{p.tag}</span>}
             <h4 class="m-0 pr-24 font-[family-name:var(--font-display)] text-lg font-semibold text-aibox-cream">{p.name}</h4>
             <p class="m-0 text-sm text-aibox-text2">{p.why}</p>
-            <p class="m-0 font-mono text-xs text-aibox-info">{p.keyHint}</p>
-            <ol class="m-0 list-none gap-2 p-0 text-sm text-aibox-text1">
-              {p.steps.map((s, i) => (
-                <li class="mb-2 flex gap-2">
-                  <span class="font-mono text-aibox-green">{i + 1}.</span>
-                  <span>{s}</span>
-                </li>
-              ))}
-            </ol>
+            {p.keyHint && <p class="m-0 font-mono text-xs text-aibox-info">{p.keyHint}</p>}
+            {p.steps.length > 0 && (
+              <ol class="m-0 list-none gap-2 p-0 text-sm text-aibox-text1">
+                {p.steps.map((s, i) => (
+                  <li class="mb-2 flex gap-2">
+                    <span class="font-mono text-aibox-green">{i + 1}.</span>
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
             {p.rebate && <p class="m-0 text-xs text-aibox-text2">{p.rebate}</p>}
             {p.note && <p class="m-0 border-l-2 border-aibox-info pl-2 text-xs text-aibox-text2">{p.note}</p>}
-            {keyCoverage.find((k) => k.id === p.id)?.count ? (
+            {p.sharedCount ? (
               <p class="m-0 text-xs leading-relaxed text-aibox-green">
-                {c.config.sharedWith.replace('{count}', String(keyCoverage.find((k) => k.id === p.id)!.count))}
+                {c.config.sharedWith.replace('{count}', String(p.sharedCount))}
               </p>
             ) : null}
-            {keyUrl(p.id) && (
+            {p.getKeyUrl && (
               <a
                 class="mt-auto inline-flex items-center gap-1 font-mono text-xs text-aibox-info no-underline hover:text-aibox-green"
-                href={keyUrl(p.id)}
+                href={p.getKeyUrl}
                 rel="noopener noreferrer nofollow"
                 target="_blank"
               >

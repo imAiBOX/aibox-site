@@ -79,6 +79,37 @@ const providerName = (pid: string): string => (c.providers.names as Record<strin
 const providerAuth = (p: { authType?: string }): string =>
   p.authType === 'local' ? c.providers.local : p.authType === 'oauth' ? c.providers.oauth : c.providers.apiKey;
 
+/**
+ * TokensHubs 插卡（C 总拍板）：凡是支持 openrouter 的应用，卡片区头部一律露出 TokensHubs——
+ * 排第一、与其它 provider 卡片完全同款（不标推荐、不加任何特殊样式）。
+ * 条件与交叉推荐同源：registry index 里该应用的 keyProviders。
+ */
+const showTokensHubs = registry.apps.some((a) => a.id === id && (a.keyProviders ?? []).includes('openrouter'));
+
+/** 归一化卡片：既有 provider 与 TokensHubs 共用同一段模板，保证样式逐字一致 */
+type ProviderCard = {
+  name: string;
+  desc: string;
+  configTarget?: string;
+  sharedCount: number;
+  getKeyUrl?: string;
+};
+const providerCards: ProviderCard[] = providers.map((p) => ({
+  name: providerName(p.id),
+  desc: providerAuth(p),
+  configTarget: p.configTarget,
+  sharedCount: p.authType === 'api-key' ? sharedAppsFor(p.id).length : 0,
+  getKeyUrl: p.authType === 'local' ? undefined : p.getKeyUrl,
+}));
+if (showTokensHubs) {
+  providerCards.unshift({
+    name: 'TokensHubs',
+    desc: c.providers.tokensHubsDesc,
+    sharedCount: sharedAppsFor('TokensHubs').length,
+    getKeyUrl: 'https://tokenshubs.com',
+  });
+}
+
 // —— SEO ——
 const title = lang === 'zh' ? `${appName} 安装教程 - 不会命令行也能装好 | aibox.im` : `${appName} install & setup guide | aibox.im`;
 const rawDesc =
@@ -338,21 +369,21 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
         <h2 class="h-section m-0 mb-4">{c.providers.heading}</h2>
         <p class="m-0 max-w-3xl text-aibox-text2">{c.providers.lede}</p>
         <div class="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-          {providers.map((p) => (
+          {providerCards.map((p) => (
             <article class="relative flex flex-col gap-3 border border-aibox-line bg-aibox-raised p-5" style="border-radius:4px">
-              <h4 class="m-0 font-[family-name:var(--font-display)] text-lg font-semibold text-aibox-cream">{providerName(p.id)}</h4>
-              <p class="m-0 text-sm text-aibox-text2">{providerAuth(p)}</p>
+              <h4 class="m-0 font-[family-name:var(--font-display)] text-lg font-semibold text-aibox-cream">{p.name}</h4>
+              <p class="m-0 text-sm text-aibox-text2">{p.desc}</p>
               {p.configTarget && (
                 <p class="mono-block m-0 break-all border border-aibox-line bg-aibox-bg p-2 font-mono text-xs text-aibox-info" style="border-radius:4px">
                   {p.configTarget}
                 </p>
               )}
-              {p.authType === 'api-key' && sharedAppsFor(p.id).length > 0 && (
+              {p.sharedCount > 0 && (
                 <p class="m-0 text-xs leading-relaxed text-aibox-green">
-                  {c.providers.sharedWith.replace('{count}', String(sharedAppsFor(p.id).length))}
+                  {c.providers.sharedWith.replace('{count}', String(p.sharedCount))}
                 </p>
               )}
-              {p.getKeyUrl && p.authType !== 'local' && (
+              {p.getKeyUrl && (
                 <a
                   class="mt-auto inline-flex items-center gap-1 font-mono text-xs text-aibox-info no-underline hover:text-aibox-green"
                   href={p.getKeyUrl}
