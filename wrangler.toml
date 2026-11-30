@@ -1,6 +1,10 @@
 # Cloudflare Pages project config (direct upload mode).
-# KV retired 2026-11-27 (launch-readiness task 7): the stats namespace and its
-# keys were purged; stats/dl counting has been disabled since v0.1.22. Do not
-# re-add a kv_namespaces binding unless a live consumer exists.
+# /api/stats 匿名浏览计数：KV 每日 1000 写上限 → 函数内聚合 flush（functions/api/stats.ts）。
+# 注意：该 namespace 曾于 2026-11-27 清空退役——若已删除需在 dashboard 重建并更新 id；
+# binding 缺失时端点优雅降级为仅 isolate 内存计数（不报错、不阻塞页面）。
 name = "aibox-site"
 pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "stats"
+id = "04ca07e634b941df89a0b9c6c5543a38"

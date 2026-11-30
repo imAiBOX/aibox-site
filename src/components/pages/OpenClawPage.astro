@@ -1,6 +1,6 @@
 ---
 // OpenClaw 落地页（en/zh 共用）—— SEO 主力页：
-// hero 超大字 + 🦞 记忆点 + 系统要求(registry runtime) + 安装三步 + CONFIG 六路径网页版
+// hero 超大字 + 🦞 记忆点 + 系统要求(registry runtime) + 安装三步 + CONFIG 多路径网页版
 // + FAQ(FAQPage JSON-LD) + 更新日志(registry) + 反馈入口
 // 结构化数据：SoftwareApplication + FAQPage（语法按 Google Rich RequirementsTest）
 import StatsBadge from '../StatsBadge.astro';
@@ -43,10 +43,7 @@ const statusLabel: Record<string, string> = {
 // —— SEO 标题模板 ——
 const title =
   lang === 'zh' ? 'OpenClaw 安装教程 2026 - 不会命令行也能装好 | aibox.im' : 'OpenClaw install guide 2026 - set it up without the terminal | aibox.im';
-const description =
-  lang === 'zh'
-    ? 'OpenClaw 中文安装教程：三步装好，API key 配置六条路径（OpenRouter/Anthropic/OpenAI/Google/Claude 订阅/本地 Ollama），附系统要求、版本与常见问题。'
-    : 'OpenClaw install guide: three steps to install, API key setup in six paths (OpenRouter, Anthropic, OpenAI, Google AI Studio, Claude subscription, local Ollama), system requirements and FAQ.';
+// description 在下方 pathCards 组装后再算：路径条数取实际卡片数（含 TokensHubs 插卡），不写死数字
 
 // —— JSON-LD ①：SoftwareApplication（版本/类目/系统取自 registry app.json）——
 const softwareLd = {
@@ -115,6 +112,11 @@ if ((app?.keyProviders ?? []).includes('openrouter')) {
   });
 }
 const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
+// —— SEO description：条数与列举均取 pathCards 实际长度/名称，与页面卡片永远一致 ——
+const description =
+  lang === 'zh'
+    ? `OpenClaw 中文安装教程：三步装好，API key 配置 ${pathCards.length} 条路径（${pathCards.map((p) => p.name).join('/')}），附系统要求、版本与常见问题。`
+    : `OpenClaw install guide: three steps to install, API key setup in ${pathCards.length} paths (${pathCards.map((p) => p.name).join(', ')}), system requirements and FAQ.`;
 ---
 
 <BaseLayout lang={lang} title={title} description={description} jsonLd={[softwareLd, faqLd]}>
@@ -255,9 +257,9 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
 
   <div class="mx-auto max-w-6xl px-5"><PixelRule length={32} every={4} /></div>
 
-  <!-- ============ CONFIG 六路径网页版教程（SEO 目标词：openclaw api key 配置） ============ -->
+  <!-- ============ CONFIG 多路径网页版教程（SEO 目标词：openclaw api key 配置） ============ -->
   <section class="mx-auto max-w-6xl px-5 py-14" id="config">
-    <h2 class="h-section m-0 mb-4">{c.config.heading}</h2>
+    <h2 class="h-section m-0 mb-4">{c.config.heading.replace('{count}', String(pathCards.length))}</h2>
     <p class="m-0 max-w-3xl text-aibox-text2">{c.config.lede}</p>
 
     <!-- AiBOX 自动写入提示 + key 安全三条 + 写到哪 -->
@@ -276,7 +278,7 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
       </div>
     </div>
 
-    <!-- 六路径卡片：等宽等权重（S5 视觉要点；推荐=右上角小标签不变色） -->
+    <!-- 路径卡片：等宽等权重（S5 视觉要点；推荐=右上角小标签不变色） -->
     <h3 class="mt-12 mb-6 font-[family-name:var(--font-display)] text-2xl font-semibold text-aibox-cream">{c.config.getKeyH}</h3>
     <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
       {

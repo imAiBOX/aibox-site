@@ -133,11 +133,15 @@ const en = {
 
   privacy: {
     title: 'Privacy',
-    lede: 'The short version: the website does not collect visitor analytics or persistent identifiers.',
+    lede: 'The short version: only anonymous view counts — no cookies, no persistent identifiers, no personal data.',
     blocks: [
       {
         h: 'This website',
-        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. App view/install counters and download redirect counters are disabled; the old stats endpoint returns no counters and accepts legacy event requests as no-ops. Cloudflare may process standard request logs for operations and security. Download links open GitHub, which handles those requests under its own privacy policy.',
+        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. App view counters are anonymous (see below); download redirect counters remain disabled. Cloudflare may process standard request logs for operations and security. Download links open GitHub, which handles those requests under its own privacy policy.',
+      },
+      {
+        h: 'Anonymous view counts',
+        p: 'Each app page shows a view counter. Counting is anonymous: we store only the app id and the event type (“view”) — no IP address, no user agent, no cookies, no personal identifiers. It exists purely to show how often each app page has been opened.',
       },
       {
         h: 'Your API key',
@@ -346,7 +350,7 @@ const en = {
       done: 'Installed until it works.',
     },
     config: {
-      heading: 'API key setup — six paths',
+      heading: 'API key setup — {count} paths',
       lede: 'An API key (a long password that proves the request is really from you) is what lets OpenClaw talk to a model provider. Pick whichever path fits you.',
       autoNote: 'Installing through AiBOX does this step for you automatically — this page is for people who want to do it by hand.',
       safetyH: 'Three rules for your key',
@@ -876,11 +880,15 @@ const zh: PagesDict = {
 
   privacy: {
     title: '隐私说明',
-    lede: '一句话：官网不收集访客统计，也不设置持久访客标识。',
+    lede: '一句话：只做匿名浏览计数——无 Cookie、无持久访客标识、不记个人身份信息。',
     blocks: [
       {
         h: '这个网站',
-        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。应用浏览/安装计数和下载跳转计数均已关闭；旧统计接口不返回历史计数，收到旧版上报也只作空操作。Cloudflare 可能为运维和安全处理标准请求日志。使用下载链接时，GitHub 会按其自身的隐私政策处理下载请求。',
+        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。应用浏览计数为匿名计数（见下），下载跳转计数仍保持关闭。Cloudflare 可能为运维和安全处理标准请求日志。使用下载链接时，GitHub 会按其自身的隐私政策处理下载请求。',
+      },
+      {
+        h: '匿名浏览计数',
+        p: '每个应用页展示一个浏览量。计数是匿名的：只存应用 id 和事件类型（view）——不记录 IP、UA、Cookie 或任何个人身份信息，只为展示每个应用页被打开过多少次。',
       },
       {
         h: '你的 API key',
@@ -1079,7 +1087,7 @@ const zh: PagesDict = {
       done: '装到能用为止',
     },
     config: {
-      heading: 'API key 配置（六条路径）',
+      heading: 'API key 配置（{count} 条路径）',
       lede: 'API key（一串密码，证明请求确实来自你）是 OpenClaw 跟大模型服务商对话的凭证。挑一条适合你的路走。',
       autoNote: '用 AiBOX 装完会自动帮你写好这一步——这一页是给想手动配置的人。',
       safetyH: 'key 安全三条',

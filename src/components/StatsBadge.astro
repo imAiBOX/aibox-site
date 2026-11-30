@@ -1,16 +1,71 @@
 ---
-// 统计已暂停：保留中性提示，不读取或上报访客统计。
+// 计数徽章：构建/渲染期只输出静态降级文案「统计已暂停/Stats paused」——统计失败绝不影响页面。
+// 页面加载后（组件 <script>，零框架）：appId 存在时每会话上报一次 view，再拉取该应用
+// 浏览量并以千分位填充；请求失败/无数据保持降级文案。目录页传 appId=undefined 只展示不上报。
 interface Props {
-  appId: string;
-  /** 打开应用页面时上报一次 view（目录页传 undefined 只展示不上报） */
+  /** 应用 id（registry 白名单内）；目录页传 undefined 只展示不上报 */
+  appId?: string;
+  /** 徽章降级文案语言（zh/en） */
   lang?: string;
 }
 const { appId, lang = 'en' } = Astro.props;
+const fallback = lang === 'zh' ? '统计已暂停' : 'Stats paused';
 ---
 <span
   class="stats-badge font-mono text-[10px] text-aibox-text2 opacity-70"
   data-stats-app={appId}
   aria-live="polite"
 >
-  <span class="stats-val">{lang === 'zh' ? '统计已暂停' : 'Stats paused'}</span>
+  <span class="stats-val">{fallback}</span>
 </span>
+
+<script>
+  // 客户端：每会话每应用上报一次 view（sessionStorage 去重）→ 拉计数 → 千分位填充。
+  // 任何失败都保持服务端渲染的降级文案，绝不影响页面。
+  const beaconKey = (id: string): string => `aibox-view:${id}`;
+
+  const reportView = (id: string): void => {
+    try {
+      if (sessionStorage.getItem(beaconKey(id))) return; // 每页每会话一次
+      sessionStorage.setItem(beaconKey(id), '1');
+      const payload = JSON.stringify({ appId: id, event: 'view' });
+      // sendBeacon 不阻塞页面卸载；不支持时退回 keepalive fetch
+      if (navigator.sendBeacon?.('/api/stats', new Blob([payload], { type: 'application/json' }))) return;
+      void fetch('/api/stats', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      /* 静默：统计失败不影响页面 */
+    }
+  };
+
+  const loadViews = async (id: string): Promise<number | null> => {
+    try {
+      const res = await fetch(`/api/stats?appId=${encodeURIComponent(id)}`, { headers: { accept: 'application/json' } });
+      if (!res.ok) return null;
+      const body = (await res.json()) as { views?: unknown };
+      return typeof body.views === 'number' && Number.isFinite(body.views) ? body.views : null;
+    } catch {
+      return null; // 离线/失败 → 保持「统计已暂停」降级文案
+    }
+  };
+
+  const run = async (): Promise<void> => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-stats-app]'));
+    const ids = [...new Set(els.map((el) => el.dataset.statsApp).filter((id): id is string => !!id))];
+    for (const id of ids) {
+      reportView(id);
+      const views = await loadViews(id);
+      if (views === null) continue; // 无数据/失败 → 降级文案
+      const label = views.toLocaleString('en-US'); // 千分位：1,234
+      for (const el of els.filter((e) => e.dataset.statsApp === id)) {
+        const val = el.querySelector<HTMLElement>('.stats-val');
+        if (val) val.textContent = label;
+      }
+    }
+  };
+  void run();
+</script>
