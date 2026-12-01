@@ -425,6 +425,17 @@ const en = {
           note: 'AiBOX does not support this path yet — set it up manually for now.',
         },
       ],
+      /** TokensHubs 路径卡（产品拍板）：en/zh 成对，openclaw 页「去哪弄 key」区插卡用 */
+      tokensHubsPath: {
+        tag: 'Recommended',
+        why: 'One key for 49 models across Claude, GPT, Gemini and more — OpenAI- and Anthropic-compatible relay, credit-based, top up via USDT/WeChat/Alipay.',
+        steps: [
+          'Sign up or log in at tokenshubs.com/login.',
+          'Top up on the Recharge page — USDT (TRC20), WeChat and Alipay accepted.',
+          'Open the API keys page, press “New key”, and copy the string starting with sk-TH-.',
+        ],
+        keyHint: 'Starts with sk-TH-…',
+      },
     },
     faq: {
       heading: 'FAQ',
@@ -1162,6 +1173,17 @@ const zh: PagesDict = {
           note: 'AiBOX 暂未支持这条路，先手动配置。',
         },
       ],
+      /** TokensHubs 路径卡（产品拍板）：en/zh 成对，openclaw 页「去哪弄 key」区插卡用 */
+      tokensHubsPath: {
+        tag: '推荐',
+        why: 'OpenAI 与 Anthropic 双兼容的中继平台，一个 key 通吃 49 个模型（Claude/GPT/Gemini 等），按量计费，支持人民币充值。',
+        steps: [
+          '打开 tokenshubs.com/login 注册或登录。',
+          '到 Recharge 页充值——支持 USDT(TRC20)、微信、支付宝。',
+          '到 API keys 页点「New key」，复制以 sk-TH- 开头的那串字符。',
+        ],
+        keyHint: '开头是 sk-TH-…',
+      },
     },
     faq: {
       heading: '常见问题',

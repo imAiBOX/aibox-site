@@ -105,6 +105,10 @@ if (showTokensHubs) {
   providerCards.unshift({
     name: 'TokensHubs',
     desc: c.providers.tokensHubsDesc,
+    // 写入位置跟随该页 openrouter（无则第一个 api-key 服务商），保证文字框与相邻卡一致
+    configTarget:
+      providers.find((p) => p.id === 'openrouter')?.configTarget ??
+      providers.find((p) => p.authType === 'api-key')?.configTarget,
     sharedCount: sharedAppsFor('TokensHubs').length,
     getKeyUrl: 'https://tokenshubs.com',
   });

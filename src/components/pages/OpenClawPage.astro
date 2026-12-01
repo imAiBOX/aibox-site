@@ -15,8 +15,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const c = pt(lang).openclaw;
-// TokensHubs 卡片说明：与通用落地页共用同一 i18n key（landing.providers）
-const tokensHubsDesc = pt(lang).landing.providers.tokensHubsDesc;
 
 const [detail, registry] = await Promise.all([fetchAppDetail('openclaw'), fetchRegistry()]);
 const app = registry.apps.find((a) => a.id === 'openclaw');
@@ -89,7 +87,7 @@ const keyCoverage = (detail.providers ?? [])
 
 /**
  * TokensHubs 插卡（C 总拍板）：凡是支持 openrouter 的应用，卡片区头部一律露出 TokensHubs——
- * 排第一、与其它路径卡完全同款（不标推荐、不加任何特殊样式）。
+ * 排第一、与其它路径卡完全同款（带推荐标，其余字段对齐其它路径卡）。
  * 条件与交叉推荐同源：registry index 里 openclaw 的 keyProviders。
  */
 const pathCards = c.config.paths.map((p) => ({
@@ -101,11 +99,11 @@ if ((app?.keyProviders ?? []).includes('openrouter')) {
   pathCards.unshift({
     id: 'TokensHubs',
     name: 'TokensHubs',
-    tag: '',
+    tag: c.config.tokensHubsPath.tag,
     rebate: '',
-    why: tokensHubsDesc,
-    steps: [],
-    keyHint: '',
+    why: c.config.tokensHubsPath.why,
+    steps: c.config.tokensHubsPath.steps,
+    keyHint: c.config.tokensHubsPath.keyHint,
     note: '',
     sharedCount: sharedCountFor('TokensHubs'),
     getKeyUrl: 'https://tokenshubs.com',
