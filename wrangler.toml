@@ -1,5 +1,7 @@
 # Cloudflare Pages project config (direct upload mode).
 # /api/stats 匿名浏览计数：KV 每日 1000 写上限 → 函数内聚合 flush（functions/api/stats.ts）。
+# /api/restore-events 还原事件匿名计数：共用本 binding（键前缀 restore:，7 天 TTL，
+# 每日 200 写硬上限 → 429；见 functions/api/restore-events.ts）。
 # 旧 namespace 04ca07e6… 于 2026-11-27 退役删除（部署期 binding 校验会直接失败，非运行时降级）→
 # 2026-11-30 重建为 aibox-stats（2c59d227…）。binding 若失效，部署会报 not found。
 name = "aibox-site"

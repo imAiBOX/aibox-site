@@ -1,6 +1,10 @@
 # Daily free-tier usage check: fetch Cloudflare usage, compare against alert
 # thresholds, open an issue (label usage-alert) when a threshold is exceeded and
 # no issue for that metric exists today. Credentials come from repo secrets only.
+# Second job: restore-events aggregation — reads yesterday's anonymous restore
+# counts from the public read-only endpoint and opens an issue (label
+# restore-alert) only when over baseline; silent otherwise. No credentials beyond
+# GITHUB_TOKEN.
 name: Usage alert
 
 on:
@@ -40,4 +44,29 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Yesterday's restore-event counts (aggregate only, no PII): alert on volume
+  # over 70% of the receiver's daily write cap or on any error event code.
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests (offline pure functions)
+        run: node --test scripts/restore-check.test.mjs
+
+      # Reads GET /api/restore-events?date=<yesterday UTC> and creates one issue
+      # per day per alert key when over baseline; silent when within baseline.
+      # Exits 2 when the endpoint is unreachable/unreadable, 3 on issue failure.
+      - name: Aggregate restore events and alert
+        run: node scripts/restore-check.mjs
+        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
