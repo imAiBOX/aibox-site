@@ -26,10 +26,15 @@ export function landingHref(lang: string, id: string): string {
 // ⚠️ 内容必须与事实一致：旧版写的是 hermes-agent「仅 Windows + planned」，
 // 与真实情况（双平台 + stable）矛盾，registry 故障时反而给用户假信息。
 // 这里只保留真实、稳定的条目，且平台与状态都按实际写。
+// keyProviders 与 registry index.json 对齐（TokensHubs 头部，产品拍板 2026-11-30）：
+// 降级模式下落地页的「一个 key 通吃」交叉计数与 TokensHubs 插卡条件依赖它。
 const FALLBACK_APPS: RegistryApp[] = [
-  { id: 'openclaw', name: 'OpenClaw', difficulty: 3, platforms: ['win', 'mac'], status: 'stable' },
-  { id: 'hermes-agent', name: 'Hermes Agent', difficulty: 3, platforms: ['win', 'mac'], status: 'stable' },
-  { id: 'cherry-studio', name: 'Cherry Studio', difficulty: 1, platforms: ['win', 'mac'], status: 'stable' },
+  { id: 'openclaw', name: 'OpenClaw', difficulty: 3, platforms: ['win', 'mac'], status: 'stable',
+    keyProviders: ['TokensHubs', 'openrouter', 'anthropic', 'openai', 'google'] },
+  { id: 'hermes-agent', name: 'Hermes Agent', difficulty: 3, platforms: ['win', 'mac'], status: 'stable',
+    keyProviders: ['TokensHubs', 'openrouter', 'openai', 'anthropic'] },
+  { id: 'cherry-studio', name: 'Cherry Studio', difficulty: 1, platforms: ['win', 'mac'], status: 'stable',
+    keyProviders: ['TokensHubs', 'openrouter', 'anthropic', 'openai', 'google'] },
 ];
 
 const SOURCES = [
