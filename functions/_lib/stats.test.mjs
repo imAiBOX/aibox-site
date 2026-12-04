@@ -60,10 +60,14 @@ test('POST rejects non-whitelist app ids and non-view events with 400', async ()
   assert.equal(badJson.status, 400);
 });
 
-test('GET unknown/missing appId is 400; CORS + no-store on every response', async () => {
-  assert.equal((await get()).status, 400);
+test('GET unknown appId is 400; missing appId returns full counts map; CORS + no-store', async () => {
   assert.equal((await get('?appId=evil-app')).status, 400);
-  for (const res of [await get('?appId=openclaw'), await post({ appId: 'openclaw', event: 'view' })]) {
+  const all = await get();
+  assert.equal(all.status, 200);
+  const body = await all.json();
+  assert.ok(body.counts && typeof body.counts === 'object');
+  for (const v of Object.values(body.counts)) assert.equal(typeof v, 'number'); // 只有整数计数，零 PII
+  for (const res of [await get('?appId=openclaw'), await post({ appId: 'openclaw', event: 'view' }), all]) {
     assert.equal(res.headers.get('access-control-allow-origin'), '*');
     assert.equal(res.headers.get('cache-control'), 'no-store');
   }

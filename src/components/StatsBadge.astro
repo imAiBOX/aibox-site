@@ -1,27 +1,31 @@
 ---
 // 计数徽章：构建/渲染期只输出静态降级文案「统计已暂停/Stats paused」——统计失败绝不影响页面。
-// 页面加载后（组件 <script>，零框架）：appId 存在时每会话上报一次 view，再拉取该应用
-// 浏览量并以千分位填充；请求失败/无数据保持降级文案。目录页传 appId=undefined 只展示不上报。
+// 页面加载后（组件 <script>，零框架）：一次全量 GET /api/stats（{counts}）填充所有 badge
+// （目录页 N 卡也只有 1 请求）；report=true 的落地页 badge 额外每会话上报一次 view。
+// 请求失败/无数据保持降级文案。零 PII：上报只含 appId+event:view。
 interface Props {
-  /** 应用 id（registry 白名单内）；目录页传 undefined 只展示不上报 */
+  /** 应用 id（registry 白名单内） */
   appId?: string;
+  /** 是否上报 view：落地页 true（默认）；目录卡片 false——只展示计数，不上报 */
+  report?: boolean;
   /** 徽章降级文案语言（zh/en） */
   lang?: string;
 }
-const { appId, lang = 'en' } = Astro.props;
+const { appId, report = true, lang = 'en' } = Astro.props;
 const fallback = lang === 'zh' ? '统计已暂停' : 'Stats paused';
 ---
 <span
   class="stats-badge font-mono text-[10px] text-aibox-text2 opacity-70"
   data-stats-app={appId}
+  data-stats-report={report ? '1' : undefined}
   aria-live="polite"
 >
   <span class="stats-val">{fallback}</span>
 </span>
 
 <script>
-  // 客户端：每会话每应用上报一次 view（sessionStorage 去重）→ 拉计数 → 千分位填充。
-  // 任何失败都保持服务端渲染的降级文案，绝不影响页面。
+  // 客户端：report 标记的 badge 每会话每应用上报一次 view（sessionStorage 去重）→
+  // 再一次全量拉取计数填充所有 badge。任何失败都保持服务端渲染的降级文案。
   const beaconKey = (id: string): string => `aibox-view:${id}`;
 
   const reportView = (id: string): void => {
@@ -42,28 +46,39 @@ const fallback = lang === 'zh' ? '统计已暂停' : 'Stats paused';
     }
   };
 
-  const loadViews = async (id: string): Promise<number | null> => {
-    try {
-      const res = await fetch(`/api/stats?appId=${encodeURIComponent(id)}`, { headers: { accept: 'application/json' } });
-      if (!res.ok) return null;
-      const body = (await res.json()) as { views?: unknown };
-      return typeof body.views === 'number' && Number.isFinite(body.views) ? body.views : null;
-    } catch {
-      return null; // 离线/失败 → 保持「统计已暂停」降级文案
-    }
-  };
-
   const run = async (): Promise<void> => {
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-stats-app]'));
-    const ids = [...new Set(els.map((el) => el.dataset.statsApp).filter((id): id is string => !!id))];
-    for (const id of ids) {
-      reportView(id);
-      const views = await loadViews(id);
-      if (views === null) continue; // 无数据/失败 → 降级文案
-      const label = views.toLocaleString('en-US'); // 千分位：1,234
-      for (const el of els.filter((e) => e.dataset.statsApp === id)) {
+    // 上报：仅带 data-stats-report（落地页）的 badge
+    const reportIds = [
+      ...new Set(
+        els
+          .filter((el) => el.dataset.statsReport === '1')
+          .map((el) => el.dataset.statsApp)
+          .filter((id): id is string => !!id),
+      ),
+    ];
+    for (const id of reportIds) reportView(id);
+
+    // 一次全量拉取（GET /api/stats → {counts}），失败 → 保持降级文案
+    let counts: Record<string, number> | null = null;
+    try {
+      const res = await fetch('/api/stats', { headers: { accept: 'application/json' } });
+      if (res.ok) {
+        const body = (await res.json()) as { counts?: unknown };
+        if (body.counts && typeof body.counts === 'object') counts = body.counts as Record<string, number>;
+      }
+    } catch {
+      counts = null; // 离线/失败 → 保持「统计已暂停」降级文案
+    }
+    if (!counts) return;
+
+    for (const el of els) {
+      const id = el.dataset.statsApp;
+      if (!id) continue;
+      const v = counts[id];
+      if (typeof v === 'number' && Number.isFinite(v)) {
         const val = el.querySelector<HTMLElement>('.stats-val');
-        if (val) val.textContent = label;
+        if (val) val.textContent = v.toLocaleString('en-US'); // 千分位：1,234
       }
     }
   };

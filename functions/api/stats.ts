@@ -2,7 +2,8 @@
 //
 // POST body `{appId, event:"view"}`：appId 必须在 registry 白名单内（非法 400）；
 // 只累加计数，**不记录 IP/UA/Cookie/任何 PII**。
-// GET `?appId=xxx` → `{views: number}`：合并「isolate 内存未 flush 部分 + KV」。
+// GET `?appId=xxx` → `{views: number}`：合并「isolate 内存未 flush 部分 + KV」；
+// GET 不带 appId → `{counts: {appId: number, ...}}` 全量（目录页批量展示，1 请求/页，只读）。
 //
 // 写入控制：Workers KV 每日 1000 写上限 → isolate 内存 Map 聚合，累计 100 次或
 // 每 5 分钟触发一次 read-modify-write（逻辑在 `_lib/stats.ts`，可离线单测）。
@@ -39,10 +40,16 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS });
 
   if (request.method === 'GET') {
-    const appId = new URL(request.url).searchParams.get('appId') ?? '';
-    if (!KNOWN_APPS.has(appId)) return json({ ok: false, error: 'unknown app' }, 400);
+    const appId = new URL(request.url).searchParams.get('appId');
+    if (appId !== null && !KNOWN_APPS.has(appId)) {
+      return json({ ok: false, error: 'unknown app' }, 400);
+    }
     await buffer.maybeFlush(store); // 到期才写；GET 自身只读
     const counts = await buffer.views(store);
+    if (appId === null) {
+      // 目录页批量：一次拿全量 {counts}（只读，N 卡也只有 1 请求）
+      return json({ counts });
+    }
     return json({ views: counts[appId] ?? 0 });
   }
 
