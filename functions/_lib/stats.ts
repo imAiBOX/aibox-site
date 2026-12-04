@@ -19,6 +19,7 @@ export const KNOWN_APPS: Set<string> = new Set([
   'comfyui',
   'continue',
   'cowagent',
+  'deepchat',
   'dyad',
   'fooocus',
   'goose',
@@ -35,7 +36,9 @@ export const KNOWN_APPS: Set<string> = new Set([
   'opencode',
   'pi',
   'sillytavern',
+  'siyuan',
   'stable-diffusion-webui',
+  'vibe',
   'zed',
 ]);
 

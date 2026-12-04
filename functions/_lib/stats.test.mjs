@@ -146,7 +146,7 @@ test('whitelist covers every current registry app id', () => {
   if (registryIds && registryIds.length) {
     for (const id of registryIds) assert.ok(KNOWN_APPS.has(id), `registry 应用 ${id} 未加入 KNOWN_APPS 白名单`);
   } else {
-    assert.equal(KNOWN_APPS.size, 29);
+    assert.equal(KNOWN_APPS.size, 32);
   }
   assert.ok(KNOWN_APPS.has('openclaw'));
   assert.ok(KNOWN_APPS.has('tokenshubs') === false); // 非 registry id 不放行
