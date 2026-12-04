@@ -154,7 +154,7 @@ const description = lang === 'zh' ? descs[collection].zh : descs[collection].en;
     <div class="mt-12 border border-aibox-line bg-aibox-raised p-6" style="border-radius:4px">
       <h2 class="m-0 mb-2 font-[family-name:var(--font-display)] text-xl font-semibold text-aibox-cream">{c.ctaH}</h2>
       <p class="m-0 mb-4 text-sm text-aibox-text2">{c.sourceNote}</p>
-      <a href={`/${lang}/download/`} class="btn-cta">{c.cta}</a>
+      <a href={`/${lang}/download/`} class="btn-cta" data-stat-download="aibox">{c.cta}</a>
     </div>
   </section>
 </BaseLayout>

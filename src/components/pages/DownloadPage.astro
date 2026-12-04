@@ -3,6 +3,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ReleaseInfo from '../../components/ReleaseInfo.tsx';
+import StatsBadge from '../../components/StatsBadge.astro';
 import { releaseSnapshot as snapshot } from '../../data/release';
 import { pt, type Lang } from '../../i18n/pages';
 
@@ -37,22 +38,28 @@ const macHref = macAsset?.url ?? RELEASE_URL;
         ? '如果你正在使用 AiBOX v0.1.20 或更早版本，请先更新。更新前，请通过 OpenClaw、Cline、Continue、Pi 或 Nanobot 的官方说明卸载，避免在 AiBOX 中卸载或重装这些应用。'
         : 'If you use AiBOX v0.1.20 or earlier, update first. Until then, follow the official uninstall instructions for OpenClaw, Cline, Continue, Pi, or Nanobot. Avoid uninstalling or reinstalling these apps from within AiBOX.'}
     </p>
-    <!-- 双平台大按钮（两列不等宽）——各自直达对应安装包，资产缺失时回落 release 页 -->
+    <!-- 双平台大按钮（两列不等宽）——各自直达对应安装包，资产缺失时回落 release 页。
+         data-stat-download：匿名下载计数（aibox 自身，BaseLayout 委托监听，不阻塞跳转） -->
     <div class="grid max-w-3xl gap-4 md:grid-cols-[1.3fr_1fr]">
-      <a class="btn-platform" href={winHref} rel="noopener noreferrer">
+      <a class="btn-platform" href={winHref} rel="noopener noreferrer" data-stat-download="aibox">
         <span class="plat-name">{c.win.label} ↓</span>
         <span class="plat-note">{c.win.note}</span>
         <span class="mt-2 inline-flex items-center gap-2 border-t border-black/20 pt-2 text-sm font-semibold">
           {c.win.cta}
         </span>
       </a>
-      <a class="btn-platform" href={macHref} rel="noopener noreferrer">
+      <a class="btn-platform" href={macHref} rel="noopener noreferrer" data-stat-download="aibox">
         <span class="plat-name">{c.mac.label} ↓</span>
         <span class="plat-note">{c.mac.note}</span>
         <span class="mt-2 inline-flex items-center gap-2 border-t border-black/20 pt-2 text-sm font-semibold">
           {c.mac.cta}
         </span>
       </a>
+    </div>
+
+    <!-- 官网自身下载统计（浏览·下载；aibox 无安装上报 → showInstalls=false 避免恒 0 误导） -->
+    <div class="mt-4 max-w-3xl">
+      <StatsBadge appId="aibox" lang={lang} showInstalls={false} />
     </div>
 
     <!-- macOS 打不开引导（放在栅格外侧，不放可聚焦链接在按钮块内，保持无障碍语义干净） -->

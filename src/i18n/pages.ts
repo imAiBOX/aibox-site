@@ -133,15 +133,15 @@ const en = {
 
   privacy: {
     title: 'Privacy',
-    lede: 'The short version: only anonymous view counts — no cookies, no persistent identifiers, no personal data.',
+    lede: 'The short version: only anonymous view/download/install counts — no cookies, no persistent identifiers, no personal data.',
     blocks: [
       {
         h: 'This website',
-        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. App view counters are anonymous (see below); download redirect counters remain disabled. Cloudflare may process standard request logs for operations and security. Download links open GitHub, which handles those requests under its own privacy policy.',
+        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. App counters for views, download-button clicks and reported installs are anonymous (see below); downloads still open GitHub directly — we do not run a redirect that could log you. Cloudflare may process standard request logs for operations and security. Download links open GitHub, which handles those requests under its own privacy policy.',
       },
       {
-        h: 'Anonymous view counts',
-        p: 'Each app page shows a view counter. Counting is anonymous: we store only the app id and the event type (“view”) — no IP address, no user agent, no cookies, no personal identifiers. It exists purely to show how often each app page has been opened.',
+        h: 'Anonymous counters (views, downloads, installs)',
+        p: 'App pages show view and download counters, and the AiBOX desktop app reports an install event after a successful install. Counting is anonymous: each event stores only the app id and the event type (“view”, “download” or “install”) — no IP address, no user agent, no cookies, no timestamps, no device or user identifiers. Events are aggregated into per-app integer totals in memory and flushed to storage at most once per 100 events or 5 minutes (a daily write budget); we keep only the running totals, never individual events, and only for as long as the counters are displayed.',
       },
       {
         h: 'Your API key',
@@ -891,15 +891,15 @@ const zh: PagesDict = {
 
   privacy: {
     title: '隐私说明',
-    lede: '一句话：只做匿名浏览计数——无 Cookie、无持久访客标识、不记个人身份信息。',
+    lede: '一句话：只做匿名的浏览/下载/安装计数——无 Cookie、无持久访客标识、不记个人身份信息。',
     blocks: [
       {
         h: '这个网站',
-        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。应用浏览计数为匿名计数（见下），下载跳转计数仍保持关闭。Cloudflare 可能为运维和安全处理标准请求日志。使用下载链接时，GitHub 会按其自身的隐私政策处理下载请求。',
+        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。应用的浏览、下载按钮点击与安装上报均为匿名计数（见下）；下载仍直达 GitHub——我们不经过会记录你的跳转中转。Cloudflare 可能为运维和安全处理标准请求日志。使用下载链接时，GitHub 会按其自身的隐私政策处理下载请求。',
       },
       {
-        h: '匿名浏览计数',
-        p: '每个应用页展示一个浏览量。计数是匿名的：只存应用 id 和事件类型（view）——不记录 IP、UA、Cookie 或任何个人身份信息，只为展示每个应用页被打开过多少次。',
+        h: '匿名计数（浏览 / 下载 / 安装）',
+        p: '应用页展示浏览量与下载量，AiBOX 桌面端在安装成功后上报一次安装事件。计数是匿名的：每个事件只存应用 id 和事件类型（view / download / install）——不记录 IP、UA、Cookie、时间戳、设备或用户标识。事件先在内存聚合成按应用的整数总数，最多每 100 次事件或 5 分钟落盘一次（每日写入有预算）；我们只保留累计总数、不保留单条事件，且仅在展示计数期间保留。',
       },
       {
         h: '你的 API key',

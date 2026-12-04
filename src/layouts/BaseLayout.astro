@@ -194,5 +194,36 @@ const websiteLd = {
         <a href="/zh/" hreflang="zh" class="badge no-underline">中文</a>
       </div>
     </footer>
+
+    <!-- 匿名下载计数（委托监听，零框架）：页面上任何 [data-stat-download="<appId>"] 元素被点击
+         → sendBeacon 上报 {event:'download'}，**不阻止默认跳转**（导航照常，beacon 随页卸载发出）。
+         会话内每应用去重（防刷新虚增）；失败静默，绝不影响下载流程。零 PII：只发 appId+event。 -->
+    <script>
+      document.addEventListener(
+        'click',
+        (e) => {
+          try {
+            const target = e.target as Element | null;
+            const el = target?.closest?.('[data-stat-download]') as HTMLElement | null;
+            const appId = el?.dataset.statDownload;
+            if (!appId) return;
+            const key = `aibox-dl:${appId}`;
+            if (sessionStorage.getItem(key)) return; // 每会话每应用一次
+            sessionStorage.setItem(key, '1');
+            const payload = JSON.stringify({ appId, event: 'download' });
+            if (navigator.sendBeacon?.('/api/stats', new Blob([payload], { type: 'application/json' }))) return;
+            void fetch('/api/stats', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: payload,
+              keepalive: true,
+            }).catch(() => {});
+          } catch {
+            /* 静默：统计失败不影响下载 */
+          }
+        },
+        { passive: true },
+      );
+    </script>
   </body>
 </html>

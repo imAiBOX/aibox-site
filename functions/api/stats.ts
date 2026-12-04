@@ -1,17 +1,19 @@
-// GET/POST /api/stats —— 匿名浏览计数（恢复真实统计）。
+// GET/POST /api/stats —— 匿名计数（浏览/下载/安装，恢复真实统计）。
 //
-// POST body `{appId, event:"view"}`：appId 必须在 registry 白名单内（非法 400）；
-// 只累加计数，**不记录 IP/UA/Cookie/任何 PII**。
-// GET `?appId=xxx` → `{views: number}`：合并「isolate 内存未 flush 部分 + KV」；
-// GET 不带 appId → `{counts: {appId: number, ...}}` 全量（目录页批量展示，1 请求/页，只读）。
+// POST body `{appId, event}`：event ∈ view|download|install；appId 必须在统计白名单
+// （registry 应用 ∪ `aibox` 官网自身）内（非法 400）；
+// 只累加计数，**不记录 IP/UA/Cookie/任何 PII，也不存单条事件/时间戳**。
+// GET `?appId=xxx` → `{views, downloads, installs}`：合并「isolate 内存未 flush 部分 + KV」；
+// GET 不带 appId → `{counts, downloads, installs}` 全量（`counts` = views，目录页批量展示兼容旧字段；1 请求/页，只读）。
 //
 // 写入控制：Workers KV 每日 1000 写上限 → isolate 内存 Map 聚合，累计 100 次或
 // 每 5 分钟触发一次 read-modify-write（逻辑在 `_lib/stats.ts`，可离线单测）。
 // 计数是近似的：isolate 重启丢掉未 flush 的少量计数，可接受。
+// 旧 KV 扁平形状（仅 views）由 normalizeTotals 读时迁移，下一次 flush 起写新形状。
 //
 // 响应头：`Access-Control-Allow-Origin: *`（跨域上报）+ `Cache-Control: no-store`。
 import {
-  KNOWN_APPS,
+  STATS_APPS,
   createStatsBuffer,
   parseStatsRequest,
   type StatsStore,
@@ -41,16 +43,17 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   if (request.method === 'GET') {
     const appId = new URL(request.url).searchParams.get('appId');
-    if (appId !== null && !KNOWN_APPS.has(appId)) {
+    if (appId !== null && !STATS_APPS.has(appId)) {
       return json({ ok: false, error: 'unknown app' }, 400);
     }
     await buffer.maybeFlush(store); // 到期才写；GET 自身只读
-    const counts = await buffer.views(store);
+    const totals = await buffer.totals(store);
     if (appId === null) {
-      // 目录页批量：一次拿全量 {counts}（只读，N 卡也只有 1 请求）
-      return json({ counts });
+      // 目录页批量：一次拿全量（只读，N 卡也只有 1 请求）。
+      // `counts` 保留旧字段名（= views）兼容既有消费方；downloads/installs 为新增字段。
+      return json({ counts: totals.views, downloads: totals.downloads, installs: totals.installs });
     }
-    return json({ views: counts[appId] ?? 0 });
+    return json({ views: totals.views[appId] ?? 0, downloads: totals.downloads[appId] ?? 0, installs: totals.installs[appId] ?? 0 });
   }
 
   if (request.method === 'POST') {
@@ -62,7 +65,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     }
     const parsed = parseStatsRequest(body);
     if (!parsed) return json({ ok: false, error: 'unknown app or event' }, 400); // 白名单校验
-    buffer.record(parsed.appId); // 只累加计数，不碰任何 PII
+    buffer.record(parsed.appId, parsed.event); // 只累加计数，不碰任何 PII
     await buffer.maybeFlush(store);
     return json({ ok: true });
   }

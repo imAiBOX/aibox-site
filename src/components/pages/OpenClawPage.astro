@@ -152,7 +152,7 @@ const description =
       </div>
 
       <div class="mt-8 flex flex-wrap items-center gap-6">
-        <a class="btn-cta no-underline" href={`/${lang}/download/`}>
+        <a class="btn-cta no-underline" href={`/${lang}/download/`} data-stat-download="openclaw">
           <span>{c.hero.cta}</span>
           <span class="mono" aria-hidden="true">↓</span>
         </a>
@@ -242,7 +242,7 @@ const description =
             </div>
             <p class="m-0 max-w-2xl text-aibox-text2">{step.d}</p>
             {step.cta && (
-              <a class="btn-ghost mt-2 inline-flex" href={`/${lang}/download/`}>
+              <a class="btn-ghost mt-2 inline-flex" href={`/${lang}/download/`} data-stat-download="openclaw">
                 {step.cta} →
               </a>
             )}

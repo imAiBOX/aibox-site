@@ -79,7 +79,7 @@ export default function ReleaseInfo({
             <div className="flex items-baseline justify-between gap-4 border-b border-aibox-line pb-3">
               <dt className="text-aibox-text2">Windows</dt>
               <dd className="mono-block m-0">
-                <a href={winAsset.url} rel="noopener noreferrer" className="text-aibox-info hover:text-aibox-green">
+                <a href={winAsset.url} rel="noopener noreferrer" data-stat-download="aibox" className="text-aibox-info hover:text-aibox-green">
                   {winAsset.name}
                 </a>
                 <span className="ml-2 text-aibox-text2">{fmtSize(winAsset.size)}</span>
@@ -90,7 +90,7 @@ export default function ReleaseInfo({
             <div className="flex items-baseline justify-between gap-4 border-b border-aibox-line pb-3">
               <dt className="text-aibox-text2">macOS</dt>
               <dd className="mono-block m-0">
-                <a href={macAsset.url} rel="noopener noreferrer" className="text-aibox-info hover:text-aibox-green">
+                <a href={macAsset.url} rel="noopener noreferrer" data-stat-download="aibox" className="text-aibox-info hover:text-aibox-green">
                   {macAsset.name}
                 </a>
                 <span className="ml-2 text-aibox-text2">{fmtSize(macAsset.size)}</span>
