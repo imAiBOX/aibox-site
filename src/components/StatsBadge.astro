@@ -70,13 +70,14 @@ const fallback = lang === 'zh' ? '统计已暂停' : 'Stats paused';
     } catch {
       counts = null; // 离线/失败 → 保持「统计已暂停」降级文案
     }
-    if (!counts) return;
+    if (!counts) return; // GET 失败 → 保持降级文案
 
     for (const el of els) {
       const id = el.dataset.statsApp;
       if (!id) continue;
-      const v = counts[id];
-      if (typeof v === 'number' && Number.isFinite(v)) {
+      // GET 成功 → 一律显示真实数字（counts 无 key = 0 次浏览，而非「统计已暂停」）
+      const v = counts[id] ?? 0;
+      if (Number.isFinite(v)) {
         const val = el.querySelector<HTMLElement>('.stats-val');
         if (val) val.textContent = v.toLocaleString('en-US'); // 千分位：1,234
       }
