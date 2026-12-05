@@ -17,7 +17,10 @@
 export const GITHUB_UPSTREAM = 'https://api.github.com/';
 export const PROXY_CACHE_SECONDS = 1800; // 30 min — release metadata rarely changes faster
 export const PROXY_STALE_SECONDS = 86400; // retain last successful copy for one day
+export const NEGATIVE_CACHE_SECONDS = 90; // short negative cache for upstream rate-limit failures
 export const UPSTREAM_TIMEOUT_MS = 6000;
+/** Upstream statuses that mean "our quota is gone" — worth a short negative cache. */
+export const RATE_LIMITED_STATUSES: readonly number[] = [403, 429];
 
 /** Allowed upstream path prefixes (own repos only). */
 export const GITHUB_ALLOW_PREFIX: readonly string[] = ['repos/imAiBOX/'];
@@ -46,12 +49,50 @@ export function resolveProxyPath(requestUrl: string): { ok: true; rel: string } 
   return { ok: true, rel };
 }
 
-export type ProxyCacheState = 'fresh' | 'stale' | 'none';
+export type ProxyCacheState = 'fresh' | 'stale' | 'none' | 'negative';
+
+/** Summary of upstream rate-limit headers (values only, never the token). */
+export type RatelimitInfo = {
+  limit?: string;
+  remaining?: string;
+  reset?: string;
+  retryAfter?: string;
+};
+
+/** Extract rate-limit related headers from an upstream response (null when none present). */
+export function summarizeRatelimit(headers: Headers): RatelimitInfo | null {
+  const pick = (k: string): string | undefined => headers.get(k) ?? undefined;
+  const info: RatelimitInfo = {
+    limit: pick('x-ratelimit-limit'),
+    remaining: pick('x-ratelimit-remaining'),
+    reset: pick('x-ratelimit-reset'),
+    retryAfter: pick('retry-after'),
+  };
+  return Object.values(info).some((v) => v !== undefined) ? info : null;
+}
+
+/** Compact `limit=60; remaining=0; reset=…` form for a response header. Never includes a token. */
+export function ratelimitHeaderValue(info: RatelimitInfo | null | undefined): string | null {
+  if (!info) return null;
+  const parts = Object.entries(info)
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `${k}=${v}`);
+  return parts.length ? parts.join('; ') : null;
+}
+
+/** Is this upstream status a rate-limit answer (403/429)? */
+export function isRateLimited(status: number): boolean {
+  return RATE_LIMITED_STATUSES.includes(status);
+}
 
 export type ProxyDecision = {
   status: number;
   body: string;
   cacheState: ProxyCacheState;
+  /** True when this 503 is a rate-limit answer that should be negative-cached briefly. */
+  negative?: boolean;
+  /** Upstream rate-limit summary to surface on 503 responses. */
+  ratelimit?: RatelimitInfo | null;
 };
 
 export type ProxyInput = {
@@ -65,6 +106,8 @@ export type ProxyInput = {
   networkError?: string;
   /** Cached copy of a previous successful response, if any. */
   cached?: { status: number; body: string } | null;
+  /** Rate-limit headers seen on the failed upstream response. */
+  ratelimit?: RatelimitInfo | null;
 };
 
 /**
@@ -82,13 +125,17 @@ export function decideProxyResponse(input: ProxyInput): ProxyDecision {
   if (input.cached) {
     return { status: input.cached.status, body: input.cached.body, cacheState: 'stale' };
   }
-  const detail =
+  const ratelimit = input.ratelimit ?? null;
+  const detail: Record<string, unknown> =
     input.networkError !== undefined
       ? { ok: false, error: input.networkError.slice(0, 120) }
       : { ok: false, upstream: input.upstreamStatus };
+  // Surface the upstream rate-limit headers so a 503 is diagnosable from the body alone.
+  if (ratelimit) detail.ratelimit = ratelimit;
   // 503 (Service Unavailable): semantically correct for an upstream outage and
-  // NOT one of the two statuses Cloudflare Pages hijacks (502/504).
-  return { status: 503, body: JSON.stringify(detail), cacheState: 'none' };
+  // NOT one of the two statuses Cloudflare Pages hijacks (502/504) — see file header.
+  const negative = input.networkError === undefined && isRateLimited(input.upstreamStatus);
+  return { status: 503, body: JSON.stringify(detail), cacheState: 'none', negative, ratelimit };
 }
 
 /** Response headers for a decision (cache state is visible to the caller). */
@@ -102,6 +149,9 @@ export function proxyResponseHeaders(cacheState: ProxyCacheState): Record<string
   } else if (cacheState === 'stale') {
     // A stale copy must not be cached again for long; keep it available but revalidate.
     headers['Cache-Control'] = `public, max-age=60, s-maxage=60`;
+  } else if (cacheState === 'negative') {
+    // Negative cache hit: short so a recovered upstream is picked up quickly.
+    headers['Cache-Control'] = `public, max-age=${NEGATIVE_CACHE_SECONDS}, s-maxage=${NEGATIVE_CACHE_SECONDS}`;
   }
   return headers;
 }

@@ -2,10 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  NEGATIVE_CACHE_SECONDS,
   decideProxyResponse,
   isAllowedGithubPath,
+  isRateLimited,
   proxyResponseHeaders,
+  ratelimitHeaderValue,
   resolveProxyPath,
+  summarizeRatelimit,
 } from './github-proxy.ts';
 
 test('only own repos are proxied', () => {
@@ -63,4 +67,48 @@ test('fresh responses are cacheable, stale ones are not', () => {
   assert.match(proxyResponseHeaders('fresh')['Cache-Control'], /s-maxage=1800/);
   assert.equal(proxyResponseHeaders('stale')['Cache-Control'], 'public, max-age=60, s-maxage=60');
   assert.equal(proxyResponseHeaders('none')['Cache-Control'], undefined);
+  // Negative cache hits carry a short window only.
+  assert.match(proxyResponseHeaders('negative')['Cache-Control'], new RegExp(`max-age=${NEGATIVE_CACHE_SECONDS}`));
+  assert.equal(proxyResponseHeaders('negative')['X-Aibox-Cache'], 'negative');
+});
+
+test('rate-limit headers are summarized (values only, never a token)', () => {
+  const h = new Headers({
+    'x-ratelimit-limit': '60',
+    'x-ratelimit-remaining': '0',
+    'x-ratelimit-reset': '1791072000',
+  });
+  const info = summarizeRatelimit(h);
+  assert.equal(info?.limit, '60');
+  assert.equal(info?.remaining, '0');
+  assert.equal(info?.reset, '1791072000');
+  assert.equal(info?.retryAfter, undefined);
+  assert.equal(summarizeRatelimit(new Headers()), null);
+  assert.equal(ratelimitHeaderValue(info), 'limit=60; remaining=0; reset=1791072000');
+  assert.equal(ratelimitHeaderValue(null), null);
+  assert.equal(isRateLimited(403), true);
+  assert.equal(isRateLimited(429), true);
+  assert.equal(isRateLimited(500), false);
+});
+
+test('upstream 403/429 without a copy → 503 + negative flag + ratelimit in body', () => {
+  const d = decideProxyResponse({
+    upstreamOk: false,
+    upstreamStatus: 403,
+    ratelimit: { limit: '60', remaining: '0', reset: '1791072000' },
+  });
+  assert.equal(d.status, 503);
+  assert.equal(d.negative, true);
+  const body = JSON.parse(d.body);
+  assert.equal(body.upstream, 403);
+  assert.deepEqual(body.ratelimit, { limit: '60', remaining: '0', reset: '1791072000' });
+
+  // Only rate-limit statuses are negative-cached: a 500/network error may recover instantly.
+  assert.notEqual(decideProxyResponse({ upstreamOk: false, upstreamStatus: 500 }).negative, true);
+  assert.notEqual(decideProxyResponse({ upstreamOk: false, upstreamStatus: 0, networkError: 'x' }).negative, true);
+
+  // A stale copy wins — no negative flag on a served copy.
+  const stale = decideProxyResponse({ upstreamOk: false, upstreamStatus: 403, cached: { status: 200, body: '{}' } });
+  assert.equal(stale.cacheState, 'stale');
+  assert.notEqual(stale.negative, true);
 });
