@@ -6,6 +6,8 @@ export type RegistryApp = {
   name: string;
   summary?: string;
   difficulty?: number; // 1..5
+  /** registry 的热门度 1..5（首页推荐排序用；缺失时按中性 3 处理） */
+  popularity?: number;
   platforms?: string[];
   status?: string;
   category?: string;
@@ -74,6 +76,11 @@ function normalizeApp(raw: unknown, fallbackId?: string): RegistryApp | null {
   const status = str(o.status) ?? str(o.state) ?? str(meta.status);
   const category = str(o.category) ?? str(o.kind) ?? str(meta.category);
 
+  let popularity: number | undefined;
+  const pop = o.popularity ?? o.popular ?? meta.popularity;
+  if (typeof pop === 'number' && Number.isFinite(pop) && pop >= 1 && pop <= 5) popularity = pop;
+  else if (typeof pop === 'string' && /^[1-5]$/.test(pop)) popularity = Number(pop);
+
   let tagline: Record<string, string> | undefined;
   if (o.tagline && typeof o.tagline === 'object' && !Array.isArray(o.tagline)) {
     tagline = {};
@@ -91,6 +98,7 @@ function normalizeApp(raw: unknown, fallbackId?: string): RegistryApp | null {
     platforms,
     status,
     category,
+    popularity,
     tagline,
     providers: strArr(o.providers),
     keyProviders: strArr(o.keyProviders),

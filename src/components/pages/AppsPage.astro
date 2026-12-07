@@ -74,7 +74,7 @@ const description =
       <p class="border border-dashed border-aibox-line p-6 text-aibox-text2" style="border-radius:4px">{c.empty}</p>
     ) : (
       groups.map((g) => (
-        <div class="mb-12 last:mb-0" data-group>
+        <div class="mb-12 last:mb-0" data-group id={`cat-${g.key}`}>
           <div class="mb-4 flex items-center gap-3" data-group-head>
             <span class="sq bg-aibox-green" aria-hidden="true"></span>
             <h2 class="m-0 font-[family-name:var(--font-display)] text-2xl font-semibold text-aibox-cream">{g.label}</h2>

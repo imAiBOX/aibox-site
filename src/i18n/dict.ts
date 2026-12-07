@@ -59,6 +59,39 @@ const en = {
     statusReady: 'ready',
     statusInstallable: 'installable',
   },
+  // 首页首屏（2026-12-09）：推荐 + 分类入口 + 全部应用折叠区
+  home: {
+    recommended: {
+      title: 'Start with these',
+      lede: 'Picked from the catalog by popularity and how easy they are to get running.',
+      count: (n: number) => `${n} apps to start with`,
+      cta: 'See all apps',
+      reasons: {
+        beginnerOneKey: 'easiest start · one key for many providers',
+        oneKey: 'one key works across providers',
+        beginner: 'low difficulty — good first install',
+        popular: 'popular with users',
+        general: 'ready to use once installed',
+      },
+    },
+    categories: {
+      title: 'Browse by category',
+      lede: 'Same data source as the installer. Counts update on every build.',
+      all: 'All',
+      jump: 'Jump to this category',
+    },
+    allApps: {
+      title: 'All apps',
+      count: (n: number) => `${n}`,
+      open: 'Show all apps',
+      close: 'Hide the list',
+      hint: 'Every app in the catalog, grouped by category — kept in the page so links work without JavaScript.',
+      searchPlaceholder: 'Search all apps — name or category…',
+      noMatches: 'Nothing matches — try another word, or clear the search.',
+      clear: 'Clear',
+      cta: 'Open the full catalog page',
+    },
+  },
   footer: {
     note: 'Static site, no backend, no cookies. Anonymous traffic measured by Cloudflare Web Analytics (cookieless).',
     copy: '© 2026 AiBOX.im · data from GitHub, served as static HTML.',
@@ -125,6 +158,39 @@ const zh: Dict = {
     statusAvailable: '可安装',
     statusReady: '就绪',
     statusInstallable: '可安装',
+  },
+  // 首页首屏（2026-12-09）：推荐 + 分类入口 + 全部应用折叠区
+  home: {
+    recommended: {
+      title: '先装这几个',
+      lede: '按热门度和上手难度从目录里挑的，装完就能用。',
+      count: (n: number) => `先看这 ${n} 个`,
+      cta: '看全部应用',
+      reasons: {
+        beginnerOneKey: '最好上手 · 一个 key 通吃多家',
+        oneKey: '一个 key 通吃多家',
+        beginner: '难度低，适合第一次装',
+        popular: '用的人多',
+        general: '装完即可用',
+      },
+    },
+    categories: {
+      title: '按类别浏览',
+      lede: '和安装器读的是同一份数据，数量每次构建更新。',
+      all: '全部',
+      jump: '跳到这个类别',
+    },
+    allApps: {
+      title: '全部应用',
+      count: (n: number) => `${n}`,
+      open: '展开全部应用',
+      close: '收起列表',
+      hint: '目录里的每个应用，按类别分组——全部保留在页面里，不开 JS 也能点。',
+      searchPlaceholder: '搜索全部应用——名称或类别…',
+      noMatches: '没找到——换个词，或者清空搜索。',
+      clear: '清空',
+      cta: '打开完整目录页',
+    },
   },
   footer: {
     note: '纯静态站，无后端、无 Cookie。匿名流量由 Cloudflare Web Analytics 统计（无 Cookie、无指纹）。',

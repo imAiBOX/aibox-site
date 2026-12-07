@@ -1,20 +1,39 @@
 ---
 // 首页（en/zh 共用）—— hero 超大字 + 像素机器人方块动画 + 3 步竖向时间线 + registry 真数据卡片
 // 视觉母题 =「开箱即用的工具箱」× 品牌绿色系（源自 logo）
+//
+// 2026-12-09 首屏精简：32 张卡平铺对第一次来的人是「一堵墙」。
+// 新结构 = 推荐区（最多 8 个，带真实推荐理由）+ 分类入口 chips（每类带数量）
+//         + 「全部应用（N）」折叠区（<details> 默认收起，搜索框在折叠区内）。
+// 红线：SEO 与无 JS 可用性不牺牲——全部应用链接仍在静态 HTML 里，
+//       分类 chips 是普通 <a>（无 JS 跳到目录页对应分类锚点），折叠区的
+//       展开/收起用 <details> 原生行为。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelRule from '../components/PixelRule.astro';
 import AppCard from '../components/AppCard.astro';
-import { fetchRegistry, landingHref } from '../data/registry';
+import { fetchRegistry, landingHref, taglineFor } from '../data/registry';
+import { pickRecommended, groupByCategory, categoryEntries } from '../data/home-sections';
 import { t, type Lang } from '../i18n/dict';
+import { pt } from '../i18n/pages';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const d = t(lang);
+const home = d.home;
+// 类别显示名复用目录页的既有映射（缺的回落 registry 原始 key）
+const categoryLabels = pt(lang).apps.categories as Record<string, string>;
+const labelFor = (key: string) => categoryLabels[key] ?? key;
 
 // I1 不变式：构建时拉 registry；失败自动降级为内置占位（fetchRegistry 内部容错，绝不抛）
 const registry = await fetchRegistry();
+const apps = registry.apps;
+
+// 推荐：最多 8 个（纯函数，确定性排序；理由只用 registry 真实字段）
+const recommended = pickRecommended(apps, 8);
+const chips = categoryEntries(apps, labelFor);
+const groups = groupByCategory(apps, labelFor);
 
 const title = lang === 'zh' ? 'AiBOX 智能盒子 - 装到能用为止 | aibox.im' : 'AiBOX - Installed until it works | aibox.im';
 const description =
@@ -70,6 +89,118 @@ const description =
 
   <div class="mx-auto max-w-6xl px-5"><PixelRule length={32} every={4} /></div>
 
+  <!-- ============ 推荐区（最多 8 个；带推荐理由；registry 真数据 + 失败降级占位） ============ -->
+  <section class="cv-lazy mx-auto max-w-6xl px-5 py-14" id="apps">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="h-section m-0 mb-2">{home.recommended.title}</h2>
+        <p class="m-0 max-w-2xl text-sm text-aibox-text2">{home.recommended.lede}</p>
+      </div>
+      <span class={`badge ${registry.live ? 'badge-green' : 'badge-info'}`}>
+        <span class="sq" style={`background:${registry.live ? 'var(--aibox-green)' : 'var(--aibox-info)'}`}></span>
+        {registry.live ? d.catalog.sourceLive : d.catalog.sourceFallback}
+      </span>
+    </div>
+
+    {apps.length === 0 ? (
+      <p class="border border-dashed border-aibox-line p-6 text-aibox-text2" style="border-radius:4px">{d.catalog.empty}</p>
+    ) : (
+      <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+        {recommended.map(({ app, reason }) => (
+          <AppCard
+            app={app}
+            lang={lang}
+            live={registry.live}
+            href={landingHref(lang, app.id)}
+            reason={home.recommended.reasons[reason]}
+          />
+        ))}
+      </div>
+    )}
+
+    <!-- ============ 分类入口（每类数量；普通 <a>，无 JS 也能用） ============ -->
+    {chips.length > 0 && (
+      <div class="mt-10">
+        <div class="mb-4 flex flex-wrap items-baseline gap-3">
+          <h3 class="m-0 font-[family-name:var(--font-display)] text-xl font-semibold text-aibox-cream">
+            {home.categories.title}
+          </h3>
+          <p class="m-0 text-xs text-aibox-text2">{home.categories.lede}</p>
+        </div>
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+          {chips.map((chip) => (
+            <li class="m-0">
+              <a
+                class="chip"
+                href={`/${lang}/apps/#cat-${chip.key}`}
+                data-home-cat={chip.key}
+                title={`${home.categories.jump}: ${chip.label}`}
+              >
+                <span class="sq sq-tiny" aria-hidden="true"></span>
+                <span>{chip.label}</span>
+                <span class="chip-count">{chip.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    <!-- ============ 全部应用（折叠；<details> 原生，无 JS 可展开；搜索在其内） ============ -->
+    {apps.length > 0 && (
+      <details class="fold mt-10" data-home-fold>
+        <summary>
+          {home.allApps.title}
+          <span class="badge">{home.allApps.count(apps.length)}</span>
+        </summary>
+        <div class="border-t border-aibox-line px-5 pt-6 pb-6">
+          <p class="mt-0 mb-4 max-w-2xl text-xs text-aibox-text2">{home.allApps.hint}</p>
+
+          <div class="mb-6 flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              data-app-search
+              placeholder={home.allApps.searchPlaceholder}
+              aria-label={home.allApps.searchPlaceholder}
+              class="w-full max-w-md border border-aibox-line bg-aibox-raised px-4 py-3 text-base text-aibox-cream outline-none focus:border-aibox-green"
+              style="border-radius:4px"
+            />
+            <button type="button" data-app-clear class="btn-ghost" style="display:none">
+              {home.allApps.clear}
+            </button>
+            <p data-app-empty class="m-0 text-sm text-aibox-text2" style="display:none">
+              {home.allApps.noMatches}
+            </p>
+          </div>
+
+          {groups.map((g) => (
+            <div class="mb-10 last:mb-0" data-group id={`cat-${g.key}`}>
+              <div class="mb-4 flex items-center gap-3" data-group-head>
+                <span class="sq bg-aibox-green" aria-hidden="true"></span>
+                <h3 class="m-0 font-[family-name:var(--font-display)] text-lg font-semibold text-aibox-cream">{g.label}</h3>
+                <span class="badge">{g.apps.length}</span>
+              </div>
+              <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+                {g.apps.map((app) => (
+                  <div
+                    class="h-full"
+                    data-app={`${app.id} ${app.name} ${taglineFor(app, lang) ?? app.summary ?? ''} ${g.label} ${app.status ?? ''}`.toLowerCase()}
+                  >
+                    <AppCard app={app} lang={lang} live={registry.live} href={landingHref(lang, app.id)} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </details>
+    )}
+
+    <p class="mt-8 mb-0">
+      <a href={`/${lang}/apps/`} class="text-aibox-info no-underline hover:text-aibox-green">{home.allApps.cta} →</a>
+    </p>
+  </section>
+
   <!-- ============ 3 步：竖向时间线（禁三等宽卡片阵列；完成态绿方点） ============ -->
   <section class="cv-lazy mx-auto max-w-6xl px-5 py-14" id="steps">
     <h2 class="h-section m-0 mb-10">{d.steps.title}</h2>
@@ -95,36 +226,56 @@ const description =
     </ol>
   </section>
 
-  <!-- ============ 主推应用区（registry 真数据卡片 + I1 失败降级占位） ============ -->
-  <section class="cv-lazy mx-auto max-w-6xl px-5 py-14" id="apps">
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 class="h-section m-0 mb-2">{d.catalog.title}</h2>
-        <p class="m-0 max-w-2xl text-sm text-aibox-text2">{d.catalog.lede}</p>
-      </div>
-      <span class={`badge ${registry.live ? 'badge-green' : 'badge-info'}`}>
-        <span class="sq" style={`background:${registry.live ? 'var(--aibox-green)' : 'var(--aibox-info)'}`}></span>
-        {registry.live ? d.catalog.sourceLive : d.catalog.sourceFallback}
-      </span>
-    </div>
+  <!-- 折叠区搜索 + 分类 chip 跳转：150ms 防抖过滤；命中时隐藏分组标题（扁平结果），零依赖。
+       细节：chips 是普通链接（无 JS 时跳目录页锚点）；有 JS 时点 chip = 展开折叠 + 只显示该类。 -->
+  <script>
+    const input = document.querySelector<HTMLInputElement>('[data-app-search]');
+    const clearBtn = document.querySelector<HTMLButtonElement>('[data-app-clear]');
+    const empty = document.querySelector<HTMLElement>('[data-app-empty]');
+    const fold = document.querySelector<HTMLDetailsElement>('[data-home-fold]');
 
-    {registry.apps.length === 0 ? (
-      <p class="border border-dashed border-aibox-line p-6 text-aibox-text2" style="border-radius:4px">{d.catalog.empty}</p>
-    ) : (
-      <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
-        {registry.apps.map((app) => (
-          <AppCard
-            app={app}
-            lang={lang}
-            live={registry.live}
-            href={landingHref(lang, app.id)}
-          />
-        ))}
-      </div>
-    )}
+    if (input) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const run = () => {
+        const q = input.value.trim().toLowerCase();
+        const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-app]'));
+        let hits = 0;
+        for (const card of cards) {
+          const match = !q || (card.dataset.app ?? '').includes(q);
+          card.style.display = match ? '' : 'none';
+          if (q && match) hits++;
+        }
+        for (const group of document.querySelectorAll<HTMLElement>('[data-group]')) {
+          const visible = Array.from(group.querySelectorAll<HTMLElement>('[data-app]')).some((el) => el.style.display !== 'none');
+          group.style.display = visible ? '' : 'none';
+          const head = group.querySelector<HTMLElement>('[data-group-head]');
+          if (head) head.style.display = q ? 'none' : '';
+        }
+        if (clearBtn) clearBtn.style.display = q ? '' : 'none';
+        if (empty) empty.style.display = q && hits === 0 ? '' : 'none';
+      };
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(run, 150);
+      });
+      clearBtn?.addEventListener('click', () => {
+        input.value = '';
+        run();
+        input.focus();
+      });
+    }
 
-    <p class="mt-8 mb-0">
-      <a href={`/${lang}/apps/`} class="text-aibox-info no-underline hover:text-aibox-green">{d.catalog.title} →</a>
-    </p>
-  </section>
+    // 分类 chip：有 JS 时在本页展开折叠区并按文本过滤（无 JS 时是普通链接，跳到目录页锚点）
+    for (const chip of document.querySelectorAll<HTMLAnchorElement>('[data-home-cat]')) {
+      chip.addEventListener('click', (event) => {
+        if (!input || !fold) return; // 无折叠区/搜索框 → 走默认链接
+        event.preventDefault();
+        const label = chip.querySelector('span:nth-child(2)')?.textContent?.trim() ?? '';
+        input.value = label;
+        fold.open = true;
+        input.dispatchEvent(new Event('input'));
+        fold.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    }
+  </script>
 </BaseLayout>

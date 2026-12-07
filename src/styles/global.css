@@ -327,3 +327,73 @@ html[lang='zh'] .prose-page h2 {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
+
+/* ── 首页首屏（2026-12-09）：推荐卡理由点 / 分类 chips / 全部应用折叠区 ───── */
+.sq-tiny {
+  width: 6px;
+  height: 6px;
+}
+
+/* 分类入口 chips：可点击方块标签（4px 圆角，禁药丸）；纯 <a>，无 JS 也可用 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aibox-line);
+  background: var(--aibox-raised);
+  color: var(--aibox-text1);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.chip:hover {
+  border-color: var(--aibox-green-d);
+  color: var(--aibox-green);
+}
+.chip .chip-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--aibox-text2);
+}
+.chip:hover .chip-count {
+  color: var(--aibox-green);
+}
+
+/* 全部应用折叠区：<details> 原生行为（无 JS 也能展开/收起） */
+.fold {
+  border: 1px solid var(--aibox-line);
+  border-radius: 4px;
+  background: var(--aibox-raised);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 20px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--aibox-cream);
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: '＋';
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--aibox-green);
+}
+.fold[open] > summary::after {
+  content: '－';
+}
+.fold > summary:hover {
+  color: var(--aibox-green);
+}
