@@ -1,19 +1,19 @@
 {
-  "tag": "v0.1.40",
-  "publishedAt": "2026-12-07T03:16:40Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.40",
+  "tag": "v0.1.41",
+  "publishedAt": "2026-12-07T04:31:29Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.41",
   "assets": [
     {
-      "name": "AiBOX-v0.1.40-windows-x64.exe",
-      "size": 18936832,
-      "url": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.40/AiBOX-v0.1.40-windows-x64.exe",
-      "sha256": "f803d1028aa8411fffa2da72180f097528ac67677335202bdafa4d3274a49492"
+      "name": "AiBOX-v0.1.41-windows-x64.exe",
+      "size": 18942976,
+      "url": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.41/AiBOX-v0.1.41-windows-x64.exe",
+      "sha256": "10cd2259c04c9006639ffda7808e1338392d4f57fc9f72da9f96e29f332e5c10"
     },
     {
-      "name": "AiBOX-v0.1.40-macos-universal.dmg",
-      "size": 15387451,
-      "url": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.40/AiBOX-v0.1.40-macos-universal.dmg",
-      "sha256": "6edd882ededc9537ab35f4a1deb80c3ab73ff1e9c9d76862c30e85693a84c79b"
+      "name": "AiBOX-v0.1.41-macos-universal.dmg",
+      "size": 15390066,
+      "url": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.41/AiBOX-v0.1.41-macos-universal.dmg",
+      "sha256": "88dde73aaa28b2c5f3ce11cde54fdeada4e21ba72a87523ad001cce0cc55db19"
     }
   ]
 }
