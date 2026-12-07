@@ -60,7 +60,7 @@ const en = {
     statusInstallable: 'installable',
   },
   footer: {
-    note: 'Static site, no backend, no cookies.',
+    note: 'Static site, no backend, no cookies. Anonymous traffic measured by Cloudflare Web Analytics (cookieless).',
     copy: '© 2026 AiBOX.im · data from GitHub, served as static HTML.',
     // 独立声明：页脚必须标注
     independent:
@@ -127,7 +127,7 @@ const zh: Dict = {
     statusInstallable: '可安装',
   },
   footer: {
-    note: '纯静态站，无后端、无 Cookie。',
+    note: '纯静态站，无后端、无 Cookie。匿名流量由 Cloudflare Web Analytics 统计（无 Cookie、无指纹）。',
     copy: '© 2026 AiBOX.im · 数据来自 GitHub，纯静态 HTML 输出。',
     // 独立声明：页脚必须标注
     independent: 'Aibox 是独立社区项目，与所列应用官方无隶属关系。',

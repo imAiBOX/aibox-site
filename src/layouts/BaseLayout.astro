@@ -105,6 +105,19 @@ const websiteLd = {
     <meta name="twitter:description" content={description} />
     <script type="application/ld+json" set:html={JSON.stringify(websiteLd)} />
     {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+    {
+      /* Cloudflare Web Analytics（无 Cookie、无指纹、只做匿名流量统计）。
+         仅在正式构建注入：preview/dev 不打点，避免污染数据。
+         后台已有 aibox.im 站点（site_tag eb291b03…），但该 token 无权限开 auto_install，
+         所以在这里显式挂官方 beacon —— 与「自动注入」等效。 */
+      import.meta.env.PROD && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: "eb291b03c36a44938ac34576da7bc618" })}
+        />
+      )
+    }
   </head>
   <body class="min-h-screen bg-aibox-bg text-aibox-text1">
     <!-- 质感层：SVG 噪点（禁渐变横幅/玻璃拟态） -->
