@@ -3,6 +3,7 @@
 // 结构对齐 OpenClawPage 视觉体系（h-section/panel/badge/btn-cta/step-num/pixel-rule），
 // 所有 registry 应用自动出页（openclaw 为手写页，动态路由已排除）
 import StatsBadge from '../StatsBadge.astro';
+import LiveVersion from '../LiveVersion.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PixelRule from '../../components/PixelRule.astro';
 import { fetchAppDetail, fetchRegistry, taglineFor } from '../../data/registry';
@@ -20,6 +21,8 @@ const c = pt(lang).landing;
 const d = t(lang);
 
 const [registry, detail, guides] = await Promise.all([fetchRegistry(), fetchAppDetail(id), fetchAppGuides(id)]);
+// 构建戳（与页脚同格式）：页面数据所在的构建时刻，显示在「版本与更新」说明里
+const buildStamp = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const app = registry.apps.find((a) => a.id === id) ?? { id, name: detail.name };
 const appName = app.name || detail.name || id;
 
@@ -200,7 +203,7 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
           }
         </span>
         <span class={`badge ${statusCls}`}>{statusLabel[statusRaw] ?? statusRaw}</span>
-        {detail.version && <span class="badge badge-info">v{detail.version}</span>}
+        {detail.version && <LiveVersion appId={id} version={detail.version} lang={lang} variant="badge" />}
         {!detail.live && <span class="badge">{c.requirements.placeholder}</span>}
       </div>
 
@@ -440,7 +443,9 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
       <dl class="m-0 grid gap-3 text-sm">
         <div class="flex items-center justify-between gap-3">
           <dt class="text-aibox-text2">{c.changelog.versionH}</dt>
-          <dd class="m-0 font-mono text-aibox-cream">{detail.version ? `v${detail.version}` : c.changelog.unknown}</dd>
+          <dd class="m-0 font-mono text-aibox-cream">
+            <LiveVersion appId={id} version={detail.version} lang={lang} variant="row" />
+          </dd>
         </div>
         {
           detail.upstreamNpm && (
@@ -483,6 +488,9 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
       }
 
       <p class="mt-4 mb-0 text-xs text-aibox-text2">{c.changelog.dailyNote}</p>
+      <p class="mt-2 mb-0 text-xs text-aibox-text2">
+        {c.changelog.liveNote.replace('{stamp}', buildStamp)}
+      </p>
     </div>
   </section>
 

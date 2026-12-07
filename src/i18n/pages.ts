@@ -473,7 +473,7 @@ const en = {
       versionH: 'Current version',
       updatedH: 'Registry data updated',
       upstreamH: 'Upstream projects',
-      dailyNote: 'Version and checksums are re-verified by our daily probe CI — when the upstream releases something new, this page updates with it.',
+      dailyNote: 'Version and checksums are re-verified by our probe CI every 6 hours — when the upstream releases something new, this page updates with it.',
       releases: 'Upstream releases',
       unknown: 'unavailable',
     },
@@ -745,7 +745,11 @@ const en = {
       versionH: 'Current version',
       updatedH: 'Registry data updated',
       upstreamH: 'Upstream projects',
-      dailyNote: 'Version numbers are re-checked by our daily probe — when upstream ships a new release, this page follows.',
+      dailyNote: 'Version numbers are re-checked by our probe every 6 hours — when upstream ships a new release, this page follows.',
+      /** 实时版本：浏览器端复查到更新的版本号时显示的小字 */
+      liveNew: 'newer version · just checked',
+      /** 实时版本：构建戳 + 浏览器复查说明（{stamp} 由页面注入） */
+      liveNote: 'Page data built {stamp}; opening this page re-checks the latest version in your browser.',
       unknown: 'unavailable',
     },
     feedback: {
@@ -1221,7 +1225,7 @@ const zh: PagesDict = {
       versionH: '当前版本',
       updatedH: 'registry 数据更新于',
       upstreamH: '上游项目',
-      dailyNote: '版本号与校验值由每日探活 CI 重新核对——上游发新版，这一页跟着更新。',
+      dailyNote: '版本号与校验值由探活 CI 每 6 小时重新核对——上游发新版，这一页跟着更新。',
       releases: '上游 Releases',
       unknown: '暂不可用',
     },
@@ -1490,7 +1494,9 @@ const zh: PagesDict = {
       versionH: '当前版本',
       updatedH: 'registry 数据更新于',
       upstreamH: '上游项目',
-      dailyNote: '版本号由每日探活重新核对——上游发新版，这一页跟着更新。',
+      dailyNote: '版本号由探活每 6 小时重新核对——上游发新版，这一页跟着更新。',
+      liveNew: '发现较新版本 · 刚刚检查',
+      liveNote: '页面数据构建于 {stamp}；打开页面时会再检查一次最新版本。',
       unknown: '暂不可用',
     },
     feedback: {

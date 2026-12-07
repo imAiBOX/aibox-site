@@ -1,0 +1,97 @@
+---
+// 应用页「实时版本」渐进增强（零框架、失败静默）——与 StatsBadge 同一范式。
+//
+// 站点是纯静态站：版本号来自构建期 registry 数据，部署后固化。探活每 6 小时
+// 跑一次 → auto-bump → 合并 → 站点重建，页面才跟着变；所以上游刚发新版时
+// 页面可能落后几个小时。这个组件在**服务端先渲染静态版本号**（SEO / 无 JS 用户
+// 看到的就是它），页面加载后再向 `/api/github` 问一次 registry 里的 app.json：
+//   - 更新的版本 → 就地替换版本号，并显示「发现较新版本 · 刚刚检查」小字；
+//   - 相同 / 更旧 / 抓取失败 → 保持静态内容，页面外观零变化。
+// 判定逻辑全在 `src/lib/version-check.ts`（离线单测，含「绝不降级」）。
+import { pt } from '../i18n/pages';
+import type { Lang } from '../i18n/pages';
+
+interface Props {
+  /** 应用 id（registry `apps/<id>/app.json`） */
+  appId: string;
+  /** 构建期版本（registry app.json 的 version；缺失则显示「暂不可用」） */
+  version?: string;
+  lang: Lang;
+  /** badge = 首屏徽章（只换版本号）；row = 「版本与更新」区块的右值（带小字提示） */
+  variant?: 'badge' | 'row';
+}
+const { appId, version, lang, variant = 'row' } = Astro.props;
+const c = pt(lang).landing.changelog;
+const value = version ? `v${version}` : c.unknown;
+---
+
+<span
+  class={variant === 'badge' ? 'badge badge-info live-version' : 'live-version'}
+  data-live-version
+  data-live-app={appId}
+  data-live-built={version ?? ''}
+  data-live-variant={variant}
+  aria-live="polite"
+>
+  <span class="live-version-value">{value}</span>
+  {
+    variant === 'row' && (
+      <span class="live-version-note mt-1 block text-[10px] text-aibox-text2" hidden>
+        {c.liveNew}
+      </span>
+    )
+  }
+</span>
+
+<script>
+  import { pickLiveVersion } from '../lib/version-check';
+
+  // 同一应用在一页里可能出现多次（首屏徽章 + 版本区块）→ 每次页面加载只发一次请求。
+  const pending = new Map<string, Promise<string | null>>();
+
+  const fetchLiveVersion = (appId: string, built: string): Promise<string | null> => {
+    const hit = pending.get(appId);
+    if (hit) return hit;
+    const p = (async (): Promise<string | null> => {
+      try {
+        // /api/github 只接受 query 形式的 path（CF Pages 文件名无法表达 [...path] 通配）
+        const path = `repos/imAiBOX/aibox-registry/contents/apps/${appId}/app.json`;
+        const res = await fetch(`/api/github?path=${encodeURIComponent(path)}`, {
+          headers: { accept: 'application/json' },
+        });
+        if (!res.ok) return null; // 403/429/503 → 静默保持静态
+        return pickLiveVersion(built, await res.json());
+      } catch {
+        return null; // 离线 / JSON 解析失败 / 一切异常 → 静默保持静态
+      }
+    })();
+    pending.set(appId, p);
+    return p;
+  };
+
+  const run = async (): Promise<void> => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-live-version]'));
+    const byApp = new Map<string, HTMLElement[]>();
+    for (const el of els) {
+      const appId = el.dataset.liveApp;
+      if (!appId) continue;
+      const list = byApp.get(appId);
+      if (list) list.push(el);
+      else byApp.set(appId, [el]);
+    }
+
+    for (const [appId, list] of byApp) {
+      const live = await fetchLiveVersion(appId, list[0].dataset.liveBuilt ?? '');
+      if (!live) continue; // 相同 / 更旧 / 失败 → 页面保持服务端渲染的内容
+      for (const el of list) {
+        const val = el.querySelector<HTMLElement>('.live-version-value');
+        if (val) val.textContent = `v${live}`;
+        const note = el.querySelector<HTMLElement>('.live-version-note');
+        if (note) note.hidden = false;
+        el.dataset.liveFresh = '1';
+      }
+    }
+  };
+
+  void run();
+</script>
