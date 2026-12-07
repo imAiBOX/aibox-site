@@ -52,6 +52,12 @@ const websiteLd = {
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    {
+      /* 双保险：CF Pages 静态响应没有 ETag/Last-Modified，HTTP 头之外再在文档里声明
+         no-store（浏览器/内置 WebView 有时先看 meta），保证 HTML 不落盘复用。 */
+    }
+    <meta http-equiv="cache-control" content="no-store" />
+    <meta http-equiv="pragma" content="no-cache" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0A0A0A" />
     <title>{title}</title>

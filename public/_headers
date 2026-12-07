@@ -1,10 +1,13 @@
-# ── 缓存策略（2026-12-08 显式化）────────────────────────────────────────────
+# ── 缓存策略（2026-12-08 显式化；2026-12-09 收紧为 no-store）──────────────
 # 起因：用户反馈官网「每次都是旧版本，要 Ctrl+Shift+R 才更新」。
-# HTML 必须每次回源校验（内容/版本随部署变化，不能靠浏览器缓存猜）；
-# 带内容哈希的构建产物可以长期缓存（文件名一变就是新 URL）。
+# 第一版用的 `no-cache, must-revalidate` 实测仍不够：Cloudflare Pages 的静态响应
+# **不带 ETag / Last-Modified**（没有验证器），而 no-cache 只要求「回源校验」——
+# 无验证器时部分浏览器（Safari、应用内置浏览器、返回上一页读取本地副本）会直接
+# 复用旧文档，用户看到的还是旧版本。故 HTML 一律 no-store：不落盘、不复用。
+# 带内容哈希的构建产物仍然长期缓存（文件名一变就是新 URL）。
 
 /*
-  Cache-Control: no-cache, must-revalidate
+  Cache-Control: no-store
   X-Content-Type-Options: nosniff
 
 /_astro/*
