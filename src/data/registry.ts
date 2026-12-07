@@ -39,6 +39,19 @@ const FALLBACK_APPS: RegistryApp[] = [
     keyProviders: ['TokensHubs', 'openrouter', 'anthropic', 'openai', 'google'] },
 ];
 
+/**
+ * 构建期缓存破除（2026-12-08）：
+ * 事件：registry 已把 pi 归到 coding，但站点重建后线上仍显示 agent —— 因为构建时
+ * jsdelivr/raw 返回了 CDN 缓存里的旧 index.json，**产物本身是旧的，用户硬刷新也救不了**。
+ * 所以每次构建给上游 URL 加唯一 token（GitHub raw/jsdelivr 都忽略未知查询参数）。
+ */
+const BUILD_TOKEN = `cb=${Date.now().toString(36)}`;
+
+function withBust(url: string): string {
+  if (url.startsWith('/')) return url;
+  return url.includes('?') ? `${url}&${BUILD_TOKEN}` : `${url}?${BUILD_TOKEN}`;
+}
+
 const SOURCES = [
   'https://raw.githubusercontent.com/imAiBOX/aibox-registry/main/index.json',
   'https://cdn.jsdelivr.net/gh/imAiBOX/aibox-registry@main/index.json',
@@ -282,7 +295,7 @@ export function fetchAppDetail(id: string): Promise<AppDetail> {
   const p = (async (): Promise<AppDetail> => {
     for (const url of detailSources(id)) {
       try {
-        const res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
+        const res = await fetch(withBust(url), { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
         if (!res.ok) continue;
         const detail = parseDetail(id, await res.json());
         if (detail) return detail;
@@ -300,22 +313,47 @@ export function fetchAppDetail(id: string): Promise<AppDetail> {
 // 模块级 memo：多个页面共用一次拉取（构建时执行一次）
 let pending: Promise<RegistryResult> | null = null;
 
+/**
+ * 本次构建实际使用的 registry 信息（构建日志 + 页脚可见）。
+ * 作用：让「构建用了旧数据」立刻可诊断，而不是等用户发现分类/版本不对。
+ */
+export interface RegistryBuildInfo {
+  live: boolean;
+  source?: string;
+  version?: string;
+  apps: number;
+}
+let buildInfo: RegistryBuildInfo = { live: false, apps: 0 };
+
+export function registryBuildInfo(): RegistryBuildInfo {
+  return buildInfo;
+}
+
 export function fetchRegistry(): Promise<RegistryResult> {
   pending ??= (async () => {
     for (const url of SOURCES) {
       try {
-        const res = await fetch(url, {
+        const res = await fetch(withBust(url), {
           headers: { accept: 'application/json' },
           signal: AbortSignal.timeout(5000),
         });
         if (!res.ok) continue;
         const data = await res.json();
         const apps = normalize(data);
-        if (apps) return { apps, live: true, source: url };
+        if (apps) {
+          const version = typeof (data as { registryVersion?: unknown }).registryVersion === 'string'
+            ? (data as { registryVersion: string }).registryVersion
+            : undefined;
+          buildInfo = { live: true, source: url, version, apps: apps.length };
+          console.log(`[registry] live source=${url} version=${version ?? 'unknown'} apps=${apps.length}`);
+          return { apps, live: true, source: url };
+        }
       } catch {
         // 降级：换下一个源，全挂则用占位数据
       }
     }
+    buildInfo = { live: false, apps: FALLBACK_APPS.length };
+    console.warn('[registry] WARNING: all sources unreachable — using fallback apps (stale content!)');
     return { apps: FALLBACK_APPS, live: false };
   })();
   return pending;
