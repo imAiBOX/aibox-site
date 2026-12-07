@@ -1,0 +1,17 @@
+# ── 缓存策略（2026-12-08 显式化）────────────────────────────────────────────
+# 起因：用户反馈官网「每次都是旧版本，要 Ctrl+Shift+R 才更新」。
+# HTML 必须每次回源校验（内容/版本随部署变化，不能靠浏览器缓存猜）；
+# 带内容哈希的构建产物可以长期缓存（文件名一变就是新 URL）。
+
+/*
+  Cache-Control: no-cache, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=604800
+
+/api/*
+  Cache-Control: no-store

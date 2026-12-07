@@ -1,4 +1,6 @@
 ---
+// 构建戳（构建期常量）：让用户能一眼看出页面是不是旧的，并提供一键刷新。
+const buildStamp = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 // 只引 latin 子集 + font-display: optional（自写 @font-face，见 styles/fonts.css）
 import '../styles/fonts.css';
 // 字体 preload：与 HTML 并行，让 optional 字体尽量在短阻塞期内到位
@@ -187,7 +189,10 @@ const websiteLd = {
         />
       </a>
 
-      <p class="mb-1 font-mono text-xs">{d.footer.note}</p>
+      <p class="mb-1 font-mono text-xs">
+        {d.footer.note} · {d.footer.builtAt} <time datetime={buildStamp}>{buildStamp}</time>
+        <a class="ml-2 underline" href="">{d.footer.staleHint}</a>
+      </p>
       <p class="text-xs">{d.footer.copy}</p>
       <div class="mt-4 flex gap-3">
         <a href="/en/" hreflang="en" class="badge no-underline">English</a>

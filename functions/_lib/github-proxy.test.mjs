@@ -63,12 +63,21 @@ test('an upstream failure without a cache answers 503 JSON (502/504 are hijacked
   assert.deepEqual(JSON.parse(netErr.body), { ok: false, error: 'timeout' });
 });
 
-test('fresh responses are cacheable, stale ones are not', () => {
-  assert.match(proxyResponseHeaders('fresh')['Cache-Control'], /s-maxage=1800/);
-  assert.equal(proxyResponseHeaders('stale')['Cache-Control'], 'public, max-age=60, s-maxage=60');
+test('fresh responses are edge-cacheable but never browser-cached (2026-12-08)', () => {
+  // Browsers must revalidate every time: users were seeing stale versions for up to
+  // 30 minutes because max-age was the full fresh window. Edge (s-maxage) keeps caching.
+  const fresh = proxyResponseHeaders('fresh')['Cache-Control'];
+  assert.match(fresh, /s-maxage=1800/);
+  assert.match(fresh, /max-age=0/);
+  assert.match(fresh, /must-revalidate/);
+  const stale = proxyResponseHeaders('stale')['Cache-Control'];
+  assert.match(stale, /max-age=0/);
+  assert.match(stale, /s-maxage=60/);
   assert.equal(proxyResponseHeaders('none')['Cache-Control'], undefined);
-  // Negative cache hits carry a short window only.
-  assert.match(proxyResponseHeaders('negative')['Cache-Control'], new RegExp(`max-age=${NEGATIVE_CACHE_SECONDS}`));
+  // Negative cache hits: browser must revalidate, edge keeps the short window.
+  const neg = proxyResponseHeaders('negative')['Cache-Control'];
+  assert.match(neg, /max-age=0/);
+  assert.match(neg, new RegExp(`s-maxage=${NEGATIVE_CACHE_SECONDS}`));
   assert.equal(proxyResponseHeaders('negative')['X-Aibox-Cache'], 'negative');
 });
 

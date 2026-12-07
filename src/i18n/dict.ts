@@ -67,6 +67,8 @@ const en = {
       'Aibox is an independent community project and is not affiliated with the official apps listed.',
     github: 'GitHub',
     linksTitle: 'Pages',
+    builtAt: 'Built',
+    staleHint: 'Seeing old data? Refresh',
   },
 } ;
 
@@ -131,6 +133,8 @@ const zh: Dict = {
     independent: 'Aibox 是独立社区项目，与所列应用官方无隶属关系。',
     github: 'GitHub',
     linksTitle: '页面',
+    builtAt: '构建于',
+    staleHint: '看到旧数据？刷新',
   },
 };
 

@@ -145,13 +145,14 @@ export function proxyResponseHeaders(cacheState: ProxyCacheState): Record<string
     'X-Aibox-Cache': cacheState,
   };
   if (cacheState === 'fresh') {
-    headers['Cache-Control'] = `public, max-age=${PROXY_CACHE_SECONDS}, s-maxage=${PROXY_CACHE_SECONDS}`;
+    // 浏览器侧永远回源校验（版本数据不能 30 分钟内看着是旧的）；边缘仍可缓存。
+    headers['Cache-Control'] = `public, max-age=0, s-maxage=${PROXY_CACHE_SECONDS}, must-revalidate`;
   } else if (cacheState === 'stale') {
     // A stale copy must not be cached again for long; keep it available but revalidate.
-    headers['Cache-Control'] = `public, max-age=60, s-maxage=60`;
+    headers['Cache-Control'] = `public, max-age=0, s-maxage=60, must-revalidate`;
   } else if (cacheState === 'negative') {
     // Negative cache hit: short so a recovered upstream is picked up quickly.
-    headers['Cache-Control'] = `public, max-age=${NEGATIVE_CACHE_SECONDS}, s-maxage=${NEGATIVE_CACHE_SECONDS}`;
+    headers['Cache-Control'] = `public, max-age=0, s-maxage=${NEGATIVE_CACHE_SECONDS}, must-revalidate`;
   }
   return headers;
 }
