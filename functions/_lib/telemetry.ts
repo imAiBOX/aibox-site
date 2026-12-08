@@ -57,6 +57,8 @@ export interface TelemetryEvent {
   gpuDriver: string;
   screen: string;
   locale: string;
+  /** 界面语言（i18next id，如 zh-CN / en / ja；空串 = 客户端未取到）。 */
+  uiLang: string;
   managedApps: string[];
   source: TelemetrySource;
 }
@@ -68,6 +70,8 @@ const VERSION_RE = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]{1,20})?$/;
 const OS_VERSION_RE = /^[0-9][0-9A-Za-z._()+\- ]{0,39}$/;
 const SCREEN_RE = /^\d{3,5}x\d{3,5}$/;
 const LOCALE_RE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/;
+/** 桌面端 `src/lib/langs.json` 的 13 个就绪 id；未知值静默记空串（前向兼容）。 */
+const UI_LANGS = new Set(['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'hi', 'vi', 'tr', 'pt', 'id', 'fr', 'de', 'es']);
 // 可打印字符（拒绝控制字符 / 换行 / 制表符：防日志注入与多行注入）
 const PRINTABLE_RE = /^[\x20-\x7E\u00A0-\uFFFF]+$/;
 
@@ -125,6 +129,9 @@ export function parseTelemetry(body: unknown): ParseResult {
   const locale = optStr(o.locale, 20);
   if (locale === null || (locale !== '' && !LOCALE_RE.test(locale))) return { ok: false, error: 'bad locale' };
 
+  // uiLang：未知/非字符串一律记空串（不因新增语种让整条事件 400）
+  const uiLang = typeof o.uiLang === 'string' && UI_LANGS.has(o.uiLang.trim()) ? o.uiLang.trim() : '';
+
   const deviceModel = optStr(o.deviceModel);
   const cpu = optStr(o.cpu);
   const gpu = optStr(o.gpu);
@@ -172,6 +179,7 @@ export function parseTelemetry(body: unknown): ParseResult {
       gpuDriver,
       screen,
       locale,
+      uiLang,
       managedApps,
       source,
     },
@@ -187,8 +195,8 @@ export function dayUTC(now = new Date()): string {
 export const INSERT_SQL = `INSERT OR REPLACE INTO telemetry (
   day, install_id, event, app_version, os, os_version, arch, device_model,
   cpu, cpu_cores, mem_gb, disk_gb, disk_free_gb, gpu, gpu_driver, screen,
-  locale, managed_apps, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  locale, ui_lang, managed_apps, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 /** D1 bind 参数（顺序与 INSERT_SQL 的列一一对应）。 */
 export function rowParams(ev: TelemetryEvent, day: string, nowMs: number): unknown[] {
@@ -210,6 +218,7 @@ export function rowParams(ev: TelemetryEvent, day: string, nowMs: number): unkno
     ev.gpuDriver,
     ev.screen,
     ev.locale,
+    ev.uiLang,
     JSON.stringify(ev.managedApps),
     nowMs,
   ];

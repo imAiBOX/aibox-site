@@ -66,6 +66,7 @@ function event(over = {}) {
     gpuDriver: '537.42',
     screen: '2560x1600',
     locale: 'zh-CN',
+    uiLang: 'zh-CN',
     managedApps: ['openclaw', 'zed'],
     source: 'tray',
     ...over,
@@ -219,7 +220,24 @@ test('rowParams order matches the INSERT column order', () => {
   const parsed = parseTelemetry(event());
   assert.equal(parsed.ok, true);
   const params = rowParams(parsed.event, '2026-12-08', 1_766_000_000_000);
-  assert.equal(params.length, 19);
+  assert.equal(params.length, 20);
   assert.deepEqual(params.slice(0, 4), ['2026-12-08', UUID, 'start', '0.1.44']);
-  assert.equal(params[17], '["openclaw","zed"]');
+  assert.equal(params[17], 'zh-CN');
+  assert.equal(params[18], '["openclaw","zed"]');
+});
+
+test('uiLang: known ids stored verbatim, unknown values become empty string', () => {
+  const ok = parseTelemetry(event({ uiLang: 'zh-TW' }));
+  assert.equal(ok.ok, true);
+  assert.equal(ok.event.uiLang, 'zh-TW');
+
+  for (const bad of ['klingon', '', 42, null, 'en-US']) {
+    const parsed = parseTelemetry(event({ uiLang: bad }));
+    assert.equal(parsed.ok, true, `uiLang=${String(bad)} must not reject the event`);
+    assert.equal(parsed.event.uiLang, '');
+  }
+
+  const missing = parseTelemetry(event({ uiLang: undefined }));
+  assert.equal(missing.ok, true);
+  assert.equal(missing.event.uiLang, '');
 });

@@ -64,6 +64,8 @@ export interface TelemetrySummary {
   deviceModels: RankedCount[];
   /** 近 30 天被管理应用使用排行 Top 10 */
   managedApps: RankedCount[];
+  /** 近 30 天界面语言分布 Top 10（空串 = 旧版未上报，已排除） */
+  uiLangs: RankedCount[];
 }
 
 /** 日期偏移（UTC 日界，`YYYY-MM-DD`）。 */
@@ -115,6 +117,12 @@ export function summaryQueries(day: string) {
       sql: `SELECT je.value AS value, COUNT(DISTINCT t.install_id) AS count
             FROM telemetry t, json_each(t.managed_apps) je
             WHERE t.day >= ? GROUP BY je.value ORDER BY count DESC, value ASC LIMIT ${TOP_N}`,
+      params: [monthStart],
+    },
+    {
+      sql: `SELECT ui_lang AS value, COUNT(DISTINCT install_id) AS count FROM telemetry
+            WHERE day >= ? AND ui_lang <> ''
+            GROUP BY ui_lang ORDER BY count DESC, value ASC LIMIT ${TOP_N}`,
       params: [monthStart],
     },
   ] as const;
@@ -169,6 +177,7 @@ export function buildSummary(batch: unknown, builtAt: string): TelemetrySummary 
     arch: ranked(rows(6)),
     deviceModels: ranked(rows(7)),
     managedApps: ranked(rows(8)),
+    uiLangs: ranked(rows(9)),
   };
 }
 

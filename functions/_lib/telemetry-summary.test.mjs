@@ -89,6 +89,7 @@ function ev(over = {}) {
     gpuDriver: '537.42',
     screen: '2560x1600',
     locale: 'zh-CN',
+    uiLang: 'zh-CN',
     managedApps: ['zed'],
     source: 'daily',
     ...over,
@@ -110,11 +111,12 @@ test('shiftDay handles UTC day arithmetic across month ends', () => {
 
 test('summaryQueries order matches buildSummary slot mapping', () => {
   const q = summaryQueries('2026-12-08');
-  assert.equal(q.length, 9);
+  assert.equal(q.length, 10);
   assert.match(q[0].sql, /day = \?/);
   assert.deepEqual(q[1].params, ['2026-12-02', '2026-12-08']);
   assert.deepEqual(q[3].params, []);
   assert.match(q[8].sql, /json_each/);
+  assert.match(q[9].sql, /ui_lang/);
 });
 
 test('GET summary aggregates real D1 rows (active counts, installs, top lists)', async () => {
@@ -170,6 +172,7 @@ test('GET summary exposes no installId and no per-event rows', async () => {
     'os',
     'todayActive',
     'totalInstalls',
+    'uiLangs',
     'weekActive',
   ]);
 });
@@ -244,6 +247,7 @@ test('buildSummary tolerates junk rows and caps榜单 to TOP_N', () => {
   assert.deepEqual(s.os, []);
   assert.deepEqual(s.arch, []);
   assert.deepEqual(s.managedApps, [{ value: 'zed', count: 3 }]);
+  assert.deepEqual(s.uiLangs, []);
   assert.equal(buildSummary(null, 'x').todayActive, 0);
 });
 

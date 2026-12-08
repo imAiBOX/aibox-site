@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS telemetry (
   gpu_driver    TEXT    NOT NULL,
   screen        TEXT    NOT NULL,          -- 2560x1600
   locale        TEXT    NOT NULL,          -- zh-CN
+  ui_lang       TEXT    NOT NULL DEFAULT '', -- 界面语言（i18next id，空串=未取到）
   managed_apps  TEXT    NOT NULL,          -- JSON 数组文本（registry appId，≤20）
   created_at    INTEGER NOT NULL,          -- epoch ms（最近一次上报时间，覆盖写）
   PRIMARY KEY (day, install_id, event)
