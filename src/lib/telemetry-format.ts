@@ -61,6 +61,8 @@ export function installLine(summary: SummaryLike, version: string, lang: string)
 export function installLineTitle(summary: SummaryLike, lang: string): string {
   const builtAt = typeof (summary as { builtAt?: unknown }).builtAt === 'string' ? (summary as { builtAt: string }).builtAt : '';
   const when = builtAt ? builtAt.slice(0, 16).replace('T', ' ') + ' UTC' : '';
-  if (lang === 'zh') return `匿名统计：只统计设备数与版本占比，不含任何个人信息${when ? `；数据更新于 ${when}` : ''}（每 6 小时汇总一次）`;
-  return `Anonymous counts: devices and version share only, no personal data${when ? `; data updated ${when}` : ''} (recomputed every 6 hours)`;
+  if (lang === 'zh') {
+    return `匿名统计：只统计设备数与版本占比，不含任何个人信息${when ? `；数据更新于 ${when}` : ''}（滚动汇总，装机量越大汇总越稀）`;
+  }
+  return `Anonymous counts: devices and version share only, no personal data${when ? `; data updated ${when}` : ''} (recomputed periodically, less often as the install base grows)`;
 }

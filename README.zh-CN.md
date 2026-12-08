@@ -37,7 +37,7 @@ AiBOX.im（中文名：智能盒子）的官方网站源码。**Astro 5 + Tailwi
 
 红线：表里**没有** IP / UA / referer / Cookie / 序列号 / 主机名 / 用户名 / 文件内容列；IP 连地区统计都不落盘。
 存储：明细在 D1（`aibox-telemetry`，binding `TELEMETRY_DB`，保留 90 天）；聚合结果缓存在现有 `stats` KV，
-最多每 6 小时重算一次（10k 设备时一次 30 天窗口重算约 90 万行读，D1 免费层 500 万行读/日）。
+按装机量分档重算：<500 活跃设备每 30 分钟、<3000 每 2 小时、再多则每 6 小时（10k 设备时一次 30 天窗口重算约 90 万行读，D1 免费层 500 万行读/日）。
 建表见 `wrangler.toml` 注释与 `scripts/telemetry-schema.sql`。
 
 ## 安装包备用源（/dl/<asset>）

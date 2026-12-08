@@ -7,8 +7,10 @@ import { readFileSync } from 'node:fs';
 import { INSERT_SQL, dayUTC, minuteBucket, rowParams } from './telemetry.ts';
 import {
   SUMMARY_KV_KEY,
+  SUMMARY_INTERVAL_TIERS,
   SUMMARY_REBUILD_MS,
   TOP_N,
+  rebuildIntervalMs,
   buildSummary,
   isFresh,
   pruneQueries,
@@ -253,4 +255,29 @@ test('isFresh accepts only a recent parseable builtAt', () => {
   assert.equal(isFresh({}, now), false);
   assert.equal(isFresh(null, now), false);
   assert.equal(isFresh({ builtAt: new Date(now + 60_000).toISOString() }, now), false);
+});
+
+test('rebuild interval tiers keep the D1 row-read budget (small base → fresher data)', () => {
+  assert.equal(rebuildIntervalMs(0), 30 * 60 * 1000);
+  assert.equal(rebuildIntervalMs(500), 30 * 60 * 1000);
+  assert.equal(rebuildIntervalMs(501), 2 * 3600 * 1000);
+  assert.equal(rebuildIntervalMs(3000), 2 * 3600 * 1000);
+  assert.equal(rebuildIntervalMs(3001), SUMMARY_REBUILD_MS);
+  assert.equal(rebuildIntervalMs(10_000), SUMMARY_REBUILD_MS);
+  assert.equal(rebuildIntervalMs(undefined), 30 * 60 * 1000); // 未知/空库 → 小基数档
+  // 分档单调递增且上限 = 6 小时
+  const intervals = SUMMARY_INTERVAL_TIERS.map((t) => t.intervalMs);
+  assert.deepEqual([...intervals].sort((a, b) => a - b), intervals);
+  assert.equal(Math.max(...intervals), 6 * 3600 * 1000);
+});
+
+test('isFresh uses the tier implied by the cached device count', () => {
+  const now = Date.UTC(2026, 11, 8, 12, 0, 0);
+  const at = (ms) => new Date(now - ms).toISOString();
+  // 小基数：31 分钟前就过期
+  assert.equal(isFresh({ builtAt: at(31 * 60 * 1000), monthActive: 10 }, now), false);
+  assert.equal(isFresh({ builtAt: at(29 * 60 * 1000), monthActive: 10 }, now), true);
+  // 大基数：5 小时前仍可复用
+  assert.equal(isFresh({ builtAt: at(5 * 3600 * 1000), monthActive: 9000 }, now), true);
+  assert.equal(isFresh({ builtAt: at(7 * 3600 * 1000), monthActive: 9000 }, now), false);
 });

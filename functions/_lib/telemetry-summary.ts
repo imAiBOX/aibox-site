@@ -8,8 +8,29 @@
 // - 只输出聚合数：**任何 installId / 单条明细都不进响应**。
 import { RATE_WINDOW_MINUTES, TELEMETRY_RETENTION_DAYS } from './telemetry.ts';
 
-/** 聚合重算间隔：6 小时（见文件头预算推导）。 */
-export const SUMMARY_REBUILD_MS = 6 * 3600 * 1000;
+/**
+ * 聚合重算间隔分档（按 30 天活跃设备数自适应）：
+ * 重算成本 ≈ 活跃设备 × 每设备行数 × 30 天；设备少时可以更勤快，多时退回 6 小时。
+ * 1 万设备量级 ≈ 90 万行读/次，4 次/日 = 3.6M（D1 免费 5M/日）；500 设备量级 ≈ 4.5 万行/次，
+ * 48 次/日 = 2.2M，仍在预算内 → 上线初期也能较快看到真实数字。
+ */
+export const SUMMARY_INTERVAL_TIERS: readonly { maxActive: number; intervalMs: number }[] = [
+  { maxActive: 500, intervalMs: 30 * 60 * 1000 },
+  { maxActive: 3000, intervalMs: 2 * 3600 * 1000 },
+  { maxActive: Number.POSITIVE_INFINITY, intervalMs: 6 * 3600 * 1000 },
+];
+
+/** 最大的重算间隔（6 小时）：预算上限，也是文档口径。 */
+export const SUMMARY_REBUILD_MS = SUMMARY_INTERVAL_TIERS[SUMMARY_INTERVAL_TIERS.length - 1].intervalMs;
+
+/** 按当前活跃设备数取重算间隔（未知/异常 → 当小基数处理：扫描便宜，更新更勤）。 */
+export function rebuildIntervalMs(monthActive: unknown): number {
+  const active = typeof monthActive === 'number' && Number.isFinite(monthActive) && monthActive > 0 ? monthActive : 0;
+  for (const tier of SUMMARY_INTERVAL_TIERS) {
+    if (active <= tier.maxActive) return tier.intervalMs;
+  }
+  return SUMMARY_REBUILD_MS;
+}
 /** KV 缓存键（整块 summary + builtAt）。 */
 export const SUMMARY_KV_KEY = 'telemetry:summary:v1';
 /** 用 KV 缓存（TTL 不靠它，靠 builtAt 判断新鲜度；30 天只为防孤儿键）。 */
@@ -151,7 +172,7 @@ export function buildSummary(batch: unknown, builtAt: string): TelemetrySummary 
   };
 }
 
-/** 缓存新鲜度：`builtAt` 可解析且未超重算间隔 → 直接用缓存。 */
+/** 缓存新鲜度：`builtAt` 可解析且未超「按设备数分档的重算间隔」→ 直接用缓存。 */
 export function isFresh(cached: unknown, nowMs: number): cached is TelemetrySummary {
   if (!cached || typeof cached !== 'object') return false;
   const built = (cached as { builtAt?: unknown }).builtAt;
@@ -159,5 +180,6 @@ export function isFresh(cached: unknown, nowMs: number): cached is TelemetrySumm
   const ts = Date.parse(built);
   if (!Number.isFinite(ts)) return false;
   const age = nowMs - ts;
-  return age >= 0 && age < SUMMARY_REBUILD_MS;
+  if (age < 0) return false; // 时钟回拨/未来时间戳 → 不信任
+  return age < rebuildIntervalMs((cached as { monthActive?: unknown }).monthActive);
 }

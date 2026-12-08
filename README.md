@@ -47,9 +47,10 @@ host name, user name or file-content column. An IP is never persisted, not even 
 `installId` is a random UUID generated on the device and can be reset in the app.
 
 **Storage & budget** (free tier): details live in D1 (`aibox-telemetry`, binding `TELEMETRY_DB`),
-90-day retention; aggregated result is cached in the existing `stats` KV namespace and recomputed at
-most every 6 hours (a full 30-day re-aggregation costs ~0.9M row reads at 10k devices; D1 allows 5M
-row reads/day). Rate limiting uses a D1 minute bucket instead of KV because KV allows only 1,000
+90-day retention; the aggregated result is cached in the existing `stats` KV namespace and recomputed
+on a tiered cadence driven by the device count — every 30 minutes below 500 active devices, every 2
+hours below 3,000, then every 6 hours (a full 30-day re-aggregation costs ~0.9M row reads at 10k
+devices; D1 allows 5M row reads/day). Rate limiting uses a D1 minute bucket instead of KV because KV allows only 1,000
 writes/day, shared with `/api/stats`.
 
 Creating the database (once per account):

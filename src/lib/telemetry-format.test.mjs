@@ -50,6 +50,7 @@ test('installLine returns null with no installs (page stays hidden)', () => {
 test('installLineTitle explains the metric and the refresh cadence', () => {
   assert.match(installLineTitle(summary, 'zh'), /匿名统计/);
   assert.match(installLineTitle(summary, 'zh'), /2026-12-08 03:00 UTC/);
-  assert.match(installLineTitle(summary, 'en'), /every 6 hours/);
+  assert.match(installLineTitle(summary, 'en'), /recomputed periodically/);
+  assert.match(installLineTitle(summary, 'zh'), /滚动汇总/);
   assert.match(installLineTitle({}, 'en'), /Anonymous counts/);
 });
