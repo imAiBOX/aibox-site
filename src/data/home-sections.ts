@@ -5,12 +5,13 @@
 //   - 确定性：同样的输入永远同样的输出（推荐排序只用显式字段 + 原始顺序，不用随机/时间）。
 
 /**
- * 分类显示顺序 = registry enum 全集（17 个，含 other 收口）。
+ * 分类的**后备**显示顺序 = registry enum 全集（17 个，含 other 收口）。
  * 排序原则：「这是 AI 入口」——用户第一眼要找的是**智能体/AI 工具**（agent 最前），
  * 其次是编程/聊天/本地模型等日常工具，偏专业或垂直的排后，other 永远最后。
  * 与 aibox-registry/schemas/app.schema.json 的 enum 保持同一集合。
- * （2026-12-08 裁决：agent 提到最前，与 AiBOX 客户端分类 chips 的顺序一致 ——
- *  客户端的 chips 顺序来自 registry index 的首次出现顺序，index 本来就从 agent 开始。）
+ *
+ * 2026-12-08（第二波）：真源已上移到 registry `index.json` 的 `categoriesOrder`（后台可改），
+ * 本常量只作为「registry 没给 / 给了脏值」时的后备，保证构建永远有确定顺序。
  */
 export const CATEGORY_ORDER = [
   'agent',
@@ -44,12 +45,35 @@ export function categoryKey(category?: unknown): string {
 }
 
 /**
- * 按分类分组：已知分类按 CATEGORY_ORDER 排序，未知分类按首次出现顺序排在 other 之前，
+ * 归一后台/registry 传来的分类顺序：只留非空字符串、去重、丢未知值（用后备顺序判定）。
+ * 脏值绝不抛错（I1：registry 抖动不能炸构建）。
+ */
+export function normalizeCategoryOrder(raw: unknown, known: readonly string[] = CATEGORY_ORDER): string[] {
+  if (!Array.isArray(raw)) return [...known];
+  const out: string[] = [];
+  for (const v of raw) {
+    if (typeof v !== 'string') continue;
+    const k = v.trim();
+    if (!k || out.includes(k)) continue;
+    if (!known.includes(k)) continue;
+    out.push(k);
+  }
+  // 列表里缺的已知分类按后备顺序补在 other 之前（新增分类不能被后台顺序静默吞掉），other 永远收口
+  const seen = new Set(out);
+  const ordered = out.filter((k) => k !== 'other');
+  const rest = known.filter((k) => k !== 'other' && !seen.has(k));
+  const tail = known.includes('other') ? ['other'] : [];
+  return [...ordered, ...rest, ...tail];
+}
+
+/**
+ * 按分类分组：已知分类按 order（缺省 CATEGORY_ORDER）排序，未知分类按首次出现顺序排在 other 之前，
  * other 永远最后（"未分类"不该挡在前面）。组内保持传进来的原始顺序。
  */
 export function groupByCategory<T extends GroupableApp>(
   apps: T[],
   labelFor: (key: string) => string = (key) => key,
+  order: readonly string[] = CATEGORY_ORDER,
 ): AppGroup<T>[] {
   const map = new Map<string, T[]>();
   for (const app of apps) {
@@ -60,7 +84,7 @@ export function groupByCategory<T extends GroupableApp>(
   }
 
   const known = (k: string) => {
-    const i = (CATEGORY_ORDER as readonly string[]).indexOf(k);
+    const i = order.indexOf(k);
     return i === -1 ? Number.POSITIVE_INFINITY : i;
   };
   const appearance = new Map([...map.keys()].map((k, i) => [k, i] as const));
@@ -161,7 +185,11 @@ export function pickRecommended<T extends RecommendableApp>(apps: T[], max = 8):
     .map(({ app }) => ({ app, reason: recommendReason(app) }));
 }
 
-/** 分类入口条：每组一个 chip（含数量），空组不出现 */
-export function categoryEntries<T extends GroupableApp>(apps: T[], labelFor: (key: string) => string = (key) => key) {
-  return groupByCategory(apps, labelFor).map((g) => ({ key: g.key, label: g.label, count: g.apps.length }));
+/** 分类入口条：每组一个 chip（含数量），空组不出现；order 缺省 = CATEGORY_ORDER */
+export function categoryEntries<T extends GroupableApp>(
+  apps: T[],
+  labelFor: (key: string) => string = (key) => key,
+  order: readonly string[] = CATEGORY_ORDER,
+) {
+  return groupByCategory(apps, labelFor, order).map((g) => ({ key: g.key, label: g.label, count: g.apps.length }));
 }

@@ -12,7 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelRule from '../components/PixelRule.astro';
 import AppCard from '../components/AppCard.astro';
 import { fetchRegistry, landingHref, taglineFor } from '../data/registry';
-import { pickRecommended, groupByCategory, categoryEntries } from '../data/home-sections';
+import { pickRecommended, groupByCategory, categoryEntries, normalizeCategoryOrder } from '../data/home-sections';
 import { t, type Lang } from '../i18n/dict';
 import { pt } from '../i18n/pages';
 
@@ -32,8 +32,11 @@ const apps = registry.apps;
 
 // 推荐：最多 8 个（纯函数，确定性排序；理由只用 registry 真实字段）
 const recommended = pickRecommended(apps, 8);
-const chips = categoryEntries(apps, labelFor);
-const groups = groupByCategory(apps, labelFor);
+// 分类顺序真源 = registry `categoriesOrder`（后台可改）；缺失/脏值回落 CATEGORY_ORDER，
+// 首页 chips 与目录页分组用同一份归一结果，两处顺序不会打架。
+const categoryOrder = normalizeCategoryOrder(registry.categoriesOrder);
+const chips = categoryEntries(apps, labelFor, categoryOrder);
+const groups = groupByCategory(apps, labelFor, categoryOrder);
 
 // SEO 标题/描述统一走字典（13 语种共用；未译语种逐键回落英文）
 const title = d.seo.home.title;

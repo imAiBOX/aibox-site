@@ -65,6 +65,21 @@ function str(v: unknown): string | undefined {
   return typeof v === 'string' && v.trim() ? v.trim() : undefined;
 }
 
+/**
+ * 分类顺序（index.json.categoriesOrder）：只做最基本清洗（字符串/去空白/去重），
+ * 未知分类的丢弃与补全交给 home-sections.normalizeCategoryOrder（单一实现）。
+ * 不是数组或没有有效项 → undefined（调用方回落 CATEGORY_ORDER）。
+ */
+export function parseCategoriesOrder(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: string[] = [];
+  for (const v of raw) {
+    const k = str(v);
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out.length ? out : undefined;
+}
+
 function normalizeApp(raw: unknown, fallbackId?: string): RegistryApp | null {
   if (typeof raw === 'string') {
     const id = raw.trim();
@@ -150,7 +165,16 @@ function normalize(data: unknown): RegistryApp[] | null {
   return null;
 }
 
-export type RegistryResult = { apps: RegistryApp[]; live: boolean; source?: string };
+export type RegistryResult = {
+  apps: RegistryApp[];
+  live: boolean;
+  source?: string;
+  /**
+   * 分类显示顺序（registry index 顶层 `categoriesOrder`，后台可改）。
+   * 缺失/脏值 → undefined，调用方回落 `CATEGORY_ORDER`（I1：构建永不因脏字段炸）。
+   */
+  categoriesOrder?: string[];
+};
 
 // —— 应用详情（apps/<id>/app.json：落地页用 runtime/version/upstream/modelProviders） ——
 export type AppProvider = { id: string; authType?: string; getKeyUrl?: string; configTarget?: string };
@@ -346,9 +370,11 @@ export function fetchRegistry(): Promise<RegistryResult> {
           const version = typeof (data as { registryVersion?: unknown }).registryVersion === 'string'
             ? (data as { registryVersion: string }).registryVersion
             : undefined;
+          const categoriesOrder = parseCategoriesOrder((data as { categoriesOrder?: unknown }).categoriesOrder);
           buildInfo = { live: true, source: url, version, apps: apps.length };
-          console.log(`[registry] live source=${url} version=${version ?? 'unknown'} apps=${apps.length}`);
-          return { apps, live: true, source: url };
+          console.log(`[registry] live source=${url} version=${version ?? 'unknown'} apps=${apps.length}` +
+            (categoriesOrder ? ` categoriesOrder=${categoriesOrder.length}` : ''));
+          return { apps, live: true, source: url, categoriesOrder };
         }
       } catch {
         // 降级：换下一个源，全挂则用占位数据

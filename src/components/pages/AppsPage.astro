@@ -6,7 +6,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import AppCard from '../../components/AppCard.astro';
 import PixelRule from '../../components/PixelRule.astro';
 import { fetchRegistry, landingHref, taglineFor, type RegistryApp } from '../../data/registry';
-import { groupByCategory } from '../../data/home-sections';
+import { groupByCategory, normalizeCategoryOrder } from '../../data/home-sections';
 import { pt, type Lang } from '../../i18n/pages';
 import { t } from '../../i18n/dict';
 
@@ -18,10 +18,16 @@ const c = pt(lang).apps;
 
 const registry = await fetchRegistry();
 
-// 按 category 分组：与首页分类入口同一套纯函数，顺序 = CATEGORY_ORDER（小白最常找的在前，
-// other 最后）→ 首页 chips 的排列与目录页分组顺序一致，点进锤点不会「跳到别处」。
+// 按 category 分组：顺序来自 registry 的 categoriesOrder（后台可改，2026-12-08），
+// registry 没给/给了脏值 → 回落 CATEGORY_ORDER（小白最常找的在前，other 收口）。
+// 归一化会丢掉未知值并把遗漏的已知分类按后备顺序补上 —— 后台排序不会让某个分组消失。
 // 缺/空 category 归 other，未知分类保留原值（标签回落原始 key），绝不抛错。
-const groups = groupByCategory<RegistryApp>(registry.apps, (key) => (c.categories as Record<string, string>)[key] ?? key);
+const categoryOrder = normalizeCategoryOrder(registry.categoriesOrder);
+const groups = groupByCategory<RegistryApp>(
+  registry.apps,
+  (key) => (c.categories as Record<string, string>)[key] ?? key,
+  categoryOrder,
+);
 
 const title = t(lang).seo.apps.title;
 const description = t(lang).seo.apps.desc;

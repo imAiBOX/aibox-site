@@ -7,6 +7,7 @@ import {
   groupByCategory,
   hasOneKey,
   hasProvenPopularity,
+  normalizeCategoryOrder,
   pickRecommended,
   recommendReason,
   recommendScore,
@@ -202,4 +203,37 @@ test('recommendScore marks unproven apps lower than identical proven ones', () =
   assert.equal(hasProvenPopularity({ popularity: 0 }), false);
   // 真实 registry 已全量标注 popularity → 现有 44 个应用都不吃降权
   assert.equal(recommendScore({ popularity: 5, difficulty: 3, keyProviders: ['TokensHubs'] }), 9);
+});
+
+// ── 分类顺序：registry categoriesOrder 为真源，缺省回落 CATEGORY_ORDER ──────────
+test('grouping can be driven by an explicit order (registry categoriesOrder)', () => {
+  const apps = [app('a1', { category: 'agent' }), app('c1', { category: 'coding' }), app('u1', { category: 'utility' })];
+  const keys = (order) => groupByCategory(apps, (k) => k, order).map((g) => g.key);
+  assert.deepEqual(keys(['utility', 'coding', 'agent']), ['utility', 'coding', 'agent']);
+  // other 永远收口，即使调用方把它放在最前
+  const withOther = [app('o1', { category: 'other' }), app('a1', { category: 'agent' })];
+  assert.deepEqual(groupByCategory(withOther, (k) => k, ['other', 'agent']).map((g) => g.key), ['agent', 'other']);
+  // 未列出的已知分类按「首次出现」排在 other 之前（不会消失）
+  assert.deepEqual(keys(['coding']), ['coding', 'agent', 'utility']);
+  // categoryEntries 走同一参数
+  assert.deepEqual(categoryEntries(apps, (k) => k, ['utility']).map((c) => c.key), ['utility', 'agent', 'coding']);
+});
+
+test('normalizeCategoryOrder drops junk, dedupes, fills gaps and pins other last', () => {
+  // registry 没给 → 后备顺序（浅拷贝，调用方改不到常量）
+  const fallback = normalizeCategoryOrder(undefined);
+  assert.deepEqual(fallback, [...CATEGORY_ORDER]);
+  assert.notEqual(fallback, CATEGORY_ORDER);
+  assert.deepEqual(normalizeCategoryOrder([]), [...CATEGORY_ORDER]);
+  assert.deepEqual(normalizeCategoryOrder('agent,coding'), [...CATEGORY_ORDER]);
+
+  // 后台给的真顺序：脏值/未知值/重复/空白全部丢掉，缺的已知分类补在 other 前
+  const cleaned = normalizeCategoryOrder([' utility ', 'utility', 'not-a-category', '', 42, 'other', 'agent']);
+  assert.deepEqual(cleaned.slice(0, 3), ['utility', 'agent', 'coding']);
+  assert.equal(cleaned.at(-1), 'other');
+  assert.equal(cleaned.length, CATEGORY_ORDER.length);
+  assert.equal(new Set(cleaned).size, cleaned.length);
+
+  // other 缺失也要补到最后
+  assert.equal(normalizeCategoryOrder(CATEGORY_ORDER.filter((k) => k !== 'other')).at(-1), 'other');
 });
