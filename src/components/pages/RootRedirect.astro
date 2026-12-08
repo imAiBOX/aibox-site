@@ -4,10 +4,14 @@
  *
  * **为什么需要**：安装器装完后的主 CTA「打开教程」原本指向 `/docs`，
  * 「反馈」指向 `/feedback`，更新条的「去下载」指向 `/download/` ——
- * 而站点真实路由是 `/zh/xxx/`、`/en/xxx/`（`[lang]` 前缀结构），
+ * 而站点真实路由是 `/<lang>/xxx/`（`[lang]` 前缀结构），
  * 这三个根路径原本全是 404 → 用户点一下就被弹到错误页。
- * 现在：根路径 302/refresh 到对应语言版，并保留手动切换链接。
+ * 现在：根路径刷新到英文版（规范落点），并列出全部 13 语种入口。
+ *
+ * 语种清单只认 `src/lib/langs.ts`（`SITE_LANGS`）：新增语种这里自动多一条链接。
  */
+import { SITE_LANGS, DEFAULT_LANG } from '../../lib/langs';
+
 interface Props {
   /** 语言版路径，如 '/docs/' */
   path: string;
@@ -15,7 +19,11 @@ interface Props {
   title: string;
 }
 const { path, title } = Astro.props;
-const target = `/en${path}`;
+// 注意：这里的 `path` 是**不带语种前缀**的根路径（/docs/），所以不能用
+// switchLangPath（它按「路径第一段是语种」工作，会把 /docs/ 当成未知段丢掉）。
+const href = (route: string): string => `/${route}${path}`;
+const target = href(DEFAULT_LANG);
+const translated = SITE_LANGS.filter((l) => l.translated);
 ---
 <!doctype html>
 <html lang="en">
@@ -24,12 +32,24 @@ const target = `/en${path}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="robots" content="noindex" />
-    <link rel="canonical" href={`https://aibox.im/en${path}`} />
+    <link rel="canonical" href={`https://aibox.im${target}`} />
     <meta http-equiv="refresh" content={`0;url=${target}`} />
+    {translated.map((l) => <link rel="alternate" hreflang={l.bcp47} href={`https://aibox.im${href(l.route)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`https://aibox.im${target}`} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
   <body style="background:#0A0A0A;color:#F2F4F7;font-family:system-ui,sans-serif;padding:24px">
-    <p>AiBOX.im · <a style="color:#B6FB50" href={`/en${path}`}>English</a> · <a style="color:#B6FB50" href={`/zh${path}`}>中文</a></p>
+    <p>
+      AiBOX.im ·
+      {
+        SITE_LANGS.map((l, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a style="color:#B6FB50" href={href(l.route)} hreflang={l.bcp47} lang={l.bcp47}>{l.nativeName}</a>
+          </>
+        ))
+      }
+    </p>
   </body>
 </html>

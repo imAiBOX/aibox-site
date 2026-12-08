@@ -1,5 +1,6 @@
 // Read-only MCP JSON-RPC logic shared by both HTTP routes.
 import { configCapability, CONFIG_CAPABILITY_VERSION, CONFIG_PLATFORMS, type ConfigPlatform } from './config-capability-v1.ts';
+import { LANG_ROUTES } from '../../src/lib/langs.ts';
 export interface JsonRpcResponse {
   jsonrpc: '2.0';
   id: string | number | null;
@@ -16,8 +17,11 @@ const TOOL = 'get_aibox_info';
 const SECTIONS = ['product', 'download', 'apps', 'guidance'] as const;
 const PLATFORMS = CONFIG_PLATFORMS;
 type Platform = ConfigPlatform;
-const LANGUAGES = ['en', 'zh'] as const;
-type Language = typeof LANGUAGES[number];
+// 支持的语种 = 站点路由段的 13 条（唯一真理来源 src/lib/langs.ts）。
+// 注意：MCP 的**文案**目前只有 en / zh 两套（其余语种一律回英文）——语言参数扩到 13 条
+// 是为了让 `lang=ja` 这类请求合法返回英文指引，而不是拿 -32602 把调用方赶走。
+const LANGUAGES: readonly string[] = LANG_ROUTES;
+type Language = string;
 const REGISTRY_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -127,7 +131,7 @@ export async function handleRpc(msg: unknown, readAppProfile?: ReadAppProfile): 
   if (!isRecord(args)) return error(-32602, 'Tool arguments must be an object');
   const { section = 'product', lang = 'en', platform, appId, provider } = args;
   if (!isChoice(SECTIONS, section)) return error(-32602, 'Unknown section');
-  if (!isChoice(LANGUAGES, lang)) return error(-32602, 'Language must be en or zh');
+  if (!isChoice(LANGUAGES, lang)) return error(-32602, `Language must be one of: ${LANGUAGES.join(', ')}`);
   const allowed = ['section', 'lang'];
   if (section === 'download' || section === 'guidance') allowed.push('platform');
   if (section === 'guidance') allowed.push('appId', 'provider');

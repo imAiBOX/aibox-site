@@ -9,6 +9,7 @@ import PixelRule from '../../components/PixelRule.astro';
 import { fetchAppDetail, fetchRegistry } from '../../data/registry';
 import { pt, type Lang } from '../../i18n/pages';
 import { t } from '../../i18n/dict';
+import { contentLang } from '../../lib/content-lang';
 
 interface Props {
   lang: Lang;
@@ -18,7 +19,8 @@ const c = pt(lang).openclaw;
 
 const [detail, registry] = await Promise.all([fetchAppDetail('openclaw'), fetchRegistry()]);
 const app = registry.apps.find((a) => a.id === 'openclaw');
-const d = (lang === 'zh' ? detail.description?.['zh-CN'] : detail.description?.en) ?? c.hero.lede;
+// 内容字段只有 zh-CN / en（见 lib/content-lang.ts）；未译语种取英文
+const d = detail.description?.[contentLang(lang)] ?? c.hero.lede;
 
 // —— 徽章数据（与 /apps/ 卡片同一数据源：registry index）——
 const platformName: Record<string, string> = { win: 'Windows', windows: 'Windows', mac: 'macOS', macos: 'macOS', darwin: 'macOS', linux: 'Linux' };
@@ -39,8 +41,7 @@ const statusLabel: Record<string, string> = {
 };
 
 // —— SEO 标题模板 ——
-const title =
-  lang === 'zh' ? 'OpenClaw 安装教程 2026 - 不会命令行也能装好 | aibox.im' : 'OpenClaw install guide 2026 - set it up without the terminal | aibox.im';
+const title = dict.seo.openclaw.title;
 // description 在下方 pathCards 组装后再算：路径条数取实际卡片数（含 TokensHubs 插卡），不写死数字
 
 // —— JSON-LD ①：SoftwareApplication（版本/类目/系统取自 registry app.json）——
@@ -111,10 +112,10 @@ if ((app?.keyProviders ?? []).includes('openrouter')) {
 }
 const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
 // —— SEO description：条数与列举均取 pathCards 实际长度/名称，与页面卡片永远一致 ——
-const description =
-  lang === 'zh'
-    ? `OpenClaw 中文安装教程：三步装好，API key 配置 ${pathCards.length} 条路径（${pathCards.map((p) => p.name).join('/')}），附系统要求、版本与常见问题。`
-    : `OpenClaw install guide: three steps to install, API key setup in ${pathCards.length} paths (${pathCards.map((p) => p.name).join(', ')}), system requirements and FAQ.`;
+const description = dict.seo.openclaw.desc(
+  pathCards.length,
+  pathCards.map((p) => p.name).join(contentLang(lang) === 'zh-CN' ? '/' : ', '),
+);
 ---
 
 <BaseLayout lang={lang} title={title} description={description} jsonLd={[softwareLd, faqLd]}>
@@ -139,7 +140,7 @@ const description =
       <div class="mt-6 flex flex-wrap items-center gap-2">
         {platforms.map((p) => <span class="badge">{p}</span>)}
         <span class="badge" title={`${level}/5`}>
-          <span class="text-aibox-text2">{lang === 'zh' ? '难度' : 'Difficulty'}</span>
+          <span class="text-aibox-text2">{dict.catalog.difficulty}</span>
           {
             Array.from({ length: 5 }, (_, i) => (
               <span style={`color:${i < level ? 'var(--aibox-green)' : 'var(--aibox-line)'}`}>{i < level ? '●' : '○'}</span>
@@ -169,7 +170,7 @@ const description =
       >
         <span style="font-size:clamp(120px,26vw,200px);line-height:1" role="img" aria-label={c.hero.alt}>🦞</span>
       </div>
-      <p class="mt-3 text-center font-mono text-xs text-aibox-text2">🦞 {app?.name ?? 'OpenClaw'} · {lang === 'zh' ? '官方品牌记忆点' : 'official brand mark'}</p>
+      <p class="mt-3 text-center font-mono text-xs text-aibox-text2">🦞 {app?.name ?? 'OpenClaw'} · {dict.labels.officialBrandMark}</p>
     </div>
   </section>
 

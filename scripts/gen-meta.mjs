@@ -177,8 +177,13 @@ for (const id of ids) {
 }
 
 // 语言包（registry 语言包热加载用；缺失语言由安装器回退内置）
-for (const lang of ['en', 'zh-CN']) {
-  const rel = `locales/${lang}.json`;
+//
+// 语种清单从 station 自己的 `src/lib/langs.ts` 派生（BCP-47），不再写死 ['en','zh-CN']。
+// **缺失即跳过并告警，绝不 fail**：registry 现在只有 en / zh-CN 两个语言包，
+// 13 语种里其余 11 个文件不存在是正常状态（站点侧的译文与 registry 语言包是两件事）。
+const { SITE_LANGS } = await import('../src/lib/langs.ts');
+for (const { bcp47 } of SITE_LANGS) {
+  const rel = `locales/${bcp47}.json`;
   const text = await fetchJsonText(rel);
   if (text === null) {
     console.warn(`[gen-meta] warn: ${rel} unavailable — skipped`);

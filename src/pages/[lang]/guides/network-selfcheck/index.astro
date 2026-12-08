@@ -1,0 +1,16 @@
+---
+// [lang] 路由薄壳（13 语种共用一份页面组件）：guides/network-selfcheck
+// 为什么只有这几行：语种不再由文件目录决定（en/ 与 zh/ 两棵树已删），
+// 而是由 `getStaticPaths` 从 `src/lib/langs.ts` 的 SITE_LANGS 生成 ——
+// 新增语种只改 langs.ts 一处，页面组件一行不用动。
+import NetCheckPage from '../../../../components/pages/NetCheckPage.astro';
+import { LANG_ROUTES } from '../../../../lib/langs';
+
+export function getStaticPaths() {
+  return LANG_ROUTES.map((lang) => ({ params: { lang } }));
+}
+// 动态路由的语种在 Astro.params（getStaticPaths 的 params 不进 Astro.props）
+const lang = Astro.params.lang ?? 'en';
+---
+
+<NetCheckPage lang={lang} />

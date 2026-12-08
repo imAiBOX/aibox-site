@@ -11,6 +11,7 @@
  */
 import { fetchRegistry, landingHref, taglineFor } from '../../data/registry';
 import { pt, type Lang } from '../../i18n/pages';
+import { SITE_LANGS, bcp47Of, langMeta, switchLangPath, DEFAULT_LANG } from '../../lib/langs';
 
 interface Props {
   lang: Lang;
@@ -30,18 +31,28 @@ const guides: { href: string; label: string }[] = [
 
 const title = c.title;
 const description = c.description;
+// 独立 HTML 页（自己写 <html>）：语种属性用 BCP-47，语言切换用 switchLangPath（别做两两互换）
+const isTranslated = langMeta(lang)?.translated === true;
+const translatedLangs = SITE_LANGS.filter((l) => l.translated);
 ---
 
-<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+<html lang={bcp47Of(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={isTranslated ? 'index, follow' : 'noindex, follow'} />
     <link rel="canonical" href={`https://aibox.im/${lang}/docs/`} />
-    <link rel="alternate" hreflang="en" href="/en/docs/" />
-    <link rel="alternate" hreflang="zh" href="/zh/docs/" />
-    <link rel="alternate" hreflang="x-default" href="/en/docs/" />
+    {
+      isTranslated &&
+        translatedLangs.map((l) => (
+          <link rel="alternate" hreflang={l.bcp47} href={`https://aibox.im${switchLangPath(`/${lang}/docs/`, l.route)}`} />
+        ))
+    }
+    {isTranslated && (
+      <link rel="alternate" hreflang="x-default" href={`https://aibox.im${switchLangPath(`/${lang}/docs/`, DEFAULT_LANG)}`} />
+    )}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
@@ -102,9 +113,23 @@ const description = c.description;
       </section>
 
       <footer class="border-t pt-6 text-xs" style="border-color:#2A2E33;color:#6B7280">
-        <a href={`/${lang === 'zh' ? 'en' : 'zh'}/docs/`} style="color:#9BA3AF">
-          {lang === 'zh' ? 'English' : '中文'}
-        </a>
+        {
+          SITE_LANGS.map((l, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a
+                href={switchLangPath(`/${lang}/docs/`, l.route)}
+                hreflang={l.bcp47}
+                lang={l.bcp47}
+                style={l.route === lang ? 'color:#B6FB50' : 'color:#9BA3AF'}
+                aria-current={l.route === lang ? 'true' : undefined}
+              >
+                {l.nativeName}
+                {!l.translated && <span style="color:#6B7280"> · EN</span>}
+              </a>
+            </>
+          ))
+        }
       </footer>
     </main>
   </body>

@@ -11,6 +11,7 @@ import { fetchAppGuides } from '../../data/guides';
 import { renderMd } from '../../lib/renderMd';
 import { pt, type Lang } from '../../i18n/pages';
 import { t } from '../../i18n/dict';
+import { contentLang } from '../../lib/content-lang';
 
 interface Props {
   lang: Lang;
@@ -43,10 +44,13 @@ const statusLabel: Record<string, string> = {
   planned: d.catalog.statusPlanned,
 };
 
-const tagline = taglineFor(app, lang) ?? (lang === 'zh' ? detail.description?.['zh-CN'] : detail.description?.en) ?? app.summary ?? '';
+// 内容字段只有 zh-CN / en 两种实存语言 → 用 contentLang 选（未译语种取英文，见 lib/content-lang.ts）
+const tagline =
+  taglineFor(app, lang) ?? detail.description?.[contentLang(lang)] ?? app.summary ?? '';
 
 // —— 教程正文（本语言版本；空 → 占位）——
-const guideMd = lang === 'zh' ? guides.zh : guides.en;
+// 教程正文同理：未译语种看英文教程（页面顶部已有「尚未翻译」提示条）
+const guideMd = contentLang(lang) === 'zh-CN' ? guides.zh : guides.en;
 const guideHtml = guideMd ? renderMd(guideMd) : '';
 
 // —— 需求面板 ——
@@ -57,11 +61,11 @@ const dataPaths = detail.dataPaths ?? (detail.configTarget ? [detail.configTarge
 const configTarget = detail.configTarget ?? dataPaths[0];
 
 // —— 通用文案填充（{name}/{platforms}/{difficulty}/{dataPaths}）——
-const dataPathsText = dataPaths.length ? dataPaths.join(' / ') : (lang === 'zh' ? '应用自己的文件夹' : 'the app’s own folder');
+const dataPathsText = dataPaths.length ? dataPaths.join(' / ') : d.labels.appFolder;
 const fill = (s: string): string =>
   s
     .replaceAll('{name}', appName)
-    .replaceAll('{platforms}', platforms.length ? platforms.join(' / ') : (lang === 'zh' ? 'Windows / macOS' : 'Windows / macOS'))
+    .replaceAll('{platforms}', platforms.length ? platforms.join(' / ') : 'Windows / macOS')
     .replaceAll('{difficulty}', String(level))
     .replaceAll('{dataPaths}', dataPathsText);
 
@@ -118,19 +122,11 @@ if (showTokensHubs) {
 }
 
 // —— SEO ——
-const title = lang === 'zh' ? `${appName} 安装教程 - 不会命令行也能装好 | aibox.im` : `${appName} install & setup guide | aibox.im`;
-const rawDesc =
-  lang === 'zh'
-    ? `${appName} 中文安装教程：三步装好，${tagline || '系统要求、模型配置、常见问题都在这一页。'}`
-    : `${appName} install guide: three steps to set it up — ${tagline || 'system requirements, model setup and FAQ on one page.'}`;
+const title = d.seo.landing.title(appName);
+const rawDesc = d.seo.landing.desc(appName, tagline);
 // 模板兜底：tagline 过短时 description 会低于 SEO 下限，补一句固定尾（不逐页手改）
 const MIN_DESC = 60;
-const description =
-  rawDesc.length >= MIN_DESC
-    ? rawDesc
-    : lang === 'zh'
-      ? `${rawDesc}，附系统要求、版本与常见问题。`
-      : `${rawDesc} — system requirements, versions and FAQ.`;
+const description = rawDesc.length >= MIN_DESC ? rawDesc : d.seo.landing.descShort(rawDesc);
 
 // —— JSON-LD ①：SoftwareApplication ——
 const CATEGORY_LD: Record<string, string> = {
@@ -201,7 +197,7 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
       <div class="mt-6 flex flex-wrap items-center gap-2">
         {platforms.map((p) => <span class="badge">{p}</span>)}
         <span class="badge" title={`${level}/5`}>
-          <span class="text-aibox-text2">{lang === 'zh' ? '难度' : 'Difficulty'}</span>
+          <span class="text-aibox-text2">{d.catalog.difficulty}</span>
           {
             Array.from({ length: 5 }, (_, i) => (
               <span style={`color:${i < level ? 'var(--aibox-green)' : 'var(--aibox-line)'}`}>{i < level ? '●' : '○'}</span>

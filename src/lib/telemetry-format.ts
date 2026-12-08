@@ -6,6 +6,8 @@
 //   - 活跃 = 近 7 天有任意事件的设备数；
 //   - 版本占比 = 当前版本设备 / 近 30 天活跃设备（分母就是版本分布的口径）。
 
+import { isZh } from './content-lang.ts';
+
 export interface RankedCount {
   value: string;
   count: number;
@@ -45,7 +47,7 @@ export function installLine(summary: SummaryLike, version: string, lang: string)
   const share = versionShare(summary, version);
   const v = version.replace(/^v/, '');
 
-  if (lang === 'zh') {
+  if (isZh(lang)) {
     const parts = [`已安装 ${fmt(installs)} 台`];
     parts.push(`近 7 天活跃 ${fmt(week)} 台`);
     if (share !== null) parts.push(`当前版本 ${v} 占 ${share}%`);
@@ -61,7 +63,7 @@ export function installLine(summary: SummaryLike, version: string, lang: string)
 export function installLineTitle(summary: SummaryLike, lang: string): string {
   const builtAt = typeof (summary as { builtAt?: unknown }).builtAt === 'string' ? (summary as { builtAt: string }).builtAt : '';
   const when = builtAt ? builtAt.slice(0, 16).replace('T', ' ') + ' UTC' : '';
-  if (lang === 'zh') {
+  if (isZh(lang)) {
     return `匿名统计：只统计设备数与版本占比，不含任何个人信息${when ? `；数据更新于 ${when}` : ''}（滚动汇总，装机量越大汇总越稀）`;
   }
   return `Anonymous counts: devices and version share only, no personal data${when ? `; data updated ${when}` : ''} (recomputed periodically, less often as the install base grows)`;

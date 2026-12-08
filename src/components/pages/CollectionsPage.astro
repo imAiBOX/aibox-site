@@ -8,6 +8,7 @@ import AppCard from '../../components/AppCard.astro';
 import PixelRule from '../../components/PixelRule.astro';
 import { fetchRegistry, landingHref, taglineFor, type RegistryApp } from '../../data/registry';
 import { pt, type Lang } from '../../i18n/pages';
+import { t } from '../../i18n/dict';
 
 /** 专题 → 分组 → 应用 id 顺序（顺序即推荐顺序） */
 const COLLECTIONS = {
@@ -59,36 +60,10 @@ for (let gi = 0; gi < groupsMeta.length; gi++) {
 // 卡片区用的全量应用（按组顺序去重）
 const allApps = groups.flatMap((g) => g.items.map((i) => i.app));
 
-const titles: Record<string, { en: string; zh: string }> = {
-  coding: {
-    en: 'Which AI coding tool should you use? — install with AiBOX | aibox.im',
-    zh: 'AI 编程工具怎么选 - AiBOX 一键安装 | aibox.im',
-  },
-  localModels: {
-    en: 'Run AI models on your own computer — install with AiBOX | aibox.im',
-    zh: '在自己电脑上跑 AI 模型 - AiBOX 一键安装 | aibox.im',
-  },
-  chatClients: {
-    en: 'Chat with AI — pick your client | aibox.im',
-    zh: '跟 AI 聊天，用哪个客户端？ - AiBOX 一键安装 | aibox.im',
-  },
-};
-const descs: Record<string, { en: string; zh: string }> = {
-  coding: {
-    en: 'Seven AI coding tools compared: the one that lives in VS Code, the one that lives in your terminal, the editor with AI built in. All installable with AiBOX.',
-    zh: '七个 AI 编程工具横向对比：谁在 VS Code 里、谁在终端里、谁自带编辑器，一眼看清。全部可用 AiBOX 一键安装。',
-  },
-  localModels: {
-    en: 'Run open AI models on your own computer — no API key, no bill, no data leaving your machine. Pick an engine, then a client that talks to it.',
-    zh: '在自己电脑上跑开放 AI 模型——不用 API key、不用月费、数据不出机器。先选引擎，再选客户端。',
-  },
-  chatClients: {
-    en: 'Six AI chat clients compared: everyday chat windows, full workspaces with memory and MCP tools, and roleplay frontends. All installable with AiBOX.',
-    zh: '六个 AI 聊天客户端横向对比：日常聊天窗口、带记忆和 MCP 工具的完整工作台、还有角色扮演前端。全部可用 AiBOX 一键安装。',
-  },
-};
-const title = lang === 'zh' ? titles[collection].zh : titles[collection].en;
-const description = lang === 'zh' ? descs[collection].zh : descs[collection].en;
+// SEO 标题/描述按 collection 存在字典里（seo.collections.<key>），13 语种共用一份组件；
+// 未译语种由 t() 回落英文。collection key 与 COLLECTIONS/路由段一致（coding/localModels/chatClients）。
+const title = t(lang).seo.collections[collection].title;
+const description = t(lang).seo.collections[collection].desc;
 ---
 
 <BaseLayout lang={lang} title={title} description={description}>

@@ -59,6 +59,19 @@ test('tools/list describes the read-only tool and accepted arguments', async () 
   assert.deepEqual(tools[0].inputSchema.properties.section.enum, ['product', 'download', 'apps', 'guidance']);
 });
 
+test('every site language route is a legal lang argument (13 locales)', async () => {
+  // 语言枚举 = src/lib/langs.ts 的 LANG_ROUTES（唯一真理来源）：新增语种时这条会跟着变
+  const { LANG_ROUTES } = await import('../src/lib/langs.ts');
+  assert.equal(LANG_ROUTES.length, 13);
+  for (const lang of LANG_ROUTES) {
+    const res = await handleRpc(call({ section: 'download', lang }));
+    assert.equal(res?.error, undefined, `lang=${lang} 应合法`);
+    assert.match(text(res), new RegExp(`https://aibox\\.im/${lang}/download/`));
+  }
+  // 未翻译语种拿英文文案（诚实：不冒充本地化，但也不报错）
+  assert.match(text(await handleRpc(call({ section: 'download', lang: 'ja' }))), /Open the official download page/);
+});
+
 test('download guidance points to the localized download page and requested file type', async () => {
   const mac = text(await handleRpc(call({ section: 'download', lang: 'zh', platform: 'macos' })));
   const win = text(await handleRpc(call({ section: 'download', platform: 'windows' })));
@@ -86,7 +99,7 @@ test('tool names and arguments are validated before reading a profile', async ()
     call(null),
     call([]),
     call({ section: 'unknown' }),
-    call({ section: 'download', lang: 'fr' }),
+    call({ section: 'download', lang: 'klingon' }),
     call({ section: 'download', platform: 'linux' }),
     call({ section: 'apps', platform: 'macos' }),
     call({ section: 'download', apiKey: 'test' }),

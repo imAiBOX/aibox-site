@@ -8,6 +8,7 @@ import PixelRule from '../../components/PixelRule.astro';
 import { fetchRegistry, landingHref, taglineFor, type RegistryApp } from '../../data/registry';
 import { groupByCategory } from '../../data/home-sections';
 import { pt, type Lang } from '../../i18n/pages';
+import { t } from '../../i18n/dict';
 
 interface Props {
   lang: Lang;
@@ -22,11 +23,8 @@ const registry = await fetchRegistry();
 // 缺/空 category 归 other，未知分类保留原值（标签回落原始 key），绝不抛错。
 const groups = groupByCategory<RegistryApp>(registry.apps, (key) => (c.categories as Record<string, string>)[key] ?? key);
 
-const title = lang === 'zh' ? '应用目录 - AiBOX 能帮你装的 AI 工具 | aibox.im' : 'App catalog - AI tools AiBOX can install for you | aibox.im';
-const description =
-  lang === 'zh'
-    ? 'AiBOX 应用目录：难度、平台、状态一眼看清。数据来自 GitHub registry，每日校验。OpenClaw 等应用附中文安装教程。'
-    : 'The AiBOX app catalog: difficulty, platforms and status at a glance. Data comes from the GitHub registry, checked every day.';
+const title = t(lang).seo.apps.title;
+const description = t(lang).seo.apps.desc;
 ---
 
 <BaseLayout lang={lang} title={title} description={description}>

@@ -8,6 +8,7 @@ import InstallStats from '../../components/InstallStats.astro';
 import { existsSync } from 'node:fs';
 import { releaseSnapshot as snapshot } from '../../data/release';
 import { pt, type Lang } from '../../i18n/pages';
+import { t } from '../../i18n/dict';
 
 interface Props {
   lang: Lang;
@@ -15,11 +16,9 @@ interface Props {
 const { lang } = Astro.props;
 const c = pt(lang).download;
 
-const title = lang === 'zh' ? '下载 AiBOX - Windows 与 macOS 便携版与校验值 | aibox.im' : 'Download AiBOX - portable Windows & macOS builds with checksums | aibox.im';
-const description =
-  lang === 'zh'
-    ? '下载 AiBOX 的 Windows 或 macOS 版：免安装、不要管理员权限。附当前版本号与 SHA-256 校验值，以及 SmartScreen / Gatekeeper 图文引导。'
-    : 'Download the AiBOX portable build for Windows or macOS — no installer, no admin rights. Version, SHA-256 checksum and the SmartScreen / Gatekeeper guides included.';
+const d = t(lang);
+const title = d.seo.download.title;
+const description = d.seo.download.desc;
 const RELEASE_URL = 'https://github.com/imAiBOX/aibox-app/releases/latest';
 
 // 平台按钮直达对应安装包（构建时快照里有真实 tag + 资产直链）。
@@ -44,9 +43,7 @@ const macMirror = mirrored(macAsset);
 
   <section class="mx-auto max-w-6xl px-5 py-10" id="download">
     <p role="note" class="mb-5 max-w-3xl rounded border border-aibox-line px-4 py-3 text-sm text-aibox-cream">
-      {lang === 'zh'
-        ? '如果你正在使用 AiBOX v0.1.20 或更早版本，请先更新。更新前，请通过 OpenClaw、Cline、Continue、Pi 或 Nanobot 的官方说明卸载，避免在 AiBOX 中卸载或重装这些应用。'
-        : 'If you use AiBOX v0.1.20 or earlier, update first. Until then, follow the official uninstall instructions for OpenClaw, Cline, Continue, Pi, or Nanobot. Avoid uninstalling or reinstalling these apps from within AiBOX.'}
+      {d.notice.downloadUpgrade}
     </p>
     <!-- 双平台大按钮（两列不等宽）——各自直达对应安装包，资产缺失时回落 release 页。
          data-stat-download：匿名下载计数（aibox 自身，BaseLayout 委托监听，不阻塞跳转） -->

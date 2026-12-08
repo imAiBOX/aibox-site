@@ -10,7 +10,8 @@ import sgWoff from '@fontsource/space-grotesk/files/space-grotesk-latin-600-norm
 import monoWoff from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 import handjetWoff from '@fontsource/handjet/files/handjet-latin-400-normal.woff2?url';
 import '../styles/global.css';
-import { t, langLabel, type Lang } from '../i18n/dict';
+import { t, type Lang } from '../i18n/dict';
+import { SITE_LANGS, DEFAULT_LANG, bcp47Of, ogLocaleOf, nativeNameOf, langMeta, switchLangPath } from '../lib/langs';
 
 interface Props {
   lang: Lang;
@@ -25,14 +26,20 @@ interface Props {
 }
 const { lang, title, description, jsonLd = [], noindex = false, preloadLcp = false } = Astro.props;
 const d = t(lang);
-const other: Lang = lang === 'en' ? 'zh' : 'en';
+// 语种元数据：`translated=false` 的语种整页回落英文 → 不声明 hreflang、加 noindex、顶部提示条
+const meta = langMeta(lang);
+const isTranslated = meta?.translated === true;
+const langNativeName = nativeNameOf(lang);
+/** 已翻译语种（hreflang / og:locale:alternate / 页脚徽章都只列这些） */
+const translatedLangs = SITE_LANGS.filter((l) => l.translated);
 const path = Astro.url.pathname;
 // hreflang/canonical 用生产域做规范（开发期在 pages.dev，但 SEO 按 aibox.im 输出）
 const SITE = 'https://aibox.im';
 // 构建期注入的内容日期信号（content signals）
 const buildTime = new Date().toISOString();
-const otherPath = (path.replace(`/${lang}/`, `/${other}/`) || `/${other}/`) as string;
 const canonical = `${SITE}${path}`;
+/** 当前页在某语种下的地址（用 switchLangPath，别用字符串 replace —— `zh-tw` 会被 `/${lang}/` 误切） */
+const hrefFor = (route: string): string => `${SITE}${switchLangPath(path, route)}`;
 
 // 站点级 WebSite JSON-LD
 const websiteLd = {
@@ -41,7 +48,8 @@ const websiteLd = {
   name: 'AiBOX.im',
   alternateName: ['AiBOX', '智能盒子'],
   url: SITE,
-  inLanguage: ['en', 'zh'],
+  // 只声明真实存在的翻译版本（未翻译语种不冒充本地化）
+  inLanguage: translatedLangs.map((l) => l.bcp47),
   description,
   publisher: {
     '@type': 'Organization',
@@ -51,7 +59,7 @@ const websiteLd = {
 };
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={bcp47Of(lang)}>
   <head>
     <meta charset="utf-8" />
     {
@@ -64,7 +72,8 @@ const websiteLd = {
     <meta name="theme-color" content="#0A0A0A" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {/* noindex 两种来源：① 页面自身要求（404/根分流页）；② 该语种尚无译文（诚实：别让搜索引擎收录一批假本地化页面） */}
+    {(noindex || !isTranslated) && <meta name="robots" content="noindex, follow" />}
     {
       preloadLcp && (
         <link
@@ -90,17 +99,26 @@ const websiteLd = {
     <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
     <link rel="mcp" href="https://aibox.im/.well-known/mcp" title="AiBOX read-only MCP server" />
     <meta property="article:modified_time" content={buildTime} />
-    <!-- hreflang：zh/en 互指（绝对地址，生产域规范） -->
-    <link rel="alternate" hreflang="en" href={`${SITE}${path.replace(`/${lang}/`, '/en/')}`} />
-    <link rel="alternate" hreflang="zh" href={`${SITE}${path.replace(`/${lang}/`, '/zh/')}`} />
-    <link rel="alternate" hreflang="x-default" href={`${SITE}${path.replace(`/${lang}/`, '/en/')}`} />
+    <!-- hreflang：只对**已翻译**语种互指 + x-default→默认语种。
+         未翻译语种的页面内容其实是英文，声明成「日语版」是错的（会被判重复内容），
+         所以那里只输出 noindex，不输出 hreflang。 -->
+    {
+      isTranslated &&
+        translatedLangs.map((l) => <link rel="alternate" hreflang={l.bcp47} href={hrefFor(l.route)} />)
+    }
+    {isTranslated && <link rel="alternate" hreflang="x-default" href={hrefFor(DEFAULT_LANG)} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="AiBOX.im" />
-    <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
-    <meta property="og:locale:alternate" content={lang === 'zh' ? 'en_US' : 'zh_CN'} />
+    <meta property="og:locale" content={ogLocaleOf(lang)} />
+    {
+      /* 每个已翻译语种各一条（除自己） */
+      translatedLangs
+        .filter((l) => l.route !== lang)
+        .map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)
+    }
     <!-- OG 卡片：1200×630 黑底 + 标准 lockup（品牌位 = 图标+字标整体呈现） -->
     <meta property="og:image" content={`${SITE}/og.png`} />
     <meta property="og:image:type" content="image/png" />
@@ -131,6 +149,26 @@ const websiteLd = {
     <!-- 质感层：SVG 噪点（禁渐变横幅/玻璃拟态） -->
     <div class="grain" aria-hidden="true"></div>
 
+    {
+      /* 未翻译语种提示条：整宽细条、不打乱布局。诚实告知「这里还是英文」，
+         并给一条直达**同一页英文版**的链接（用 switchLangPath，不是回首页）。 */
+      !isTranslated && (
+        <div role="note" class="border-b border-aibox-line bg-aibox-raised">
+          <p class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-5 py-2 text-xs text-aibox-text2">
+            <span>{d.notice.untranslated(langNativeName)}</span>
+            <a
+              href={switchLangPath(path, DEFAULT_LANG)}
+              class="text-aibox-green no-underline hover:underline"
+              hreflang={bcp47Of(DEFAULT_LANG)}
+              lang={bcp47Of(DEFAULT_LANG)}
+            >
+              {d.notice.englishVersion}
+            </a>
+          </p>
+        </div>
+      )
+    }
+
     <header class="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
       <a href={`/${lang}/`} class="flex items-center gap-2.5 no-underline">
         <!-- 导航小尺寸位 = 只用图标（字标在小尺寸不可读，用文字排版补） -->
@@ -157,7 +195,47 @@ const websiteLd = {
         <a href={`/${lang}/download/`} class="text-aibox-text2 no-underline hover:text-aibox-green">{d.nav.download}</a>
         <a href={`/${lang}/faq/`} class="text-aibox-text2 no-underline hover:text-aibox-green">{d.nav.faq}</a>
         <a href={`/${lang}/about/`} class="text-aibox-text2 no-underline hover:text-aibox-green">{d.nav.about}</a>
-        <a href={otherPath} hreflang={other} class="badge badge-green no-underline" rel="alternate">{langLabel[other]}</a>
+        {
+          /* 语言切换：一个 <details> 下拉，列出全部 13 语种。
+             为什么不用 13 个常显链接：header 是 flex-wrap，13 个链接会把导航搞崩；
+             为什么用 <details>：零 JS（本站红线），原生键盘可操作。
+             菜单 absolute + z-30，不参与 header 的流式布局（不会把 header 撑高）。 */
+        }
+        <details class="relative">
+          <summary
+            class="cursor-pointer list-none text-aibox-text2 hover:text-aibox-green [&::-webkit-details-marker]:hidden"
+            aria-label={`Language: ${langNativeName}`}
+          >
+            {langNativeName} <span aria-hidden="true">▾</span>
+          </summary>
+          <div
+            class="absolute right-0 z-30 mt-2 max-h-[70vh] w-52 overflow-auto border border-aibox-line bg-aibox-raised p-2"
+            style="border-radius:4px"
+          >
+            {
+              SITE_LANGS.map((l) => (
+                <a
+                  href={switchLangPath(path, l.route)}
+                  hreflang={l.bcp47}
+                  lang={l.bcp47}
+                  aria-current={l.route === lang ? 'true' : undefined}
+                  title={l.translated ? undefined : 'Not translated yet'}
+                  class={`flex items-baseline justify-between gap-2 px-3 py-1.5 text-sm no-underline hover:text-aibox-green ${
+                    l.route === lang ? 'text-aibox-green' : 'text-aibox-text1'
+                  }`}
+                >
+                  <span>
+                    {l.nativeName}
+                    {!l.translated && (
+                      <span class="ml-1 text-[10px] text-aibox-text2" title="Not translated yet">· EN</span>
+                    )}
+                  </span>
+                  {l.route === lang && <span aria-hidden="true">✓</span>}
+                </a>
+              ))
+            }
+          </div>
+        </details>
       </nav>
     </header>
 
@@ -225,9 +303,23 @@ const websiteLd = {
           }}>{d.footer.staleHint}</a>
       </p>
       <p class="text-xs">{d.footer.copy}</p>
-      <div class="mt-4 flex gap-3">
-        <a href="/en/" hreflang="en" class="badge no-underline">English</a>
-        <a href="/zh/" hreflang="zh" class="badge no-underline">中文</a>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {
+          /* 语言徽章：全部语种各一枚（未翻译项标 · EN，标记「点进去还是英文」） */
+          SITE_LANGS.map((l) => (
+            <a
+              href={switchLangPath(path, l.route)}
+              hreflang={l.bcp47}
+              lang={l.bcp47}
+              aria-current={l.route === lang ? 'true' : undefined}
+              title={l.translated ? undefined : 'Not translated yet'}
+              class={`badge no-underline ${l.route === lang ? 'badge-green' : ''}`}
+            >
+              {l.nativeName}
+              {!l.translated && <span class="ml-1 text-[10px] text-aibox-text2">· EN</span>}
+            </a>
+          ))
+        }
       </div>
     </footer>
 

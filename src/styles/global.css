@@ -56,10 +56,40 @@ body {
   line-height: 1.55;
 }
 
-html[lang='zh'] body {
+/* CJK 行高：中文（含 zh-TW 繁体）/ 日文 / 韩文都吃 1.7 行高（西文 1.55 太挤）。
+   用 :lang() 而不是 [lang='zh']：后者只精确匹配 zh，zh-CN/zh-TW 全都匹配不到。 */
+:lang(zh) body,
+:lang(ja) body,
+:lang(ko) body {
   line-height: 1.7;
   font-size: 16px;
 }
+
+/* —— 按语种的字形栈（只用系统字体；不新增 webfont 依赖，零额外请求）——
+   为什么要分语种：Space Grotesk / Noto Sans SC 都缺日文假名、韩文、天城文，
+   不指定时浏览器会拿「第一个有该字形的字体」，混出来的基线/字重不齐。
+   每族都把系统自带字放在前面，Noto 作为兜底（装了就用，没装自动跳过）。 */
+:lang(zh) {
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, 'Segoe UI', 'Space Grotesk', sans-serif;
+  --font-display: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Space Grotesk', system-ui, sans-serif;
+}
+:lang(zh-TW) {
+  --font-sans: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', -apple-system, 'Segoe UI', 'Space Grotesk', sans-serif;
+  --font-display: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Space Grotesk', system-ui, sans-serif;
+}
+:lang(ja) {
+  --font-sans: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', -apple-system, 'Segoe UI', 'Space Grotesk', sans-serif;
+  --font-display: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Space Grotesk', system-ui, sans-serif;
+}
+:lang(ko) {
+  --font-sans: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, 'Segoe UI', 'Space Grotesk', sans-serif;
+  --font-display: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Space Grotesk', system-ui, sans-serif;
+}
+:lang(hi) {
+  --font-sans: 'Nirmala UI', 'Noto Sans Devanagari', -apple-system, 'Segoe UI', 'Space Grotesk', sans-serif;
+  --font-display: 'Nirmala UI', 'Noto Sans Devanagari', 'Space Grotesk', system-ui, sans-serif;
+}
+/* vi / tr / pt / fr / de / es：拉丁字形，现有 --font-sans 已覆盖，无需覆盖 */
 
 ::selection {
   background: var(--aibox-green);
@@ -132,8 +162,8 @@ ul.pixel-list > li::before {
   letter-spacing: -0.02em;
   color: var(--aibox-cream);
 }
-html[lang='zh'] .hero-title {
-  font-family: 'Noto Sans SC', var(--font-display);
+:lang(zh) .hero-title {
+  font-family: var(--font-display);
   font-weight: 500;
 }
 
@@ -144,8 +174,8 @@ html[lang='zh'] .hero-title {
   line-height: 1.15;
   color: var(--aibox-cream);
 }
-html[lang='zh'] .h-section {
-  font-family: 'Noto Sans SC', var(--font-display);
+:lang(zh) .h-section {
+  font-family: var(--font-display);
   font-weight: 500;
 }
 
@@ -209,8 +239,8 @@ html[lang='zh'] .h-section {
   color: var(--aibox-cream);
   margin: 48px 0 12px;
 }
-html[lang='zh'] .prose-page h2 {
-  font-family: 'Noto Sans SC', var(--font-display);
+:lang(zh) .prose-page h2 {
+  font-family: var(--font-display);
   font-weight: 500;
 }
 .prose-page p {

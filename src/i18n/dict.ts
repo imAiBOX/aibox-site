@@ -1,11 +1,23 @@
-// i18n 双语字典（en 基线；语言包最终 registry 化）
-// 约定：en 为基线语言（key 必须齐全），zh 回落 en。
+// i18n 字典（en 基线；13 语种共存，未译处逐键回落英文）
+//
+// 约定（2026-12-08 多语言波 0 定案）：
+// - **en 是基线且必须齐全**（`Dict` = typeof en）；
+// - 其它语种是 `DeepPartial<Dict>`：**允许缺键**，缺的键静默回落英文 ——
+//   绝不允许把 key 名漏到页面上（那是最糟的「国际化」）；
+// - 语种清单在 `src/lib/langs.ts`（13 条）；这里只放文案。
 
-export type Lang = 'en' | 'zh';
+import { LANG_ROUTES, nativeNameOf } from '../lib/langs.ts';
 
-export const LANGS: Lang[] = ['en', 'zh'];
+/** 路由段（`en` / `zh` / `zh-tw` / `ja` …）。合法性由 `src/lib/langs.ts` 校验。 */
+export type Lang = string;
 
-export const langLabel: Record<Lang, string> = { en: 'English', zh: '中文' };
+/** 全部语种路由段（`['en','zh','zh-tw',…]`；遍历页面生成用）。 */
+export const LANGS: readonly string[] = LANG_ROUTES;
+
+/** 语言自称（菜单显示；`en` → English、`zh` → 简体中文）。 */
+export const langLabel: Record<string, string> = Object.fromEntries(
+  LANG_ROUTES.map((route) => [route, nativeNameOf(route)]),
+);
 
 const en = {
   brand: 'AiBOX.im',
@@ -103,11 +115,109 @@ const en = {
     builtAt: 'Built',
     staleHint: 'Seeing old data? Refresh',
   },
-} ;
+  // —— 零散 UI 标签（原来散落在 16 个组件里的中英文二元分支，现在统一走字典）——
+  labels: {
+    viewGuide: 'View guide',
+    appFolder: 'the app’s own folder',
+    officialBrandMark: 'official brand mark',
+    statsPaused: 'Stats paused',
+  },
+  // —— 未翻译语种的提示条（translated=false 时页面顶部渲染）——
+  notice: {
+    untranslated: (name: string) => `This page isn't translated into ${name} yet — showing English for now.`,
+    englishVersion: 'English',
+    /** 下载页顶部旧版提醒（文案原文搬家） */
+    downloadUpgrade:
+      'If you use AiBOX v0.1.20 or earlier, update first. Until then, follow the official uninstall instructions for OpenClaw, Cline, Continue, Pi, or Nanobot. Avoid uninstalling or reinstalling these apps from within AiBOX.',
+  },
+  // —— SEO 标题/描述（每页两条；逐字沿用改造前的字符串，改文案请改这里）——
+  // 为什么进字典：13 语种共用同一套页面组件，标题/描述不能再靠 if 分支拼；
+  // 未翻译语种由 t() 逐键回落英文（诚实：英文内容配英文描述，不假翻译）。
+  seo: {
+    home: {
+      title: 'AiBOX - Installed until it works | aibox.im',
+      desc: 'AiBOX installs desktop AI tools for you: checks your PC, installs in order, writes your API key and proves it works. Portable, no admin rights.',
+    },
+    apps: {
+      title: 'App catalog - AI tools AiBOX can install for you | aibox.im',
+      desc: 'The AiBOX app catalog: difficulty, platforms and status at a glance. Data comes from the GitHub registry, checked every day.',
+    },
+    collections: {
+      coding: {
+        title: 'Which AI coding tool should you use? — install with AiBOX | aibox.im',
+        desc: 'Seven AI coding tools compared: the one that lives in VS Code, the one that lives in your terminal, the editor with AI built in. All installable with AiBOX.',
+      },
+      localModels: {
+        title: 'Run AI models on your own computer — install with AiBOX | aibox.im',
+        desc: 'Run open AI models on your own computer — no API key, no bill, no data leaving your machine. Pick an engine, then a client that talks to it.',
+      },
+      chatClients: {
+        title: 'Chat with AI — pick your client | aibox.im',
+        desc: 'Six AI chat clients compared: everyday chat windows, full workspaces with memory and MCP tools, and roleplay frontends. All installable with AiBOX.',
+      },
+    },
+    download: {
+      title: 'Download AiBOX - portable Windows & macOS builds with checksums | aibox.im',
+      desc: 'Download the AiBOX portable build for Windows or macOS — no installer, no admin rights. Version, SHA-256 checksum and the SmartScreen / Gatekeeper guides included.',
+    },
+    faq: {
+      title: 'FAQ - install AI apps without the terminal | aibox.im',
+      desc: 'Plain answers: do I need a terminal, is it safe, admin rights, uninstall, where your API key lives, network problems.',
+    },
+    about: {
+      title: 'About AiBOX - an independent community project | aibox.im',
+      desc: 'What AiBOX is and is not: an independent, open-source, portable installer that gets desktop AI tools actually working.',
+    },
+    feedback: {
+      title: 'Feedback - GitHub issues and email | aibox.im',
+      desc: 'Hit a bug or an install that will not finish? Open a GitHub issue or email hi@aibox.im — scrubbed diagnostics help most.',
+    },
+    privacy: {
+      title: 'Privacy - no cookies, anonymous counts, your key never passes through us | aibox.im',
+      desc: 'AiBOX privacy: no cookies, your API key stays on your machine, logs stay local — and here is exactly what the anonymous usage record collects, and how to switch it off.',
+    },
+    gatekeeper: {
+      title: 'macOS blocked the app - right-click to open in four steps | aibox.im',
+      desc: '“macOS cannot verify the developer” in four steps: right-click → Open → allow in Privacy & Security → done. Why it happens and how to check the checksum.',
+    },
+    smartscreen: {
+      title: 'Windows SmartScreen warning - continue the install in four steps | aibox.im',
+      desc: '“Windows protected your PC” in four steps: More info → Run anyway → confirm → open. SHA-256 verification included.',
+    },
+    netcheck: {
+      title: 'Network self-check - slow downloads and install errors | aibox.im',
+      desc: 'Slow download or a network error mid-install? Five checks: internet, GitHub reachability, another network, let AiBOX switch mirrors, export diagnostics.',
+    },
+    openclaw: {
+      title: 'OpenClaw install guide 2026 - set it up without the terminal | aibox.im',
+      // 条数与列举由页面按实际卡片数传入，与页面永远一致
+      desc: (pathCount: number, pathNames: string) =>
+        `OpenClaw install guide: three steps to install, API key setup in ${pathCount} paths (${pathNames}), system requirements and FAQ.`,
+    },
+    // 通用应用落地页（registry 驱动，模板化）：{name} = 应用名（品牌名不翻译）
+    landing: {
+      title: (name: string) => `${name} install & setup guide | aibox.im`,
+      desc: (name: string, tagline: string) =>
+        `${name} install guide: three steps to set it up — ${tagline || 'system requirements, model setup and FAQ on one page.'}`,
+      descShort: (raw: string) => `${raw} — system requirements, versions and FAQ.`,
+    },
+  },
+};
 
+/** en 基线的结构（其它语种是它的深可选版本）。 */
 type Dict = typeof en;
 
-const zh: Dict = {
+/** 深度可选：对象逐键可选，函数/字面量原样。 */
+type DeepPartial<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: DeepPartial<T[K]> }
+      : T;
+
+/** 已翻译语种（未列出的语种**整页回落英文**）。 */
+const zh: DeepPartial<Dict> = {
   brand: 'AiBOX.im',
   brandSub: '智能盒子',
   nav: {
@@ -202,10 +312,112 @@ const zh: Dict = {
     builtAt: '构建于',
     staleHint: '看到旧数据？刷新',
   },
+  labels: {
+    viewGuide: '查看教程',
+    appFolder: '应用自己的文件夹',
+    officialBrandMark: '官方品牌记忆点',
+    statsPaused: '统计已暂停',
+  },
+  notice: {
+    untranslated: (name: string) => `This page isn't translated into ${name} yet — showing English for now.`,
+    englishVersion: 'English',
+    downloadUpgrade:
+      '如果你正在使用 AiBOX v0.1.20 或更早版本，请先更新。更新前，请通过 OpenClaw、Cline、Continue、Pi 或 Nanobot 的官方说明卸载，避免在 AiBOX 中卸载或重装这些应用。',
+  },
+  seo: {
+    home: {
+      title: 'AiBOX 智能盒子 - 装到能用为止 | aibox.im',
+      desc: 'AiBOX 帮完全小白把桌面 AI 工具真正装好：自动体检、按序安装、填好 key、验证能用。绿色免安装，Windows / macOS。',
+    },
+    apps: {
+      title: '应用目录 - AiBOX 能帮你装的 AI 工具 | aibox.im',
+      desc: 'AiBOX 应用目录：难度、平台、状态一眼看清。数据来自 GitHub registry，每日校验。OpenClaw 等应用附中文安装教程。',
+    },
+    collections: {
+      coding: {
+        title: 'AI 编程工具怎么选 - AiBOX 一键安装 | aibox.im',
+        desc: '七个 AI 编程工具横向对比：谁在 VS Code 里、谁在终端里、谁自带编辑器，一眼看清。全部可用 AiBOX 一键安装。',
+      },
+      localModels: {
+        title: '在自己电脑上跑 AI 模型 - AiBOX 一键安装 | aibox.im',
+        desc: '在自己电脑上跑开放 AI 模型——不用 API key、不用月费、数据不出机器。先选引擎，再选客户端。',
+      },
+      chatClients: {
+        title: '跟 AI 聊天，用哪个客户端？ - AiBOX 一键安装 | aibox.im',
+        desc: '六个 AI 聊天客户端横向对比：日常聊天窗口、带记忆和 MCP 工具的完整工作台、还有角色扮演前端。全部可用 AiBOX 一键安装。',
+      },
+    },
+    download: {
+      title: '下载 AiBOX - Windows 与 macOS 便携版与校验值 | aibox.im',
+      desc: '下载 AiBOX 的 Windows 或 macOS 版：免安装、不要管理员权限。附当前版本号与 SHA-256 校验值，以及 SmartScreen / Gatekeeper 图文引导。',
+    },
+    faq: {
+      title: '常见问题 - 不会命令行也能装好 | aibox.im',
+      desc: '人话回答：要会命令行吗、安全吗、要不要管理员权限、怎么卸载、key 存哪、网络问题怎么办。',
+    },
+    about: {
+      title: '关于 AiBOX - 独立社区项目 | aibox.im',
+      desc: 'AiBOX（智能盒子）是什么、不是什么：独立社区项目、开源、免安装，帮小白把桌面 AI 工具真正装好。',
+    },
+    feedback: {
+      title: '反馈 - GitHub Issues 与邮箱 | aibox.im',
+      desc: '遇到 bug 或装不上？开 GitHub Issues 或发邮件 hi@aibox.im，附上脱敏诊断更快。',
+    },
+    privacy: {
+      title: '隐私说明 - 零 Cookie、匿名统计、key 不经过我们 | aibox.im',
+      desc: 'AiBOX 隐私说明：官网无 Cookie，API key 只存在你本机，日志留在本地；匿名使用统计采集什么、怎么关掉，这里逐项写清楚。',
+    },
+    gatekeeper: {
+      title: 'macOS 打不开怎么办 - Gatekeeper 右键打开四步 | aibox.im',
+      desc: '「无法验证开发者」四步图文：右键打开 → 确认 → 隐私与安全性「仍要打开」→ 之后不再询问。附未公证说明与 SHA-256 校验方法。',
+    },
+    smartscreen: {
+      title: 'Windows SmartScreen 警告怎么办 - 四步继续安装 | aibox.im',
+      desc: '「Windows 已保护你的电脑」四步图文：更多信息 → 仍要运行 → 确认 → 打开。附 SHA-256 校验方法。',
+    },
+    netcheck: {
+      title: '网络自查 - 下载慢、装到一半报网络错误 | aibox.im',
+      desc: '下载慢或安装报网络错误？五步自查：网通吗、GitHub 能开吗、换网络、让 AiBOX 换源、导出诊断。',
+    },
+    openclaw: {
+      title: 'OpenClaw 安装教程 2026 - 不会命令行也能装好 | aibox.im',
+      desc: (pathCount: number, pathNames: string) =>
+        `OpenClaw 中文安装教程：三步装好，API key 配置 ${pathCount} 条路径（${pathNames}），附系统要求、版本与常见问题。`,
+    },
+    landing: {
+      title: (name: string) => `${name} 安装教程 - 不会命令行也能装好 | aibox.im`,
+      desc: (name: string, tagline: string) =>
+        `${name} 中文安装教程：三步装好，${tagline || '系统要求、模型配置、常见问题都在这一页。'}`,
+      descShort: (raw: string) => `${raw}，附系统要求、版本与常见问题。`,
+    },
+  },
 };
 
-export const dict: Record<Lang, Dict> = { en, zh };
+/** 逐语种译文（缺的语种 → 空对象 = 纯英文）。 */
+export const dict: Record<string, DeepPartial<Dict>> = { en, zh };
 
+/** 是否是普通对象（数组、函数、null 都不算）。 */
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/**
+ * 逐键回落合并：`base`（en）里存在但 `override` 缺失的键**保留英文**。
+ *
+ * 只递归普通对象；数组/函数/字面量以 override 为准（数组整体替换 —— 逐元素合并会
+ * 让「中文只翻了 2 条」的列表混出中英夹杂，比整段英文更糟）。
+ */
+function mergeFallback<T>(base: T, override: unknown): T {
+  if (override === undefined || override === null) return base;
+  if (!isPlainObject(base) || !isPlainObject(override)) return override as T;
+  const out: Record<string, unknown> = { ...base };
+  for (const [k, v] of Object.entries(override)) {
+    out[k] = mergeFallback((base as Record<string, unknown>)[k], v);
+  }
+  return out as T;
+}
+
+/** 取某语种的完整字典（en 基线 + 该语种已翻译的键）。未知语种 → 纯英文。 */
 export function t(lang: Lang): Dict {
-  return dict[lang] ?? dict.en;
+  return mergeFallback(en, dict[lang]);
 }

@@ -1,8 +1,11 @@
 // 站内内容页双语字典（download/faq/about/privacy/feedback/guides）
 // 约定与 dict.ts 一致：en 为基线语言（key 必须齐全），zh 结构对齐回落 en。
 // 文案原则：人话、小白视角、不用术语；导航/页脚/按钮中文 ≤12 字符。
+//
+// 2026-12-08 多语言波 0：`Lang` 从 `'en' | 'zh'` 放宽为 `string`（13 语种路由段），
+// 未译语种在 `pt()` 里回落到 en —— 与 `dict.ts` 的 `t()` 同一套「逐键回落」语义。
 
-export type Lang = 'en' | 'zh';
+export type Lang = string;
 
 const en = {
   download: {
@@ -1551,7 +1554,7 @@ const zh: PagesDict = {
   },
 };
 
-export const pagesDict: Record<Lang, PagesDict> = { en, zh };
+export const pagesDict: Record<string, PagesDict> = { en, zh };
 
 export function pt(lang: Lang): PagesDict {
   return pagesDict[lang] ?? pagesDict.en;

@@ -3,6 +3,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { pt, type Lang } from '../../i18n/pages';
+import { t } from '../../i18n/dict';
 
 interface Props {
   lang: Lang;
@@ -10,11 +11,8 @@ interface Props {
 const { lang } = Astro.props;
 const c = pt(lang).faq;
 
-const title = lang === 'zh' ? '常见问题 - 不会命令行也能装好 | aibox.im' : 'FAQ - install AI apps without the terminal | aibox.im';
-const description =
-  lang === 'zh'
-    ? '人话回答：要会命令行吗、安全吗、要不要管理员权限、怎么卸载、key 存哪、网络问题怎么办。'
-    : 'Plain answers: do I need a terminal, is it safe, admin rights, uninstall, where your API key lives, network problems.';
+const title = t(lang).seo.faq.title;
+const description = t(lang).seo.faq.desc;
 
 // FAQPage 结构化数据
 const faqLd = {

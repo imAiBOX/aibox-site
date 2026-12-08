@@ -35,11 +35,9 @@ const recommended = pickRecommended(apps, 8);
 const chips = categoryEntries(apps, labelFor);
 const groups = groupByCategory(apps, labelFor);
 
-const title = lang === 'zh' ? 'AiBOX 智能盒子 - 装到能用为止 | aibox.im' : 'AiBOX - Installed until it works | aibox.im';
-const description =
-  lang === 'zh'
-    ? 'AiBOX 帮完全小白把桌面 AI 工具真正装好：自动体检、按序安装、填好 key、验证能用。绿色免安装，Windows / macOS。'
-    : 'AiBOX installs desktop AI tools for you: checks your PC, installs in order, writes your API key and proves it works. Portable, no admin rights.';
+// SEO 标题/描述统一走字典（13 语种共用；未译语种逐键回落英文）
+const title = d.seo.home.title;
+const description = d.seo.home.desc;
 ---
 
 <BaseLayout lang={lang} title={title} description={description} preloadLcp>

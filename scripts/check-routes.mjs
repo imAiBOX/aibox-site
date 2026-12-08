@@ -1,7 +1,15 @@
-// 双语缺页扫描：dist/en/<tail> 与 dist/zh/<tail> 必须成对（zh/en 无缺页）
+// 多语种路由完整性扫描：13 个语种（src/lib/langs.ts 的 LANG_ROUTES）× 全部页面 tail。
+//
+// 规则（2026-12-08 多语言波 0）：
+//   1. **已翻译语种**（translated=true：en / zh）的 tail 集合必须与 en **完全一致**
+//      —— 缺页或多页都 error（多出来的 tail 说明有人只给某个语种加了页，en 漏了）；
+//   2. **未翻译语种**（zh-tw / ja / …）只要求 `tail ⊆ en 的 tail`：页面是逐键回落英文，
+//      多出来的 tail 同样是 error（说明有人漏配 en 页，英文用户反而看不到）；
+//   3. 每个语种页数都打出来（新增语种时一眼看出构建规模）。
 // 用法: node scripts/check-routes.mjs   （build 后运行）
 import { readdirSync, existsSync, statSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SITE_LANGS, LANG_ROUTES, DEFAULT_LANG } from '../src/lib/langs.ts';
 
 const DIST = 'dist';
 if (!existsSync(DIST)) {
@@ -28,23 +36,36 @@ function collectTails(lang) {
   return tails;
 }
 
-const en = collectTails('en');
-const zh = collectTails('zh');
-const missingZh = [...en].filter((t) => !zh.has(t));
-const missingEn = [...zh].filter((t) => !en.has(t));
+const tails = new Map(LANG_ROUTES.map((lang) => [lang, collectTails(lang)]));
+const base = tails.get(DEFAULT_LANG);
+console.log(`[check-routes] ${LANG_ROUTES.map((lang) => `${lang}=${tails.get(lang).size}`).join(' ')}`);
 
-console.log(`[check-routes] en=${en.size} zh=${zh.size}`);
 let fail = false;
-if (missingZh.length) {
-  console.error('[check-routes] 缺 zh 页:', missingZh.join(', '));
-  fail = true;
-}
-if (missingEn.length) {
-  console.error('[check-routes] 缺 en 页:', missingEn.join(', '));
-  fail = true;
+for (const { route: lang, translated } of SITE_LANGS) {
+  if (lang === DEFAULT_LANG) continue;
+  const mine = tails.get(lang);
+  const missing = [...base].filter((t) => !mine.has(t));
+  const extra = [...mine].filter((t) => !base.has(t));
+  if (translated) {
+    // 已翻译语种：必须与 en 完全一致
+    if (missing.length) {
+      console.error(`[check-routes] 缺 ${lang} 页:`, missing.join(', '));
+      fail = true;
+    }
+    if (extra.length) {
+      console.error(`[check-routes] ${lang} 多出（${DEFAULT_LANG} 缺页）:`, extra.join(', '));
+      fail = true;
+    }
+  } else {
+    // 未翻译语种：只允许子集（页面是英文回落，不要求成对，但也不允许凭空多页）
+    if (extra.length) {
+      console.error(`[check-routes] 未翻译语种 ${lang} 多出（${DEFAULT_LANG} 缺页）:`, extra.join(', '));
+      fail = true;
+    }
+  }
 }
 if (fail) process.exit(1);
-console.log('[check-routes] OK — 双语页面全部成对');
+console.log('[check-routes] OK — 已翻译语种与 en 逐页对齐，未翻译语种是 en 的子集');
 
 // —— AI 文档防过时断言：public/{llms.txt,agents.md,openapi.json} 提及的 app id 必须 ⊆ registry ids，
 // 且三处声明的应用总数必须与 registry 一致（registry 新增应用未同步文档时在此拦截）。

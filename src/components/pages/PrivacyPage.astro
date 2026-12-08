@@ -3,6 +3,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { pt, type Lang } from '../../i18n/pages';
+import { t } from '../../i18n/dict';
 
 interface Props {
   lang: Lang;
@@ -10,11 +11,8 @@ interface Props {
 const { lang } = Astro.props;
 const c = pt(lang).privacy;
 
-const title = lang === 'zh' ? '隐私说明 - 零 Cookie、匿名统计、key 不经过我们 | aibox.im' : 'Privacy - no cookies, anonymous counts, your key never passes through us | aibox.im';
-const description =
-  lang === 'zh'
-    ? 'AiBOX 隐私说明：官网无 Cookie，API key 只存在你本机，日志留在本地；匿名使用统计采集什么、怎么关掉，这里逐项写清楚。'
-    : 'AiBOX privacy: no cookies, your API key stays on your machine, logs stay local — and here is exactly what the anonymous usage record collects, and how to switch it off.';
+const title = t(lang).seo.privacy.title;
+const description = t(lang).seo.privacy.desc;
 ---
 
 <BaseLayout lang={lang} title={title} description={description}>

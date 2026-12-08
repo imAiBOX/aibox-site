@@ -6,6 +6,8 @@
 //   - detail=true（落地页/下载页）：`1,234 浏览 · 56 下载 · 12 安装`（labels 按 lang）；
 //   - detail=false（目录卡）：只显示浏览数（32 张卡保持单数字可读性）。
 // 请求失败/无数据保持降级文案。零 PII：上报只含 appId+event。
+import { t } from '../i18n/dict';
+
 interface Props {
   /** 应用 id（统计白名单内；下载页用官网自身 `aibox`） */
   appId?: string;
@@ -20,7 +22,8 @@ interface Props {
 }
 const { appId, report = true, detail, showInstalls = true, lang = 'en' } = Astro.props;
 const isDetail = detail ?? report;
-const fallback = lang === 'zh' ? '统计已暂停' : 'Stats paused';
+// 降级文案进字典（13 语种共用；未译语种回落英文）。客户端脚本另按 data-stats-lang 用中英文标签。
+const fallback = t(lang).labels.statsPaused;
 ---
 <span
   class="stats-badge font-mono text-[10px] text-aibox-text2 opacity-70"

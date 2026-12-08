@@ -1,6 +1,8 @@
 // 构建时拉取 aibox-registry（I1 不变式：官网内容源 = GitHub 唯一 SSOT）
 // 容错红线：registry 仓刚建/内容由并行任务填充，任何失败（404/超时/格式不符）
 // 必须降级为内置占位数据，**构建绝不允许炸**。
+import { contentLang } from '../lib/content-lang.ts';
+
 export type RegistryApp = {
   id: string;
   name: string;
@@ -118,12 +120,12 @@ function normalizeApp(raw: unknown, fallbackId?: string): RegistryApp | null {
   };
 }
 
-/** 卡片一句话：按语言取本地化 tagline，回落 summary / en */
-export function taglineFor(app: RegistryApp, lang: 'en' | 'zh'): string | undefined {
+/** 卡片一句话：按语言取本地化 tagline，回落 summary / en（13 语种：未译语种取英文） */
+export function taglineFor(app: RegistryApp, lang: string): string | undefined {
   if (app.summary) return app.summary;
   const t = app.tagline;
   if (!t) return undefined;
-  if (lang === 'zh') return t['zh-CN'] ?? t.zh ?? t.en;
+  if (contentLang(lang) === 'zh-CN') return t['zh-CN'] ?? t.zh ?? t.en;
   return t.en ?? t['zh-CN'] ?? t.zh;
 }
 

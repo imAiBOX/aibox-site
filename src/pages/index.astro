@@ -1,9 +1,14 @@
 ---
 // 根路径 `/` 语言分流
-// 首选：CF Pages Function `functions/index.ts` 读 Accept-Language 302 → /zh/ 或 /en/（en 兜底）。
-// 本页 = 纯静态零 JS 兜底（Function 未生效时），meta refresh 0s → /en/（默认语言），并保留手动切换链接。
-// 绑 aibox.im 后完善。
-const target = '/en/';
+// 首选：CF Pages Function `functions/index.ts` 读 Accept-Language 302 → 最合适的语种（en 兜底）。
+// 本页 = 纯静态零 JS 兜底（Function 未生效时），meta refresh 0s → /en/（默认语言），并列出全部语种入口。
+// 语种清单只认 src/lib/langs.ts：新增语种这里自动多一行，不用改代码。
+import { SITE_LANGS, DEFAULT_LANG } from '../lib/langs';
+
+const target = `/${DEFAULT_LANG}/`;
+// 兜底页也声明 hreflang —— 只对「已翻译语种」声明 + x-default（诚实：未译语种不冒充本地化版本）
+const translated = SITE_LANGS.filter((l) => l.translated);
+const BASE = 'https://aibox.im';
 ---
 <!doctype html>
 <html lang="en">
@@ -14,13 +19,22 @@ const target = '/en/';
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={target} />
     <meta http-equiv="refresh" content={`0;url=${target}`} />
-    <link rel="alternate" hreflang="en" href="/en/" />
-    <link rel="alternate" hreflang="zh" href="/zh/" />
-    <link rel="alternate" hreflang="x-default" href="/en/" />
+    {translated.map((l) => <link rel="alternate" hreflang={l.bcp47} href={`${BASE}/${l.route}/`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${BASE}${target}`} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   </head>
   <body style="background:#0A0A0A;color:#F2F4F7;font-family:system-ui,sans-serif;padding:24px">
-    <p>AiBOX.im · <a style="color:#B6FB50" href="/en/">English</a> · <a style="color:#B6FB50" href="/zh/">中文</a></p>
+    <p>
+      AiBOX.im ·
+      {
+        SITE_LANGS.map((l, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a style="color:#B6FB50" href={`/${l.route}/`} hreflang={l.bcp47} lang={l.bcp47}>{l.nativeName}</a>
+          </>
+        ))
+      }
+    </p>
   </body>
 </html>
