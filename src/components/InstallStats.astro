@@ -1,0 +1,52 @@
+---
+// 下载页统计行：默认服务端只输出占位（hidden），客户端拉一次
+// `GET /api/telemetry/summary`（匿名聚合）后填一行：
+//   「已安装 1,234 台 · 近 7 天活跃 567 台 · 当前版本 0.1.44 占 89%」
+// 任何失败（404/503/离线/无数据）→ 整行保持隐藏，绝不影响页面与下载按钮。
+// 与 StatsBadge（views/downloads 徽章，/api/stats）是两套口径，不重复计算：
+// 徽章的「下载」= 点下载按钮次数；本行的「安装」= 桌面端遥测上报的安装完成设备数。
+interface Props {
+  /** 当前展示版本（来自发布快照，用于算「当前版本占比」） */
+  version: string;
+  /** 文案语言（zh/en） */
+  lang: string;
+}
+
+const { version, lang } = Astro.props;
+---
+<p
+  class="telemetry-line font-mono text-[11px] text-aibox-text2 opacity-70"
+  data-telemetry-summary="1"
+  data-telemetry-version={version}
+  data-telemetry-lang={lang}
+  hidden
+>
+  <span class="telemetry-val"></span>
+</p>
+
+<script>
+  import { installLine, installLineTitle, type SummaryLike } from '../lib/telemetry-format';
+
+  const run = async (): Promise<void> => {
+    const el = document.querySelector<HTMLElement>('[data-telemetry-summary]');
+    if (!el) return;
+    const version = el.dataset.telemetryVersion ?? '';
+    const lang = el.dataset.telemetryLang ?? 'en';
+    let summary: SummaryLike | null = null;
+    try {
+      const res = await fetch('/api/telemetry/summary', { headers: { accept: 'application/json' } });
+      if (!res.ok) return; // 503/404 → 保持隐藏（静默）
+      summary = (await res.json()) as SummaryLike;
+    } catch {
+      return; // 离线/解析失败 → 保持隐藏
+    }
+    const line = summary ? installLine(summary, version, lang) : null;
+    if (!line) return;
+    const val = el.querySelector<HTMLElement>('.telemetry-val');
+    if (!val) return;
+    val.textContent = line;
+    el.title = installLineTitle(summary as SummaryLike, lang);
+    el.hidden = false;
+  };
+  void run();
+</script>

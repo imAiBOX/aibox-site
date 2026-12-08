@@ -4,6 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ReleaseInfo from '../../components/ReleaseInfo.tsx';
 import StatsBadge from '../../components/StatsBadge.astro';
+import InstallStats from '../../components/InstallStats.astro';
+import { existsSync } from 'node:fs';
 import { releaseSnapshot as snapshot } from '../../data/release';
 import { pt, type Lang } from '../../i18n/pages';
 
@@ -27,6 +29,14 @@ const winAsset = snapshot.assets.find((a) => /\.exe$/i.test(a.name));
 const macAsset = snapshot.assets.find((a) => /\.dmg$/i.test(a.name));
 const winHref = winAsset?.url ?? RELEASE_URL;
 const macHref = macAsset?.url ?? RELEASE_URL;
+
+// 备用下载源（https://aibox.im/dl/<asset>）：构建时若 public/dl/ 里已有这份资产
+// （CI 从 GitHub Release 拉取 + 校验 SHA-256 后放进 dist，见 scripts/fetch-release-assets.mjs），
+// 才渲染镜像链接——本地构建没有这些文件，就不会给出 404 链接。
+const mirrored = (asset: { name: string } | undefined): string | null =>
+  asset && existsSync(`public/dl/${asset.name}`) ? `/dl/${asset.name}` : null;
+const winMirror = mirrored(winAsset);
+const macMirror = mirrored(macAsset);
 ---
 
 <BaseLayout lang={lang} title={title} description={description}>
@@ -57,10 +67,32 @@ const macHref = macAsset?.url ?? RELEASE_URL;
       </a>
     </div>
 
-    <!-- 官网自身下载统计（浏览·下载；aibox 无安装上报 → showInstalls=false 避免恒 0 误导） -->
+    <!-- 官网自身浏览/下载计数（点按钮次数；安装数不在此处，见下面遥测行，避免两套口径混淆） -->
     <div class="mt-4 max-w-3xl">
       <StatsBadge appId="aibox" lang={lang} showInstalls={false} />
+      <!-- 匿名遥测聚合：已安装 N 台 · 近 7 天活跃 M 台 · 当前版本占比（失败静默隐藏） -->
+      <InstallStats version={snapshot.tag} lang={lang} />
     </div>
+
+    {
+      (winMirror || macMirror) && (
+        <p class="mt-3 max-w-3xl text-sm text-aibox-text2">
+          {c.mirror.label}{' '}
+          {winMirror && (
+            <a class="text-aibox-info hover:text-aibox-green" href={winMirror} download>
+              {c.mirror.win}
+            </a>
+          )}
+          {winMirror && macMirror && <span aria-hidden="true"> · </span>}
+          {macMirror && (
+            <a class="text-aibox-info hover:text-aibox-green" href={macMirror} download>
+              {c.mirror.mac}
+            </a>
+          )}
+          <span class="block text-xs opacity-70">{c.mirror.note}</span>
+        </p>
+      )
+    }
 
     <!-- macOS 打不开引导（放在栅格外侧，不放可聚焦链接在按钮块内，保持无障碍语义干净） -->
     <p class="mt-3 max-w-3xl text-sm text-aibox-text2">
