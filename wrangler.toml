@@ -10,3 +10,13 @@ pages_build_output_dir = "dist"
 [[kv_namespaces]]
 binding = "stats"
 id = "2c59d2273d974f56985f4efdc285a901"
+
+# /api/telemetry（匿名使用遥测）——明细在 D1，聚合展示缓存复用上面的 stats KV。
+# 建库：wrangler d1 create aibox-telemetry → 把返回的 database_id 填到这里。
+# 建表：wrangler d1 execute aibox-telemetry --remote --file=scripts/telemetry-schema.sql
+# 隐私：表里没有 IP / UA / referer / 序列号 / 主机名 / 用户名 / 文件内容列（见 schema 注释）。
+# 预算：写入 ≈ 1 行/事件 + 1 行/分钟/设备（限速桶）；聚合每 6 小时重算一次（D1 行读预算）。
+[[d1_databases]]
+binding = "TELEMETRY_DB"
+database_name = "aibox-telemetry"
+database_id = "fc3d2812-457e-4ddb-be4a-f6b9798ca679"

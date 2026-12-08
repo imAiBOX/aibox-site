@@ -1,0 +1,241 @@
+// Telemetry helpers（离线 node --test 可测的纯逻辑层）——匿名使用遥测（安装/启动/每日心跳/卸载）。
+//
+// 职责边界：事件白名单 + 请求体严格校验 + 行映射 + 限速键/SQL，Pages Function 只做薄胶水。
+//
+// 隐私红线（与 stats / restore-events 同级）：
+// - 持久层**只有**下面这张字段表：无 IP、无 UA、无 Cookie、无 referer、无请求头；
+// - IP 仅在请求期可用于地区判定（本实现连判定都不做，直接不读）；
+// - 绝不采集序列号 / 主机名 / 用户名 / 文件内容 / 路径（字段表里根本没有这些列）；
+// - `installId` 是客户端本地随机生成的 UUID，可在设置里重置，不关联任何账号。
+//
+// 校验策略：**未知字段一律丢弃**；已知字段类型/范围/长度不合规 → 整条拒绝（400，不写库）。
+// 这样客户端升级多带字段不会炸，但脏数据也进不来。
+import { KNOWN_APPS } from './stats.ts';
+
+/** 事件类型白名单（其他一律 400）。 */
+export const TELEMETRY_EVENTS: Set<string> = new Set(['install', 'start', 'daily', 'uninstall']);
+
+/** 允许的上报来源（仅诊断用，不影响聚合）。 */
+export const TELEMETRY_SOURCES: Set<string> = new Set(['installer', 'tray', 'daily']);
+
+/** 请求体大小上限：正常一条 ≈ 500B；4KB 足够且防垃圾。 */
+export const TELEMETRY_MAX_BODY_BYTES = 4096;
+
+/** `managedApps` 最多 20 个（服务端白名单过滤后再截断）。 */
+export const MANAGED_APPS_MAX = 20;
+
+/** 字符串字段长度上限（含 deviceModel / cpu / gpu 等）。 */
+export const TELEMETRY_STR_MAX = 120;
+
+/** 同 installId 每分钟请求上限（超限 429，不写库）。 */
+export const RATE_LIMIT_PER_MINUTE = 20;
+
+/** 明细保留天数（超过即删：免费层 D1 存储 5GB，必须设保留期）。 */
+export const TELEMETRY_RETENTION_DAYS = 90;
+
+/** 限速计数器保留窗口（分钟级桶，10 分钟足够覆盖分钟边界）。 */
+export const RATE_WINDOW_MINUTES = 10;
+
+export type TelemetryEventType = 'install' | 'start' | 'daily' | 'uninstall';
+export type TelemetrySource = 'installer' | 'tray' | 'daily';
+
+/** 校验通过的事件（字段与 D1 列一一对应，缺省值已填）。 */
+export interface TelemetryEvent {
+  event: TelemetryEventType;
+  installId: string;
+  appVersion: string;
+  os: string;
+  osVersion: string;
+  arch: string;
+  deviceModel: string;
+  cpu: string;
+  cpuCores: number;
+  memGB: number;
+  diskGB: number;
+  diskFreeGB: number;
+  gpu: string;
+  gpuDriver: string;
+  screen: string;
+  locale: string;
+  managedApps: string[];
+  source: TelemetrySource;
+}
+
+export type ParseResult = { ok: true; event: TelemetryEvent } | { ok: false; error: string };
+
+const INSTALL_ID_RE = /^[0-9a-f-]{36}$/;
+const VERSION_RE = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]{1,20})?$/;
+const OS_VERSION_RE = /^[0-9][0-9A-Za-z._()+\- ]{0,39}$/;
+const SCREEN_RE = /^\d{3,5}x\d{3,5}$/;
+const LOCALE_RE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/;
+// 可打印字符（拒绝控制字符 / 换行 / 制表符：防日志注入与多行注入）
+const PRINTABLE_RE = /^[\x20-\x7E\u00A0-\uFFFF]+$/;
+
+/** 可选字符串：缺省 → ''；给了但类型/长度/字符不合规 → null（整条拒绝）。 */
+function optStr(v: unknown, max = TELEMETRY_STR_MAX): string | null {
+  if (v === undefined || v === null) return '';
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (s === '') return '';
+  if (s.length > max) return null;
+  return PRINTABLE_RE.test(s) ? s : null;
+}
+
+/** 必填字符串（同样拒绝空串）。 */
+function reqStr(v: unknown, max = TELEMETRY_STR_MAX): string | null {
+  const s = optStr(v, max);
+  return s ? s : null;
+}
+
+/** 可选整数：缺省 → 0；越界/非整数 → null。 */
+function optInt(v: unknown, min: number, max: number): number | null {
+  if (v === undefined || v === null) return 0;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < min || v > max) return null;
+  return v;
+}
+
+/**
+ * 严格校验 POST body。成功返回已归一化事件，失败返回错误码（→ 400）。
+ * 未知字段全部忽略（前向兼容）；白名单/范围/长度任一不合规即拒绝。
+ */
+export function parseTelemetry(body: unknown): ParseResult {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'body must be an object' };
+  const o = body as Record<string, unknown>;
+
+  if (o.v !== 1) return { ok: false, error: 'unsupported version' };
+
+  const event = typeof o.event === 'string' ? o.event : '';
+  if (!TELEMETRY_EVENTS.has(event)) return { ok: false, error: 'unknown event' };
+
+  if (typeof o.installId !== 'string' || !INSTALL_ID_RE.test(o.installId)) return { ok: false, error: 'bad installId' };
+
+  if (typeof o.appVersion !== 'string' || !VERSION_RE.test(o.appVersion)) return { ok: false, error: 'bad appVersion' };
+
+  if (o.os !== 'windows' && o.os !== 'macos') return { ok: false, error: 'bad os' };
+  if (o.arch !== 'x64' && o.arch !== 'arm64') return { ok: false, error: 'bad arch' };
+
+  const source = typeof o.source === 'string' && TELEMETRY_SOURCES.has(o.source) ? (o.source as TelemetrySource) : 'daily';
+
+  const osVersion = optStr(o.osVersion, 40);
+  if (osVersion === null || (osVersion !== '' && !OS_VERSION_RE.test(osVersion))) return { ok: false, error: 'bad osVersion' };
+
+  const screen = optStr(o.screen, 12);
+  if (screen === null || (screen !== '' && !SCREEN_RE.test(screen))) return { ok: false, error: 'bad screen' };
+
+  const locale = optStr(o.locale, 20);
+  if (locale === null || (locale !== '' && !LOCALE_RE.test(locale))) return { ok: false, error: 'bad locale' };
+
+  const deviceModel = optStr(o.deviceModel);
+  const cpu = optStr(o.cpu);
+  const gpu = optStr(o.gpu);
+  const gpuDriver = optStr(o.gpuDriver, 40);
+  if (deviceModel === null || cpu === null || gpu === null || gpuDriver === null) return { ok: false, error: 'bad text field' };
+
+  // 范围按真实机器给足但没有意义的天文数字（0 = 客户端没拿到，不是错误）
+  const cpuCores = optInt(o.cpuCores, 0, 512);
+  const memGB = optInt(o.memGB, 0, 4096);
+  const diskGB = optInt(o.diskGB, 0, 1_000_000);
+  const diskFreeGB = optInt(o.diskFreeGB, 0, 1_000_000);
+  if (cpuCores === null || memGB === null || diskGB === null || diskFreeGB === null) {
+    return { ok: false, error: 'bad numeric field' };
+  }
+
+  // managedApps：必须是 registry 里的 appId（白名单过滤），去重后最多 20 个
+  let managedApps: string[] = [];
+  if (o.managedApps !== undefined && o.managedApps !== null) {
+    if (!Array.isArray(o.managedApps)) return { ok: false, error: 'bad managedApps' };
+    const seen = new Set<string>();
+    for (const raw of o.managedApps) {
+      if (typeof raw !== 'string') return { ok: false, error: 'bad managedApps' };
+      if (!KNOWN_APPS.has(raw)) return { ok: false, error: 'unknown managed app' };
+      seen.add(raw);
+    }
+    managedApps = [...seen].slice(0, MANAGED_APPS_MAX);
+  }
+
+  return {
+    ok: true,
+    event: {
+      event: event as TelemetryEventType,
+      installId: o.installId,
+      appVersion: o.appVersion,
+      os: o.os,
+      osVersion,
+      arch: o.arch,
+      deviceModel,
+      cpu,
+      cpuCores,
+      memGB,
+      diskGB,
+      diskFreeGB,
+      gpu,
+      gpuDriver,
+      screen,
+      locale,
+      managedApps,
+      source,
+    },
+  };
+}
+
+/** UTC 日界（`YYYY-MM-DD`）：聚合按 UTC 日分片，与 stats 的窗口一致。 */
+export function dayUTC(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+/** 幂等写入：同 (day, install_id, event) 覆盖而非追加（客户端重试不会重复计数）。 */
+export const INSERT_SQL = `INSERT OR REPLACE INTO telemetry (
+  day, install_id, event, app_version, os, os_version, arch, device_model,
+  cpu, cpu_cores, mem_gb, disk_gb, disk_free_gb, gpu, gpu_driver, screen,
+  locale, managed_apps, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+/** D1 bind 参数（顺序与 INSERT_SQL 的列一一对应）。 */
+export function rowParams(ev: TelemetryEvent, day: string, nowMs: number): unknown[] {
+  return [
+    day,
+    ev.installId,
+    ev.event,
+    ev.appVersion,
+    ev.os,
+    ev.osVersion,
+    ev.arch,
+    ev.deviceModel,
+    ev.cpu,
+    ev.cpuCores,
+    ev.memGB,
+    ev.diskGB,
+    ev.diskFreeGB,
+    ev.gpu,
+    ev.gpuDriver,
+    ev.screen,
+    ev.locale,
+    JSON.stringify(ev.managedApps),
+    nowMs,
+  ];
+}
+
+/**
+ * 限速计数（**1 条 SQL = 自增 + 读回**，成本 = 1 次行写入）。
+ * 选择 D1 而非 KV：KV 免费层仅 1,000 写/日，且与 /api/stats 的 flush 共用；
+ * D1 免费层 100k 行写入/日，分钟级计数落 D1 更省。
+ */
+export const RATE_SQL = `INSERT INTO telemetry_rate (install_id, minute, count) VALUES (?, ?, 1)
+ON CONFLICT(install_id, minute) DO UPDATE SET count = count + 1
+RETURNING count`;
+
+/** 按分钟取桶（同分钟内的请求共用一行）。 */
+export function minuteBucket(nowMs: number): number {
+  return Math.floor(nowMs / 60000);
+}
+
+/** 超过每分钟上限 → true（调用方回 429 且不写明细）。 */
+export function isRateLimited(count: unknown): boolean {
+  return typeof count === 'number' && count > RATE_LIMIT_PER_MINUTE;
+}
+
+/** 保留期清理 SQL（明细 + 限速桶），在聚合重算时顺手执行。 */
+export const PRUNE_SQL = [
+  'DELETE FROM telemetry WHERE day < ?',
+  'DELETE FROM telemetry_rate WHERE minute < ?',
+] as const;

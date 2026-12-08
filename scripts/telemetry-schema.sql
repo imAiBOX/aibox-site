@@ -1,0 +1,42 @@
+-- aibox-telemetry（D1）表结构 —— 匿名使用遥测。
+--
+-- 应用方式（二选一）：
+--   wrangler d1 execute aibox-telemetry --remote --file=scripts/telemetry-schema.sql
+--   或 Cloudflare API: POST /accounts/<account_id>/d1/database/<database_id>/query  {"sql": "<本文件内容>"}
+--
+-- 隐私约束：本表**没有** IP / UA / referer / 序列号 / 主机名 / 用户名 / 文件路径列。
+-- 幂等约束：主键 (day, install_id, event) → 客户端重试走 `INSERT OR REPLACE`，不重复计数。
+-- 保留期：90 天（`/api/telemetry/summary` 重算时按 day 删除更早明细）。
+
+CREATE TABLE IF NOT EXISTS telemetry (
+  day           TEXT    NOT NULL,          -- UTC 日界 YYYY-MM-DD（分片键）
+  install_id    TEXT    NOT NULL,          -- 客户端本地随机 UUID4（可重置）
+  event         TEXT    NOT NULL,          -- install | start | daily | uninstall
+  app_version   TEXT    NOT NULL,          -- 语义化版本，如 0.1.44
+  os            TEXT    NOT NULL,          -- windows | macos
+  os_version    TEXT    NOT NULL,          -- 如 10.0.22631 / 14.2.1（空串=客户端未取到）
+  arch          TEXT    NOT NULL,          -- x64 | arm64
+  device_model  TEXT    NOT NULL,          -- MacBookPro18,3 / PC 厂商型号
+  cpu           TEXT    NOT NULL,
+  cpu_cores     INTEGER NOT NULL,
+  mem_gb        INTEGER NOT NULL,
+  disk_gb       INTEGER NOT NULL,
+  disk_free_gb  INTEGER NOT NULL,
+  gpu           TEXT    NOT NULL,
+  gpu_driver    TEXT    NOT NULL,
+  screen        TEXT    NOT NULL,          -- 2560x1600
+  locale        TEXT    NOT NULL,          -- zh-CN
+  managed_apps  TEXT    NOT NULL,          -- JSON 数组文本（registry appId，≤20）
+  created_at    INTEGER NOT NULL,          -- epoch ms（最近一次上报时间，覆盖写）
+  PRIMARY KEY (day, install_id, event)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_telemetry_day ON telemetry (day);
+
+-- 分钟级限速桶：同 installId 每分钟 ≤ 20 次（1 条 SQL 自增+读回，10 分钟窗口后清理）。
+CREATE TABLE IF NOT EXISTS telemetry_rate (
+  install_id TEXT    NOT NULL,
+  minute     INTEGER NOT NULL,             -- epoch 分钟
+  count      INTEGER NOT NULL,
+  PRIMARY KEY (install_id, minute)
+) WITHOUT ROWID;

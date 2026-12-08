@@ -1,0 +1,225 @@
+// Offline tests: telemetry validation + POST /api/telemetry (node --test).
+// 用 node:sqlite 真实执行 D1 表结构 → 幂等、限速、白名单、零 PII 都能离线验证。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+import {
+  MANAGED_APPS_MAX,
+  RATE_LIMIT_PER_MINUTE,
+  dayUTC,
+  minuteBucket,
+  parseTelemetry,
+  rowParams,
+} from './telemetry.ts';
+import { onRequest } from '../api/telemetry.ts';
+
+const SCHEMA = readFileSync('scripts/telemetry-schema.sql', 'utf8');
+
+/** node:sqlite → 端点所需的 D1 最小接口（同时支持 first/run/all）。 */
+function makeDb() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(SCHEMA);
+  return {
+    sqlite: db,
+    prepare(sql) {
+      return {
+        bind: (...params) => ({
+          sql,
+          params,
+          async first() {
+            const row = db.prepare(sql).get(...params);
+            return row === undefined ? null : { ...row };
+          },
+          async run() {
+            db.prepare(sql).run(...params);
+            return { success: true };
+          },
+          async all() {
+            return db.prepare(sql).all(...params).map((r) => ({ ...r }));
+          },
+        }),
+      };
+    },
+  };
+}
+
+const UUID = '9f1c2b3a-4d5e-4f6a-8b7c-9d0e1f2a3b4c';
+
+function event(over = {}) {
+  return {
+    v: 1,
+    event: 'start',
+    installId: UUID,
+    appVersion: '0.1.44',
+    os: 'windows',
+    osVersion: '10.0.22631',
+    arch: 'x64',
+    deviceModel: 'XPS 15 9520',
+    cpu: 'i7-12700H',
+    cpuCores: 14,
+    memGB: 32,
+    diskGB: 1024,
+    diskFreeGB: 512,
+    gpu: 'NVIDIA RTX 3060',
+    gpuDriver: '537.42',
+    screen: '2560x1600',
+    locale: 'zh-CN',
+    managedApps: ['openclaw', 'zed'],
+    source: 'tray',
+    ...over,
+  };
+}
+
+const post = (db, body) =>
+  onRequest({
+    request: new Request('https://aibox.im/api/telemetry', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    }),
+    env: { TELEMETRY_DB: db },
+  });
+
+test('parseTelemetry accepts a full valid payload', () => {
+  const r = parseTelemetry(event());
+  assert.equal(r.ok, true);
+  assert.equal(r.event.event, 'start');
+  assert.deepEqual(r.event.managedApps, ['openclaw', 'zed']);
+});
+
+test('parseTelemetry ignores unknown fields (forward compatible)', () => {
+  const r = parseTelemetry(event({ serialNumber: 'XYZ', hostname: 'my-pc', user: 'alice' }));
+  assert.equal(r.ok, true);
+  assert.equal('serialNumber' in r.event, false);
+  assert.equal('hostname' in r.event, false);
+});
+
+test('parseTelemetry defaults every optional field', () => {
+  const r = parseTelemetry({ v: 1, event: 'daily', installId: UUID, appVersion: '1.0.0', os: 'macos', arch: 'arm64' });
+  assert.equal(r.ok, true);
+  assert.equal(r.event.osVersion, '');
+  assert.equal(r.event.cpuCores, 0);
+  assert.equal(r.event.managedApps.length, 0);
+  assert.equal(r.event.source, 'daily');
+});
+
+test('parseTelemetry rejects out-of-whitelist events, versions and ids', () => {
+  assert.equal(parseTelemetry(event({ event: 'purchase' })).ok, false);
+  assert.equal(parseTelemetry(event({ v: 2 })).ok, false);
+  assert.equal(parseTelemetry(event({ installId: 'not-a-uuid' })).ok, false);
+  assert.equal(parseTelemetry(event({ installId: UUID.toUpperCase() })).ok, false);
+  assert.equal(parseTelemetry(event({ appVersion: 'v0.1.44' })).ok, false);
+  assert.equal(parseTelemetry(event({ appVersion: '0.1' })).ok, false);
+  assert.equal(parseTelemetry(event({ os: 'linux' })).ok, false);
+  assert.equal(parseTelemetry(event({ arch: 'ia32' })).ok, false);
+  assert.equal(parseTelemetry(null).ok, false);
+  assert.equal(parseTelemetry([event()]).ok, false);
+});
+
+test('parseTelemetry enforces ranges and string limits', () => {
+  assert.equal(parseTelemetry(event({ cpuCores: 0.5 })).ok, false);
+  assert.equal(parseTelemetry(event({ memGB: -1 })).ok, false);
+  assert.equal(parseTelemetry(event({ diskGB: 1e9 })).ok, false);
+  assert.equal(parseTelemetry(event({ cpu: 'x'.repeat(121) })).ok, false);
+  assert.equal(parseTelemetry(event({ cpu: 'line1\nline2' })).ok, false); // 控制字符
+  assert.equal(parseTelemetry(event({ screen: '2560-1600' })).ok, false);
+  assert.equal(parseTelemetry(event({ locale: 'zh_CN' })).ok, false);
+  assert.equal(parseTelemetry(event({ osVersion: '<script>' })).ok, false);
+  assert.equal(parseTelemetry(event({ osVersion: 'x'.repeat(41) })).ok, false);
+});
+
+test('parseTelemetry filters managedApps against the registry whitelist', () => {
+  assert.equal(parseTelemetry(event({ managedApps: ['not-a-real-app'] })).ok, false);
+  assert.equal(parseTelemetry(event({ managedApps: 'openclaw' })).ok, false);
+  // 去重 + 截断到 MANAGED_APPS_MAX
+  const many = Array.from({ length: MANAGED_APPS_MAX + 5 }, () => 'zed').concat(['openclaw']);
+  const r = parseTelemetry(event({ managedApps: many }));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.event.managedApps, ['zed', 'openclaw']);
+});
+
+test('POST writes one D1 row per (day, installId, event) — retries are idempotent', async () => {
+  const db = makeDb();
+  for (let i = 0; i < 3; i += 1) {
+    const res = await post(db, event());
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true });
+  }
+  const rows = db.sqlite.prepare('SELECT day, install_id, event FROM telemetry').all();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].day, dayUTC());
+  // 不同事件是同一天的不同行
+  await post(db, event({ event: 'install' }));
+  assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry').get().c, 2);
+});
+
+test('POST stores profile fields and never stores identifiers we must not keep', async () => {
+  const db = makeDb();
+  await post(db, event());
+  const row = db.sqlite.prepare('SELECT * FROM telemetry').get();
+  assert.equal(row.device_model, 'XPS 15 9520');
+  assert.equal(row.cpu_cores, 14);
+  assert.equal(row.managed_apps, '["openclaw","zed"]');
+  const columns = Object.keys(row).map((c) => c.toLowerCase());
+  for (const forbidden of ['ip', 'ua', 'agent', 'referer', 'serial', 'hostname', 'user_name', 'username']) {
+    assert.equal(columns.some((c) => c.includes(forbidden)), false, `column ${forbidden} must not exist`);
+  }
+});
+
+test('POST rejects invalid payloads with 400 and writes nothing', async () => {
+  const db = makeDb();
+  for (const bad of [
+    'not json',
+    JSON.stringify({ v: 1 }),
+    JSON.stringify(event({ event: 'telemetry' })),
+    JSON.stringify(event({ memGB: 999999 })),
+  ]) {
+    const res = await post(db, bad);
+    assert.equal(res.status, 400);
+  }
+  assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry').get().c, 0);
+});
+
+test('POST enforces the per-minute rate limit with 429 (detail row untouched)', async () => {
+  const db = makeDb();
+  let last = 0;
+  for (let i = 0; i < RATE_LIMIT_PER_MINUTE + 1; i += 1) {
+    // 同一分钟内（真实 clock，测试耗时远小于 1 分钟）
+    const res = await post(db, event({ event: 'start' }));
+    last = res.status;
+    assert.equal(res.status === 200 || res.status === 429, true);
+  }
+  // 第 21 次落在同一分钟桶 → 429
+  const bucket = db.sqlite.prepare('SELECT count FROM telemetry_rate').get();
+  assert.equal(bucket.count, RATE_LIMIT_PER_MINUTE + 1);
+  assert.equal(minuteBucket(Date.now()), db.sqlite.prepare('SELECT minute FROM telemetry_rate').get().minute);
+  assert.equal(last, 429);
+  // 明细仍然只有 1 行（幂等覆盖，没有因重试而增长）
+  assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry').get().c, 1);
+});
+
+test('POST returns 503 when D1 binding is missing, 405 for GET, 413 for oversized body', async () => {
+  const noDb = await onRequest({
+    request: new Request('https://aibox.im/api/telemetry', { method: 'POST', body: JSON.stringify(event()) }),
+    env: {},
+  });
+  assert.equal(noDb.status, 503);
+
+  const db = makeDb();
+  const get = await onRequest({ request: new Request('https://aibox.im/api/telemetry'), env: { TELEMETRY_DB: db } });
+  assert.equal(get.status, 405);
+
+  const big = await post(db, JSON.stringify({ ...event(), pad: 'x'.repeat(5000) }));
+  assert.equal(big.status, 413);
+});
+
+test('rowParams order matches the INSERT column order', () => {
+  const parsed = parseTelemetry(event());
+  assert.equal(parsed.ok, true);
+  const params = rowParams(parsed.event, '2026-12-08', 1_766_000_000_000);
+  assert.equal(params.length, 19);
+  assert.deepEqual(params.slice(0, 4), ['2026-12-08', UUID, 'start', '0.1.44']);
+  assert.equal(params[17], '["openclaw","zed"]');
+});
