@@ -8,16 +8,21 @@
  * registry 新增应用时必须同步此集合——`stats.test.mjs` 会用构建产物
  * `dist/meta/index.json` 交叉校验，漏更直接让测试变红。
  */
+// 与 aibox-registry 的应用 id 一一对应（新应用上架时同步追加；
+// test/stats 里有一条断言：registry 每个 id 都必须在这里，漏了 CI 直接红）。
 export const KNOWN_APPS: Set<string> = new Set([
   '5ire',
   'aider',
   'aidog',
+  'anarlog',
   'anything-llm',
+  'chainner',
   'chatbox',
   'cherry-studio',
   'cline',
   'codex',
   'comfyui',
+  'concat',
   'continue',
   'cowagent',
   'deepchat',
@@ -25,21 +30,30 @@ export const KNOWN_APPS: Set<string> = new Set([
   'fooocus',
   'goose',
   'gpt4all',
+  'handy',
   'hermes-agent',
   'jan',
   'llamafile',
+  'localai-launcher',
   'lobechat',
+  'meetily',
   'moneyprinterturbo',
   'nanobot',
+  'nextai-translator',
   'ollama',
+  'open-webui-desktop',
   'openclaw',
-  'openhands',
   'opencode',
+  'openhands',
   'pi',
   'sillytavern',
   'siyuan',
   'stable-diffusion-webui',
+  'toonflow',
+  'unsloth-desktop',
+  'upscayl',
   'vibe',
+  'vidbee',
   'zed',
 ]);
 
