@@ -6,6 +6,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import AppCard from '../../components/AppCard.astro';
 import PixelRule from '../../components/PixelRule.astro';
 import { fetchRegistry, landingHref, taglineFor, type RegistryApp } from '../../data/registry';
+import { groupByCategory } from '../../data/home-sections';
 import { pt, type Lang } from '../../i18n/pages';
 
 interface Props {
@@ -16,17 +17,10 @@ const c = pt(lang).apps;
 
 const registry = await fetchRegistry();
 
-// 按 category 分组（保持 registry 顺序；无 category 归 other）。简单为上，不引筛选框架。
-const groups: { key: string; label: string; apps: RegistryApp[] }[] = [];
-for (const app of registry.apps) {
-  const key = app.category ?? 'other';
-  let g = groups.find((x) => x.key === key);
-  if (!g) {
-    g = { key, label: (c.categories as Record<string, string>)[key] ?? key, apps: [] };
-    groups.push(g);
-  }
-  g.apps.push(app);
-}
+// 按 category 分组：与首页分类入口同一套纯函数，顺序 = CATEGORY_ORDER（小白最常找的在前，
+// other 最后）→ 首页 chips 的排列与目录页分组顺序一致，点进锤点不会「跳到别处」。
+// 缺/空 category 归 other，未知分类保留原值（标签回落原始 key），绝不抛错。
+const groups = groupByCategory<RegistryApp>(registry.apps, (key) => (c.categories as Record<string, string>)[key] ?? key);
 
 const title = lang === 'zh' ? '应用目录 - AiBOX 能帮你装的 AI 工具 | aibox.im' : 'App catalog - AI tools AiBOX can install for you | aibox.im';
 const description =
