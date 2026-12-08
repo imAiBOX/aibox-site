@@ -21,7 +21,26 @@ const PATTERNS = [
   { name: 'internal-doc-ref', re: /PHASE\d+-[A-Z][A-Z-]*\.md|PRODUCT[-]PLAN-v\d|PHASE1[-]DOD|PHASE1[-]DESIGN|PHASE1[-]CONTRACT/g },
   // progress wording (must not appear on public surface)
   { name: 'internal-progress-word', re: /\u65b9\u6848\u4e66|\u4efb\u52a1\u4e66|\u6279\u6b21[0-9A-D]|C\u603b|DoD \u6e05\u5355|\u5185\u90e8\u4fe1\u606f/g },
+  // 后台管理面只存在于私仓：公仓任何位置不得出现后台仓库名/后台路径（模式由片段拼接，
+  // 避免本文件自身命中规则说明）
+  {
+    name: 'admin-surface-ref',
+    re: new RegExp(
+      [
+        ['aibox', 'admin'].join('-'),
+        '/' + ['admin', 'telemetry'].join('/'),
+        ['admin', 'aibox', 'im'].join('.'),
+        ['telemetry', 'admin'].join('-'),
+      ].join('|'),
+      'gi',
+    ),
+  },
+  { name: 'admin-credential-file', re: /(?:admin|internal)[-_]?(?:token|secret|credential)s?\.(?:txt|json|env)/gi },
 ];
+
+// 发布二进制绝不允许进 git（镜像只在 CI 生成到被忽略的 public/dl/）：
+// 任何位置命中即失败 → 改用 scripts/fetch-release-assets.mjs 在 CI 拉取。
+const BINARY_PATH_RE = /(?:^|\/)[^/]+\.(?:exe|dmg|msi|pkg|appimage|deb|rpm|zip|7z|tar\.gz|tgz)$/i;
 // 内部文档路径（文件名级，扫 ls-files / diff --name-only）
 const INTERNAL_PATH_RE = /(PHASE\d+-[A-Z]|PRODUCT[-]PLAN|DOD-CHECKLIST|CONTRACT-AUDIT|internal)/i;
 
@@ -53,7 +72,12 @@ function checkReadmeEnglish(label, text, findings) {
 
 function scanPathList(label, paths, findings) {
   for (const p of paths) {
-    if (p && INTERNAL_PATH_RE.test(p)) findings.push({ pattern: 'internal-doc-path', where: `${label} → ${p}` });
+    if (!p) continue;
+    if (INTERNAL_PATH_RE.test(p)) findings.push({ pattern: 'internal-doc-path', where: `${label} → ${p}` });
+    // 安装包/压缩包宁可误报：确需提交的小样本走白名单说明，不靠猜
+    if (BINARY_PATH_RE.test(p)) {
+      findings.push({ pattern: 'release-binary-committed', where: `${label} → ${p}` });
+    }
   }
 }
 

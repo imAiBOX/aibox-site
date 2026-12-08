@@ -65,6 +65,12 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # 备用下载源：从已核验发布快照拉两个安装包到 public/dl/（校验 SHA-256 后才落盘）。
+      # 产物不进 git（.gitignore + prepush-scan 双保险）；失败只告警，不阻断部署。
+      - name: Fetch release assets for the on-site mirror
+        run: node scripts/fetch-release-assets.mjs
+        continue-on-error: true
+
       - name: Build
         run: pnpm build
 
@@ -78,7 +84,7 @@ jobs:
         run: node scripts/seo-audit.mjs
 
       - name: MCP endpoint unit tests (node --test)
-        run: node --test functions/mcp.test.mjs functions/_lib/stats.test.mjs functions/_lib/restore-events.test.mjs functions/_lib/github-proxy.test.mjs functions/_lib/github-proxy-handler.test.mjs scripts/usage-check.test.mjs scripts/restore-check.test.mjs workers/dl/src/index.test.mjs src/data/release-choice.test.mjs src/data/home-sections.test.mjs
+        run: node --test functions/mcp.test.mjs functions/_lib/stats.test.mjs functions/_lib/restore-events.test.mjs functions/_lib/telemetry.test.mjs functions/_lib/telemetry-summary.test.mjs functions/_lib/github-proxy.test.mjs functions/_lib/github-proxy-handler.test.mjs scripts/usage-check.test.mjs scripts/restore-check.test.mjs scripts/fetch-release-assets.test.mjs workers/dl/src/index.test.mjs src/data/release-choice.test.mjs src/data/home-sections.test.mjs src/lib/telemetry-format.test.mjs
 
       - name: Lighthouse (desktop, assertions in lighthouserc.json)
         run: pnpm exec lhci autorun
