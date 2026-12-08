@@ -36,10 +36,10 @@ test('grouping keeps unknown categories, puts other last, never throws', () => {
     app('d', { category: 'agent' }),
     app('e'),
   ]);
-  // 顺序按 CATEGORY_ORDER（2026-12 新版：chat 前于 agent），未知分类排 other 之前
+  // 顺序按 CATEGORY_ORDER（2026-12-08 裁决：agent 最前，其后 chat），未知分类排 other 之前
   assert.deepEqual(
     groups.map((g) => g.key),
-    ['chat', 'agent', 'totally-new-kind', 'other'],
+    ['agent', 'chat', 'totally-new-kind', 'other'],
   );
   assert.deepEqual(groups.find((g) => g.key === 'other')?.apps.map((x) => x.id), ['a', 'e']);
   // 未知分类标签回落为原值，绝不出现 undefined
@@ -64,6 +64,8 @@ test('category order follows CATEGORY_ORDER and inside-group order is preserved'
   assert.deepEqual(groups.find((g) => g.key === 'media')?.apps.map((x) => x.id), ['m1', 'm2']);
   // 每个已知分类都覆盖在 CATEGORY_ORDER 里（供分类入口 chips 用）
   assert.ok(CATEGORY_ORDER.includes('other'));
+  // 2026-12-08 用户裁决：智能体（agent）永远是第一个分类入口
+  assert.equal(CATEGORY_ORDER[0], 'agent');
 });
 
 test('empty input yields empty groups/entries/recommendations (no crash)', () => {

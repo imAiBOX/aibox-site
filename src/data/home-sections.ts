@@ -6,11 +6,14 @@
 
 /**
  * 分类显示顺序 = registry enum 全集（17 个，含 other 收口）。
- * 排序原则：「小白最常找的先出现」——日常工具（编程/聊天/本地模型）在前，
- * 偏专业或垂直的（智能体、开发工具、自动化）在后，other 永远最后。
+ * 排序原则：「这是 AI 入口」——用户第一眼要找的是**智能体/AI 工具**（agent 最前），
+ * 其次是编程/聊天/本地模型等日常工具，偏专业或垂直的排后，other 永远最后。
  * 与 aibox-registry/schemas/app.schema.json 的 enum 保持同一集合。
+ * （2026-12-08 裁决：agent 提到最前，与 AiBOX 客户端分类 chips 的顺序一致 ——
+ *  客户端的 chips 顺序来自 registry index 的首次出现顺序，index 本来就从 agent 开始。）
  */
 export const CATEGORY_ORDER = [
+  'agent',
   'coding',
   'chat',
   'local-llm',
@@ -22,7 +25,6 @@ export const CATEGORY_ORDER = [
   'translate',
   'knowledge',
   'media',
-  'agent',
   'devtool',
   'automation',
   'productivity',
