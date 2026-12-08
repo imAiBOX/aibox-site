@@ -89,43 +89,22 @@ const description =
 
   <div class="mx-auto max-w-6xl px-5"><PixelRule length={32} every={4} /></div>
 
-  <!-- ============ 推荐区（最多 8 个；带推荐理由；registry 真数据 + 失败降级占位） ============ -->
+  <!-- ============ 分类入口（先出现）+ 推荐区（最多 8 个） ============
+       结构与设计：第一次来的人往往「不知道装什么」，所以先给 17 类目入口（每类带真实数量），
+       再给 8 张带推荐理由的卡片。chips 是普通 <a>（无 JS 跳目录页对应锚点），
+       数量变多靠 flex-wrap 自动换行（不做 JS 折叠：少一层交互，窄屏仍可滚动直达）。 -->
   <section class="cv-lazy mx-auto max-w-6xl px-5 py-14" id="apps">
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 class="h-section m-0 mb-2">{home.recommended.title}</h2>
-        <p class="m-0 max-w-2xl text-sm text-aibox-text2">{home.recommended.lede}</p>
-      </div>
-      <span class={`badge ${registry.live ? 'badge-green' : 'badge-info'}`}>
-        <span class="sq" style={`background:${registry.live ? 'var(--aibox-green)' : 'var(--aibox-info)'}`}></span>
-        {registry.live ? d.catalog.sourceLive : d.catalog.sourceFallback}
-      </span>
-    </div>
-
-    {apps.length === 0 ? (
-      <p class="border border-dashed border-aibox-line p-6 text-aibox-text2" style="border-radius:4px">{d.catalog.empty}</p>
-    ) : (
-      <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
-        {recommended.map(({ app, reason }) => (
-          <AppCard
-            app={app}
-            lang={lang}
-            live={registry.live}
-            href={landingHref(lang, app.id)}
-            reason={home.recommended.reasons[reason]}
-          />
-        ))}
-      </div>
-    )}
-
-    <!-- ============ 分类入口（每类数量；普通 <a>，无 JS 也能用） ============ -->
     {chips.length > 0 && (
-      <div class="mt-10">
-        <div class="mb-4 flex flex-wrap items-baseline gap-3">
-          <h3 class="m-0 font-[family-name:var(--font-display)] text-xl font-semibold text-aibox-cream">
-            {home.categories.title}
-          </h3>
-          <p class="m-0 text-xs text-aibox-text2">{home.categories.lede}</p>
+      <div class="mb-12">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+          <div class="flex flex-wrap items-baseline gap-3">
+            <h2 class="h-section m-0">{home.categories.title}</h2>
+            <p class="m-0 text-sm text-aibox-text2">{home.categories.lede}</p>
+          </div>
+          <span class={`badge ${registry.live ? 'badge-green' : 'badge-info'}`}>
+            <span class="sq" style={`background:${registry.live ? 'var(--aibox-green)' : 'var(--aibox-info)'}`}></span>
+            {registry.live ? d.catalog.sourceLive : d.catalog.sourceFallback}
+          </span>
         </div>
         <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
           {chips.map((chip) => (
@@ -143,6 +122,32 @@ const description =
             </li>
           ))}
         </ul>
+      </div>
+    )}
+
+    <!-- ============ 推荐区（最多 8 个；带推荐理由；registry 真数据 + 失败降级占位） ============ -->
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="m-0 mb-2 font-[family-name:var(--font-display)] text-xl font-semibold text-aibox-cream">
+          {home.recommended.title}
+        </h2>
+        <p class="m-0 max-w-2xl text-sm text-aibox-text2">{home.recommended.lede}</p>
+      </div>
+    </div>
+
+    {apps.length === 0 ? (
+      <p class="border border-dashed border-aibox-line p-6 text-aibox-text2" style="border-radius:4px">{d.catalog.empty}</p>
+    ) : (
+      <div class="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+        {recommended.map(({ app, reason }) => (
+          <AppCard
+            app={app}
+            lang={lang}
+            live={registry.live}
+            href={landingHref(lang, app.id)}
+            reason={home.recommended.reasons[reason]}
+          />
+        ))}
       </div>
     )}
 

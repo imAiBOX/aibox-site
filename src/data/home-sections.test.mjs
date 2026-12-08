@@ -6,8 +6,10 @@ import {
   categoryKey,
   groupByCategory,
   hasOneKey,
+  hasProvenPopularity,
   pickRecommended,
   recommendReason,
+  recommendScore,
 } from './home-sections.ts';
 
 const app = (id, extra = {}) => ({
@@ -34,9 +36,10 @@ test('grouping keeps unknown categories, puts other last, never throws', () => {
     app('d', { category: 'agent' }),
     app('e'),
   ]);
+  // 顺序按 CATEGORY_ORDER（2026-12 新版：chat 前于 agent），未知分类排 other 之前
   assert.deepEqual(
     groups.map((g) => g.key),
-    ['agent', 'chat', 'totally-new-kind', 'other'],
+    ['chat', 'agent', 'totally-new-kind', 'other'],
   );
   assert.deepEqual(groups.find((g) => g.key === 'other')?.apps.map((x) => x.id), ['a', 'e']);
   // 未知分类标签回落为原值，绝不出现 undefined
@@ -55,9 +58,9 @@ test('category order follows CATEGORY_ORDER and inside-group order is preserved'
   );
   assert.deepEqual(
     groups.map((g) => g.key),
-    ['local-llm', 'coding', 'media'],
+    ['coding', 'local-llm', 'media'],
   );
-  assert.deepEqual(groups.map((g) => g.label), ['L:local-llm', 'L:coding', 'L:media']);
+  assert.deepEqual(groups.map((g) => g.label), ['L:coding', 'L:local-llm', 'L:media']);
   assert.deepEqual(groups.find((g) => g.key === 'media')?.apps.map((x) => x.id), ['m1', 'm2']);
   // 每个已知分类都覆盖在 CATEGORY_ORDER 里（供分类入口 chips 用）
   assert.ok(CATEGORY_ORDER.includes('other'));
@@ -109,4 +112,92 @@ test('category entries carry counts and labels for chips', () => {
     { key: 'agent', label: 'AGENT', count: 2 },
     { key: 'other', label: 'OTHER', count: 1 },
   ]);
+});
+
+// ── 分类枚举（registry 2026-12 扩到 17 类）：覆盖 + 标签 + 顺序 ────────────
+// 与 aibox-registry/schemas/app.schema.json 的 category enum 同一集合。
+const REGISTRY_ENUM = [
+  'agent',
+  'chat',
+  'local-llm',
+  'local-server',
+  'coding',
+  'devtool',
+  'knowledge',
+  'media',
+  'audio',
+  'video',
+  'image-tool',
+  'notes',
+  'translate',
+  'automation',
+  'productivity',
+  'utility',
+  'other',
+];
+
+test('CATEGORY_ORDER covers every registry enum value exactly once, other last', () => {
+  assert.deepEqual([...CATEGORY_ORDER].sort(), [...REGISTRY_ENUM].sort());
+  assert.equal(new Set(CATEGORY_ORDER).size, CATEGORY_ORDER.length);
+  assert.equal(CATEGORY_ORDER[CATEGORY_ORDER.length - 1], 'other');
+});
+
+test('every CATEGORY_ORDER key has an en + zh label (no raw keys leak to chips)', async () => {
+  const { pt } = await import('../i18n/pages.ts');
+  for (const lang of ['en', 'zh']) {
+    const labels = pt(lang).apps.categories;
+    for (const key of CATEGORY_ORDER) {
+      assert.equal(typeof labels[key], 'string', `${lang} missing label for ${key}`);
+      assert.ok(labels[key].trim().length > 0, `${lang} empty label for ${key}`);
+    }
+  }
+});
+
+test('missing labels fall back to the raw key instead of undefined', () => {
+  // 场景：registry 枚举先加值、文案稍后补 → 标签表缺键时首页/目录绝不能出 undefined
+  const partial = { coding: 'Coding', chat: 'Chat' };
+  const labelFor = (key) => partial[key] ?? key;
+  const entries = categoryEntries(
+    [
+      app('a', { category: 'audio' }),
+      app('b', { category: 'coding' }),
+      app('c', { category: 'local-server' }),
+    ],
+    labelFor,
+  );
+  assert.deepEqual(
+    entries.map((e) => e.label),
+    ['Coding', 'local-server', 'audio'], // 顺序按 CATEGORY_ORDER；缺标签回落 key
+  );
+  assert.ok(entries.every((e) => typeof e.label === 'string' && e.label.length > 0));
+});
+
+test('17 categories group in CATEGORY_ORDER (deterministic, other always last)', () => {
+  const apps = [...REGISTRY_ENUM].reverse().map((c, i) => app(`x${i}`, { category: c }));
+  const keys = groupByCategory(apps).map((g) => g.key);
+  assert.deepEqual(keys, [...CATEGORY_ORDER]);
+});
+
+// ── 推荐降权：未标注 popularity 的新应用不挤掉已验证应用 ─────────────────
+test('apps without popularity are ranked below every proven app', () => {
+  const apps = [
+    // 未验证：字段看起来完美（难度 1 + 一个 key 通吃），但 registry 没给 popularity
+    app('untagged', { difficulty: 1, keyProviders: ['TokensHubs'] }),
+    app('weak-proven', { popularity: 1, difficulty: 5 }),
+    app('mid-proven', { popularity: 3, difficulty: 3 }),
+  ];
+  assert.deepEqual(pickRecommended(apps, 3).map((r) => r.app.id), ['mid-proven', 'weak-proven', 'untagged']);
+  // 未验证应用即使只有它一个也能被选（降权 ≠ 排除）
+  assert.deepEqual(pickRecommended([app('only-untagged', { difficulty: 1 })], 8).map((r) => r.app.id), ['only-untagged']);
+});
+
+test('recommendScore marks unproven apps lower than identical proven ones', () => {
+  const proven = { popularity: 3, difficulty: 2 };
+  const unproven = { difficulty: 2 };
+  assert.ok(recommendScore(unproven) < recommendScore(proven));
+  assert.equal(hasProvenPopularity({}), false);
+  assert.equal(hasProvenPopularity({ popularity: 3 }), true);
+  assert.equal(hasProvenPopularity({ popularity: 0 }), false);
+  // 真实 registry 已全量标注 popularity → 现有 44 个应用都不吃降权
+  assert.equal(recommendScore({ popularity: 5, difficulty: 3, keyProviders: ['TokensHubs'] }), 9);
 });

@@ -4,15 +4,26 @@
 //     无 category → 'other'；未知 category → 保留原值分组、标签回落到原值。
 //   - 确定性：同样的输入永远同样的输出（推荐排序只用显式字段 + 原始顺序，不用随机/时间）。
 
-/** 分类显示顺序（registry 约定值；末尾 other 收口容错） */
+/**
+ * 分类显示顺序 = registry enum 全集（17 个，含 other 收口）。
+ * 排序原则：「小白最常找的先出现」——日常工具（编程/聊天/本地模型）在前，
+ * 偏专业或垂直的（智能体、开发工具、自动化）在后，other 永远最后。
+ * 与 aibox-registry/schemas/app.schema.json 的 enum 保持同一集合。
+ */
 export const CATEGORY_ORDER = [
-  'agent',
+  'coding',
   'chat',
   'local-llm',
-  'coding',
-  'devtool',
+  'local-server',
+  'audio',
+  'video',
+  'image-tool',
+  'notes',
+  'translate',
   'knowledge',
   'media',
+  'agent',
+  'devtool',
   'automation',
   'productivity',
   'utility',
@@ -85,6 +96,18 @@ function num(v: unknown, fallback: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 
+/**
+ * registry 是否给了真实 popularity（1..5）。缺字段 = 新上架、未经社区验证：
+ * 首页推荐对这类应用降权，避免「默认中性值」把已验证的老应用挤出去。
+ */
+export function hasProvenPopularity(app: RecommendableApp): boolean {
+  const p = app?.popularity;
+  return typeof p === 'number' && Number.isFinite(p) && p >= 1;
+}
+
+/** 未验证应用在推荐评分里的降权幅度（≈ 低于默认中性值两档热门度） */
+const UNPROVEN_PENALTY = 4;
+
 /** 该应用是否支持「一个 key 通吃」 */
 export function hasOneKey(app: RecommendableApp): boolean {
   return Array.isArray(app?.keyProviders) && app.keyProviders.some((p) => typeof p === 'string' && p.trim().toLowerCase() === ONE_KEY_PROVIDER);
@@ -107,21 +130,31 @@ export function recommendReason(app: RecommendableApp): ReasonKey {
 
 /**
  * 推荐评分：热门度为主、难度低者为辅、有「一个 key 通吃」加分。
- * 分数相同保持 registry 原始顺序（显式索引兜底），保证构建可复现。
+ * 缺 popularity 的应用（新上架、未验证）额外扣 UNPROVEN_PENALTY。
  */
 export function recommendScore(app: RecommendableApp): number {
   const popularity = num(app?.popularity, 3); // 1..5
   const difficulty = num(app?.difficulty, 3); // 1..5
-  return popularity * 2 - difficulty + (hasOneKey(app) ? 2 : 0);
+  const base = popularity * 2 - difficulty + (hasOneKey(app) ? 2 : 0);
+  return hasProvenPopularity(app) ? base : base - UNPROVEN_PENALTY;
 }
 
-/** 首页推荐区：取前 max 个（默认 8），附带推荐理由 */
+/**
+ * 首页推荐区：取前 max 个（默认 8），附带推荐理由。
+ * 排序三层：① 已验证（有真实 popularity）整体优先 ② 评分高者先 ③ 同分保持 registry
+ * 原始顺序（显式索引兜底），保证构建可复现。
+ */
 export function pickRecommended<T extends RecommendableApp>(apps: T[], max = 8): Recommendation<T>[] {
   if (!Array.isArray(apps) || apps.length === 0) return [];
   const limit = Math.max(0, Math.floor(max));
   return apps
-    .map((app, index) => ({ app, index, score: recommendScore(app) }))
-    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((app, index) => ({
+      app,
+      index,
+      tier: hasProvenPopularity(app) ? 0 : 1,
+      score: recommendScore(app),
+    }))
+    .sort((a, b) => a.tier - b.tier || b.score - a.score || a.index - b.index)
     .slice(0, limit)
     .map(({ app }) => ({ app, reason: recommendReason(app) }));
 }
