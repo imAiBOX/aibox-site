@@ -199,7 +199,10 @@ const websiteLd = {
           /* 语言切换：一个 <details> 下拉，列出全部 13 语种。
              为什么不用 13 个常显链接：header 是 flex-wrap，13 个链接会把导航搞崩；
              为什么用 <details>：零 JS（本站红线），原生键盘可操作。
-             菜单 absolute + z-30，不参与 header 的流式布局（不会把 header 撑高）。 */
+             菜单 absolute + z-30，不参与 header 的流式布局（不会把 header 撑高）。
+             定位：窄屏（导航换行、summary 落在左侧）用 left-0 向右展开；≥sm 时导航
+             靠右，切回 right-0 —— 否则菜单会跑到视口外被裁掉（2026-12-08 手机宽度实测：
+             right-0 让菜单向左溢出约 90px）。 */
         }
         <details class="relative">
           <summary
@@ -209,7 +212,7 @@ const websiteLd = {
             {langNativeName} <span aria-hidden="true">▾</span>
           </summary>
           <div
-            class="absolute right-0 z-30 mt-2 max-h-[70vh] w-52 overflow-auto border border-aibox-line bg-aibox-raised p-2"
+            class="absolute left-0 right-auto z-30 mt-2 max-h-[70vh] w-52 overflow-auto border border-aibox-line bg-aibox-raised p-2 sm:left-auto sm:right-0"
             style="border-radius:4px"
           >
             {
