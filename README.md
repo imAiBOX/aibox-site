@@ -31,6 +31,49 @@ brand-green VI, and the app catalog pulled from `aibox-registry` at build time.
   with 302 redirects to GitHub Releases plus a best-effort daily counter.
   See [`workers/dl/README.md`](workers/dl/README.md) for routes and deploy commands.
 
+## Anonymous usage telemetry (`/api/telemetry`)
+
+The desktop app reports a short anonymous usage record so the site can show real adoption
+numbers (installs, weekly active devices, version share). No consent dialog: it is
+**on by default, disclosed on the privacy page, and switchable off in the app's settings**.
+
+| Endpoint | Behavior |
+|---|---|
+| `POST /api/telemetry` | whitelisted events `install` / `start` / `daily` / `uninstall`; strict field validation (unknown fields dropped, bad values → 400, nothing written); idempotent `INSERT OR REPLACE` keyed by `(day, installId, event)`; 20 req/min per device → 429 |
+| `GET /api/telemetry/summary` | aggregate only: today / 7-day / 30-day active devices, total installed devices, version · OS · arch · device-model · managed-app tops (Top 10) |
+
+**Privacy red lines** — the `telemetry` table has **no** IP, UA, referer, cookie, serial number,
+host name, user name or file-content column. An IP is never persisted, not even for region stats.
+`installId` is a random UUID generated on the device and can be reset in the app.
+
+**Storage & budget** (free tier): details live in D1 (`aibox-telemetry`, binding `TELEMETRY_DB`),
+90-day retention; aggregated result is cached in the existing `stats` KV namespace and recomputed at
+most every 6 hours (a full 30-day re-aggregation costs ~0.9M row reads at 10k devices; D1 allows 5M
+row reads/day). Rate limiting uses a D1 minute bucket instead of KV because KV allows only 1,000
+writes/day, shared with `/api/stats`.
+
+Creating the database (once per account):
+
+```bash
+npx wrangler@4.62.0 d1 create aibox-telemetry      # copy database_id → wrangler.toml
+npx wrangler@4.62.0 d1 execute aibox-telemetry --remote --file=scripts/telemetry-schema.sql
+```
+
+The same two statements can be issued through the Cloudflare API
+(`POST /accounts/:account/d1/database` and `POST /accounts/:account/d1/database/:id/query`).
+
+## Download mirror (`/dl/<asset>`)
+
+GitHub Releases stays the primary source; the site additionally serves the **same files** —
+`https://aibox.im/dl/AiBOX-v<ver>-windows-x64.exe` and `…-macos-universal.dmg` — so users behind a
+blocked or slow GitHub still have a working path (and the handler falls back automatically).
+
+`scripts/fetch-release-assets.mjs` (run in CI before `pnpm build`) downloads both assets of
+`src/data/verified-release.json`, **verifies size + SHA-256**, and writes them to `public/dl/`.
+Those binaries are never committed: `public/dl/` is in `.gitignore` and `prepush-scan` fails on any
+committed installer/archive path (`release-binary-committed`). Assets above the 24 MiB Pages upload
+limit are skipped with a warning instead of breaking the deploy.
+
 ## Quality gates (CI `quality` job)
 
 - **Bilingual route parity**: `node scripts/check-routes.mjs` — every `/en/…` page must have a `/zh/…`

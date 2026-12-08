@@ -25,6 +25,28 @@ AiBOX.im（中文名：智能盒子）的官方网站源码。**Astro 5 + Tailwi
 
 > 域名已接管：`aibox.im` 已绑定本项目（`www` 301 与 Email Routing 在 Cloudflare 后台补配）。
 
+## 匿名使用统计（/api/telemetry）
+
+桌面端会发一条简短的匿名使用记录，让下载页能展示真实的装机与活跃数。**默认开启**（无同意弹窗），
+但隐私页逐项披露采集内容，应用设置里可随时关掉。
+
+- `POST /api/telemetry`：只接受 `install` / `start` / `daily` / `uninstall`；字段严格校验（未知字段丢弃，
+  值不合规 → 400 且不写库）；按 `(day, installId, event)` 幂等覆盖；同设备每分钟 ≤ 20 次 → 429。
+- `GET /api/telemetry/summary`：只回聚合数（今日 / 7 日 / 30 日活跃设备、累计安装设备、版本·系统·架构·
+  机型·被管应用 Top 10）。
+
+红线：表里**没有** IP / UA / referer / Cookie / 序列号 / 主机名 / 用户名 / 文件内容列；IP 连地区统计都不落盘。
+存储：明细在 D1（`aibox-telemetry`，binding `TELEMETRY_DB`，保留 90 天）；聚合结果缓存在现有 `stats` KV，
+最多每 6 小时重算一次（10k 设备时一次 30 天窗口重算约 90 万行读，D1 免费层 500 万行读/日）。
+建表见 `wrangler.toml` 注释与 `scripts/telemetry-schema.sql`。
+
+## 安装包备用源（/dl/<asset>）
+
+GitHub Releases 仍是主源；本站额外提供**同一份文件**
+（`https://aibox.im/dl/AiBOX-v<ver>-windows-x64.exe` / `…-macos-universal.dmg`），
+GitHub 打不开时仍能下载。`scripts/fetch-release-assets.mjs` 在 CI 构建前拉取并校验 SHA-256，
+产物落在被 gitignore 的 `public/dl/`，prepush-scan 也禁止任何安装包进入 git。
+
 ## i18n 约定
 
 - **前缀式路由**：`/en/`、`/zh/`，**默认 en**（Astro `i18n.routing.prefixDefaultLocale: true`）
