@@ -5,6 +5,18 @@
 // 2026-12-08 多语言波 0：`Lang` 从 `'en' | 'zh'` 放宽为 `string`（13 语种路由段），
 // 未译语种在 `pt()` 里回落到 en —— 与 `dict.ts` 的 `t()` 同一套「逐键回落」语义。
 
+import pagesZhTw from './pages.zh-tw.ts';
+import pagesJa from './pages.ja.ts';
+import pagesKo from './pages.ko.ts';
+import pagesFr from './pages.fr.ts';
+import pagesDe from './pages.de.ts';
+import pagesEs from './pages.es.ts';
+import pagesPt from './pages.pt.ts';
+import pagesId from './pages.id.ts';
+import pagesHi from './pages.hi.ts';
+import pagesVi from './pages.vi.ts';
+import pagesTr from './pages.tr.ts';
+
 export type Lang = string;
 
 const en = {
@@ -787,7 +799,26 @@ const en = {
   },
 };
 
-type PagesDict = typeof en;
+/** en 基线的结构；其它语种是它的「按顶层分组可选」版本。 */
+export type PagesDict = typeof en;
+
+/** 深度可选：函数原样、数组整体替换（半个数组的中英混排比整段英文更糟）。 */
+type DeepPartial<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: DeepPartial<T[K]> }
+      : T;
+
+/**
+ * 单个语种的内容页译文（可以只翻其中几组）。
+ *
+ * 关键取舍：合并粒度是**顶层分组**（download / faq / apps / landing / openclaw …），
+ * 不是一个键一个键地回落 —— 同一个页面里「按钮是德语、正文是英文」比整页英文更难看。
+ * 所以一组要么整组翻完，要么整组不翻。
+ */
+export type PagesPartial = DeepPartial<PagesDict>;
 
 const zh: PagesDict = {
   download: {
@@ -1554,8 +1585,32 @@ const zh: PagesDict = {
   },
 };
 
+/** 完整译文（历史上只有 en 与 zh 是整份的）。 */
 export const pagesDict: Record<string, PagesDict> = { en, zh };
 
+/**
+ * 分组级译文：顶层分组整组替换，未翻的分组回落英文。
+ * 文件按语言拆开（`pages.<route>.ts`），加语种 = 新建一个文件 + 在这里登记一行。
+ */
+const partials: Record<string, PagesPartial> = {
+  'zh-tw': pagesZhTw,
+  ja: pagesJa,
+  ko: pagesKo,
+  fr: pagesFr,
+  de: pagesDe,
+  es: pagesEs,
+  pt: pagesPt,
+  id: pagesId,
+  hi: pagesHi,
+  vi: pagesVi,
+  tr: pagesTr,
+};
+
 export function pt(lang: Lang): PagesDict {
-  return pagesDict[lang] ?? pagesDict.en;
+  const full = pagesDict[lang];
+  if (full) return full;
+  const partial = partials[lang];
+  if (!partial) return pagesDict.en;
+  // 顶层整组替换（partial 里出现的组整体顶掉 en 的同名组）
+  return { ...pagesDict.en, ...partial } as PagesDict;
 }
