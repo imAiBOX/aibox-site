@@ -169,12 +169,12 @@ const dictFr = {
       desc: 'Téléchargement lent ou erreur réseau en pleine installation ? Cinq vérifications : accès à Internet, accès à GitHub, autre réseau, laisser AiBOX changer de miroir, exporter les diagnostics.',
     },
     openclaw: {
-      title: 'Guide d’installation d’OpenClaw 2026 - le configurer sans terminal | aibox.im',
+      title: 'Installer OpenClaw en 2026 - le configurer sans terminal | aibox.im',
       desc: (pathCount: number, pathNames: string) =>
         `Guide d’installation d’OpenClaw : trois étapes pour l’installer, configuration de la clé API en ${pathCount} parcours (${pathNames}), prérequis système et FAQ.`,
     },
     landing: {
-      title: (name: string) => `Guide d’installation et de configuration de ${name} | aibox.im`,
+      title: (name: string) => `Installer et configurer ${name} | aibox.im`,
       desc: (name: string, tagline: string) =>
         `Guide d’installation de ${name} : trois étapes pour le configurer — ${tagline || 'prérequis système, configuration du modèle et FAQ sur une seule page.'}`,
       descShort: (raw: string) => `${raw} — prérequis système, versions et FAQ.`,
