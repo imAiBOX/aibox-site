@@ -167,6 +167,47 @@ test('语言定向认 `langs`（后台写这个字段），空数组 = 所有语
   );
 });
 
+test('状态读 D1 优先：KV 里是旧数据、D1 里有新数据时以 D1 为准', async () => {
+  // 线上真实故障场景：KV 读有约 60 秒边缘缓存，运营刚删掉的条目还在 KV 里
+  const staleState = JSON.stringify({ ...STATE, items: [makeItem({ id: 'stale', title: '已经删掉的那条' })] });
+  const freshState = JSON.stringify({ ...STATE, items: [makeItem({ id: 'fresh', title: '当前这条' })] });
+  const d1 = (json) => ({
+    prepare: () => ({ bind: () => ({ first: async () => (json == null ? null : { json }) }) }),
+  });
+
+  const res = await board({
+    request: new Request(`https://aibox.im/api/board?slot=${SLOT}`),
+    env: { stats: makeKv({ state: staleState }), TELEMETRY_DB: d1(freshState) },
+  });
+  const body = await res.json();
+  assert.deepEqual(body.items.map((i) => i.id), ['fresh'], '不能把 D1 里的新状态让给 KV 的旧快照');
+});
+
+test('D1 没有这一行 / 读 D1 抛错 → 回落 KV（迁移期与故障期都不空窗）', async () => {
+  const kv = makeKv({ state: JSON.stringify({ ...STATE, items: [makeItem({ id: 'from-kv' })] }) });
+  const emptyD1 = { prepare: () => ({ bind: () => ({ first: async () => null }) }) };
+  const brokenD1 = {
+    prepare: () => ({
+      bind: () => ({
+        first: async () => {
+          throw new Error('d1 down');
+        },
+      }),
+    }),
+  };
+
+  for (const db of [emptyD1, brokenD1]) {
+    const res = await board({
+      request: new Request(`https://aibox.im/api/board?slot=${SLOT}`),
+      env: { stats: kv, TELEMETRY_DB: db },
+    });
+    assert.deepEqual(
+      (await res.json()).items.map((i) => i.id),
+      ['from-kv'],
+    );
+  }
+});
+
 test('ETag 命中 → 304 空体（带同样的 ETag 与缓存头）', async () => {
   const env = makeKv();
   const first = await getBoard(env);

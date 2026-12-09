@@ -41,3 +41,15 @@ CREATE TABLE IF NOT EXISTS telemetry_rate (
   count      INTEGER NOT NULL,
   PRIMARY KEY (install_id, minute)
 ) WITHOUT ROWID;
+
+-- 公告 / 广告投放状态（整份 JSON 单行）—— 写方是私有的运营后台，站点只读。
+--
+-- 为什么存在 D1 而不是 KV：KV 的读在边缘有最长约 60 秒缓存，而写是整份覆盖，
+-- 运营连删两条时第二条会读到旧快照、把刚删掉的内容写回来（线上 E2E 实测）。
+-- D1 读写强一致，这类「删了又回来」不会发生。素材图片字节仍放 KV（不可变，按 key 读）。
+CREATE TABLE IF NOT EXISTS board_state (
+  id         TEXT    PRIMARY KEY,          -- 固定 'v1'
+  json       TEXT    NOT NULL,             -- 整份状态 JSON（形状由后台与站点两侧校验）
+  updated_at INTEGER NOT NULL,             -- epoch ms
+  updated_by TEXT    NOT NULL DEFAULT ''
+);
