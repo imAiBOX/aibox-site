@@ -10,6 +10,11 @@ import { LANG_ROUTES, nativeNameOf } from '../lib/langs.ts';
 import dictZhTw from './dict.zh-tw.ts';
 import dictJa from './dict.ja.ts';
 import dictKo from './dict.ko.ts';
+import dictFr from './dict.fr.ts';
+import dictDe from './dict.de.ts';
+import dictEs from './dict.es.ts';
+import dictPt from './dict.pt.ts';
+import dictId from './dict.id.ts';
 
 /** 路由段（`en` / `zh` / `zh-tw` / `ja` …）。合法性由 `src/lib/langs.ts` 校验。 */
 export type Lang = string;
@@ -403,6 +408,11 @@ export const dict: Record<string, DeepPartial<Dict>> = {
   'zh-tw': dictZhTw,
   ja: dictJa,
   ko: dictKo,
+  fr: dictFr,
+  de: dictDe,
+  es: dictEs,
+  pt: dictPt,
+  id: dictId,
 };
 
 /**

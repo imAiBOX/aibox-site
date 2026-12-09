@@ -43,8 +43,8 @@ test('zh only narrows the baseline: every zh leaf key exists in en', () => {
   }
 });
 
-test('untranslated language falls back to pure English (t(de) === t(en))', () => {
-  assert.deepEqual(t('de'), t('en'));
+test('untranslated language falls back to pure English (t(hi) === t(en))', () => {
+  assert.deepEqual(t('hi'), t('en'));
   assert.deepEqual(t('klingon'), t('en'), '未知语种也必须纯英文，不能抛错');
   assert.deepEqual(t('en'), dict.en);
 });

@@ -1,0 +1,184 @@
+// Texto del sitio en español. Las claves que falten las completa dict.ts con el inglés (mergeFallback).
+const dictEs = {
+  brand: 'AiBOX.im',
+  brandSub: 'Caja de herramientas de IA portátil',
+  nav: {
+    home: 'Inicio',
+    catalog: 'Aplicaciones',
+    collections: 'Colecciones',
+    topicCoding: 'Herramientas de programación con IA',
+    topicLocalModels: 'Ejecutar modelos en local',
+    topicChatClients: 'Clientes de chat',
+    download: 'Descargar',
+    faq: 'Preguntas frecuentes',
+    about: 'Acerca de AiBOX',
+    feedback: 'Opiniones',
+    privacy: 'Privacidad',
+  },
+  hero: {
+    title: 'Lo instala y lo deja funcionando.',
+    lede: 'AiBOX se encarga de instalar tus herramientas de escritorio. Desde un PC recién estrenado hasta la primera respuesta del modelo. Sin terminal, sin permisos de administrador y sin dudar qué escribir después.',
+    cta: 'Descargar AiBOX',
+    ctaHint: 'Windows · macOS · versión portable, sin instalación',
+    secondary: 'Ver el catálogo de aplicaciones',
+    logoAlt: 'Logotipo de AiBOX.im: una cara de robot pixelada sobre el nombre AiBOX.im',
+  },
+  steps: {
+    title: 'Solo tres pasos.',
+    items: [
+      {
+        t: 'Descarga AiBOX',
+        d: 'Un único archivo portable por plataforma. Doble clic y arranca. Sin instalador y sin confirmaciones de administrador.',
+      },
+      {
+        t: 'Elige una aplicación',
+        d: 'Elige del catálogo. Antes de tocar nada, AiBOX mira qué hay ya en este equipo.',
+      },
+      {
+        t: 'Sigue lo que ves en pantalla',
+        d: 'Instala en orden, configura la clave de API y comprueba que la aplicación responde de verdad.',
+      },
+    ],
+    done: 'Hecho',
+  },
+  catalog: {
+    title: 'Catálogo de aplicaciones',
+    lede: 'Generado en tiempo de compilación desde el repositorio público aibox-registry: la misma fuente de datos que lee el instalador.',
+    sourceLive: 'En vivo · obtenido del registry',
+    sourceFallback: 'Marcador · no se pudo conectar con el registry',
+    difficulty: 'Dificultad',
+    platforms: 'Plataformas',
+    status: 'Estado',
+    empty: 'Todavía no hay aplicaciones publicadas: el registry está en preparación.',
+    difficultyLevel: (n: number) => `${n} / 5`,
+    statusStable: 'Estable',
+    statusPreview: 'Vista previa',
+    statusBuilding: 'En desarrollo',
+    statusPlanned: 'Planeada',
+    statusAvailable: 'Disponible',
+    statusReady: 'Lista',
+    statusInstallable: 'Instalable',
+  },
+  home: {
+    recommended: {
+      title: 'Empieza por aquí',
+      lede: 'Elegidas del catálogo por popularidad y facilidad de instalación.',
+      count: (n: number) => `Estas ${n}`,
+      cta: 'Ver todas las aplicaciones',
+      reasons: {
+        beginnerOneKey: 'Lo más fácil · una clave para varios proveedores',
+        oneKey: 'Una clave para varios proveedores',
+        beginner: 'Dificultad baja, ideal como primera aplicación',
+        popular: 'Mucha gente la usa',
+        general: 'Funciona en cuanto se instala',
+      },
+    },
+    categories: {
+      title: 'Explorar por categoría',
+      lede: 'La misma fuente de datos que el instalador. Los recuentos se actualizan en cada compilación.',
+      all: 'Todas',
+      jump: 'Ir a esta categoría',
+    },
+    allApps: {
+      title: 'Todas las aplicaciones',
+      count: (n: number) => `${n}`,
+      open: 'Mostrar todas las aplicaciones',
+      close: 'Cerrar la lista',
+      hint: 'Todas las aplicaciones del catálogo, por categoría. Los enlaces se abren sin JavaScript porque todo está en la propia página.',
+      searchPlaceholder: 'Buscar en todas las aplicaciones: nombre o categoría…',
+      noMatches: 'No hay coincidencias: prueba con otra palabra o borra la búsqueda.',
+      clear: 'Borrar',
+      cta: 'Abrir la página del catálogo',
+    },
+  },
+  footer: {
+    note: 'Sitio estático. Sin backend y sin cookies. Las visitas anónimas se miden con Cloudflare Web Analytics (sin cookies).',
+    copy: '© 2026 AiBOX.im · datos de GitHub, servidos como HTML estático.',
+    independent: 'Aibox es un proyecto comunitario independiente y no tiene relación con las webs oficiales de las aplicaciones que aparecen aquí.',
+    github: 'GitHub',
+    linksTitle: 'Páginas',
+    builtAt: 'Compilado',
+    staleHint: '¿Ves datos antiguos? Recarga',
+  },
+  labels: {
+    viewGuide: 'Ver la guía',
+    appFolder: 'Carpeta propia de la aplicación',
+    officialBrandMark: 'Marca oficial',
+    statsPaused: 'Estadísticas en pausa',
+  },
+  notice: {
+    untranslated: (name: string) => `Esta página aún no está disponible en ${name}. Por ahora se muestra en inglés.`,
+    englishVersion: 'English',
+    downloadUpgrade:
+      'Si usas AiBOX v0.1.20 o una versión anterior, actualiza primero. Hasta que lo hagas, sigue los pasos oficiales de desinstalación de OpenClaw, Cline, Continue, Pi y Nanobot. No desinstales ni reinstales estas aplicaciones desde AiBOX.',
+  },
+  seo: {
+    home: {
+      title: 'AiBOX - lo instala y lo deja funcionando | aibox.im',
+      desc: 'AiBOX instala por ti las herramientas de IA de tu escritorio: revisa el PC, instala en orden, configura la clave de API y comprueba que funciona de verdad. Es portable, así que no necesitas permisos de administrador.',
+    },
+    apps: {
+      title: 'Catálogo de aplicaciones: herramientas de IA que AiBOX puede instalar | aibox.im',
+      desc: 'El catálogo de aplicaciones de AiBOX, con dificultad, plataformas compatibles y estado de un vistazo. Los datos vienen del registry de GitHub y se revisan cada día.',
+    },
+    collections: {
+      coding: {
+        title: '¿Qué herramienta de programación con IA elegir? — Instálala con AiBOX | aibox.im',
+        desc: 'Comparamos siete herramientas de programación con IA: las que viven dentro de VS Code, las de terminal y los editores con IA integrada. Todas se pueden instalar con AiBOX.',
+      },
+      localModels: {
+        title: 'Ejecuta modelos de IA en tu propio PC — Instálalos con AiBOX | aibox.im',
+        desc: 'Modelos de IA abiertos en tu propio PC: sin clave de API, sin cuota mensual y con tus datos sin salir de la máquina. Primero elige el motor y luego el cliente que lo ejecuta.',
+      },
+      chatClients: {
+        title: '¿Con qué cliente hablar con la IA? | aibox.im',
+        desc: 'Comparamos seis clientes de chat con IA: la interfaz de cada día, el espacio de trabajo completo con memoria y herramientas MCP, y los frontales para rol. Todos se pueden instalar con AiBOX.',
+      },
+    },
+    download: {
+      title: 'Descargar AiBOX: versión portable para Windows y macOS, con checksums | aibox.im',
+      desc: 'Descarga AiBOX portable para Windows o macOS. Sin instalador y sin permisos de administrador. Incluye versión, checksums SHA-256 y guías de SmartScreen y Gatekeeper.',
+    },
+    faq: {
+      title: 'Preguntas frecuentes: instalar aplicaciones de IA sin terminal | aibox.im',
+      desc: 'Respuestas sin rodeos. ¿Hace falta terminal? ¿Es seguro? ¿Y los permisos de administrador? ¿Cómo se desinstala? ¿Dónde se guarda la clave de API? ¿Y si la red falla?',
+    },
+    about: {
+      title: 'Acerca de AiBOX: un proyecto comunitario independiente | aibox.im',
+      desc: 'Qué es AiBOX y qué no es: un instalador portable, independiente y de código abierto que lleva las herramientas de IA de tu escritorio hasta un estado realmente funcional.',
+    },
+    feedback: {
+      title: 'Opiniones: issues de GitHub y correo | aibox.im',
+      desc: '¿Te has topado con un fallo o con una instalación que no termina? Abre un issue en GitHub o escribe a hi@aibox.im. Ayuda mucho incluir el diagnóstico sin datos personales.',
+    },
+    privacy: {
+      title: 'Privacidad: sin cookies, métricas anónimas y tus claves nunca pasan por nosotros | aibox.im',
+      desc: 'La privacidad en AiBOX: nada de cookies, tus claves de API se quedan en tu máquina y los registros son locales. Te contamos con detalle qué recogen las métricas anónimas y cómo desactivarlas.',
+    },
+    gatekeeper: {
+      title: 'Una aplicación no se abre en macOS: cuatro pasos con clic derecho | aibox.im',
+      desc: 'Resuelve «no se puede verificar el desarrollador» en cuatro pasos: clic derecho → Abrir → permitir en Privacidad y seguridad → listo. También explicamos por qué pasa y cómo comprobar el checksum.',
+    },
+    smartscreen: {
+      title: 'El aviso de SmartScreen de Windows: sigue la instalación en cuatro pasos | aibox.im',
+      desc: '«Windows protegió tu PC» en cuatro pasos: Más información → Ejecutar de todas formas → confirmar → abrir. Incluye cómo comprobar el SHA-256.',
+    },
+    netcheck: {
+      title: 'Autodiagnóstico de red: descargas lentas o error de red a medias | aibox.im',
+      desc: 'Las descargas van lentas o la instalación se corta con un error de red. Comprueba cinco cosas: conexión a internet, acceso a GitHub, probar con otra red, hacer que AiBOX cambie de espejo y exportar el diagnóstico.',
+    },
+    openclaw: {
+      title: 'Guía de instalación de OpenClaw 2026: configúralo sin terminal | aibox.im',
+      desc: (pathCount: number, pathNames: string) =>
+        `Guía de instalación de OpenClaw: instálalo en tres pasos, configura la clave de API de ${pathCount} formas (${pathNames}) y consulta los requisitos del sistema y las preguntas frecuentes.`,
+    },
+    landing: {
+      title: (name: string) => `Guía de instalación y configuración de ${name} | aibox.im`,
+      desc: (name: string, tagline: string) =>
+        `Guía de instalación de ${name}: configúralo en tres pasos — ${tagline || 'requisitos del sistema, configuración del modelo y preguntas frecuentes en una sola página.'}`,
+      descShort: (raw: string) => `${raw} — requisitos del sistema, versiones y preguntas frecuentes.`,
+    },
+  },
+};
+
+export default dictEs;

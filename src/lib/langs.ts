@@ -35,11 +35,11 @@ export const SITE_LANGS: readonly SiteLang[] = [
   { route: 'hi', bcp47: 'hi', ogLocale: 'hi_IN', nativeName: 'हिन्दी', translated: false },
   { route: 'vi', bcp47: 'vi', ogLocale: 'vi_VN', nativeName: 'Tiếng Việt', translated: false },
   { route: 'tr', bcp47: 'tr', ogLocale: 'tr_TR', nativeName: 'Türkçe', translated: false },
-  { route: 'pt', bcp47: 'pt', ogLocale: 'pt_BR', nativeName: 'Português', translated: false },
-  { route: 'id', bcp47: 'id', ogLocale: 'id_ID', nativeName: 'Bahasa Indonesia', translated: false },
-  { route: 'fr', bcp47: 'fr', ogLocale: 'fr_FR', nativeName: 'Français', translated: false },
-  { route: 'de', bcp47: 'de', ogLocale: 'de_DE', nativeName: 'Deutsch', translated: false },
-  { route: 'es', bcp47: 'es', ogLocale: 'es_ES', nativeName: 'Español', translated: false },
+  { route: 'pt', bcp47: 'pt', ogLocale: 'pt_BR', nativeName: 'Português', translated: true },
+  { route: 'id', bcp47: 'id', ogLocale: 'id_ID', nativeName: 'Bahasa Indonesia', translated: true },
+  { route: 'fr', bcp47: 'fr', ogLocale: 'fr_FR', nativeName: 'Français', translated: true },
+  { route: 'de', bcp47: 'de', ogLocale: 'de_DE', nativeName: 'Deutsch', translated: true },
+  { route: 'es', bcp47: 'es', ogLocale: 'es_ES', nativeName: 'Español', translated: true },
 ];
 
 /** 默认语种（x-default / 回落基线）。 */
