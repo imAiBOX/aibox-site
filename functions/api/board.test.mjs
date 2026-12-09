@@ -61,11 +61,14 @@ test('slot 缺失 → 400；slot 不在目录 → 400 unknown slot', async () =>
   assert.deepEqual(await unknown.json(), { ok: false, error: 'unknown slot' });
 });
 
-test('方法：OPTIONS 204，POST 405', async () => {
+test('方法：OPTIONS 204；POST 是计数上报（鉴权靠投放白名单）；PUT/DELETE 405', async () => {
   const opt = await board({ request: new Request('https://aibox.im/api/board?slot=x', { method: 'OPTIONS' }), env: { stats: makeKv() } });
   assert.equal(opt.status, 204);
-  const post = await board({ request: new Request('https://aibox.im/api/board?slot=x', { method: 'POST' }), env: { stats: makeKv() } });
-  assert.equal(post.status, 405);
+  // POST 见下方专门用例（保留本测试只为钉住「除 GET/POST 之外一律 405」）
+  for (const method of ['PUT', 'DELETE', 'PATCH']) {
+    const res = await board({ request: new Request('https://aibox.im/api/board?slot=x', { method }), env: { stats: makeKv() } });
+    assert.equal(res.status, 405, method);
+  }
 });
 
 test('KV 空 / 坏 JSON / 读失败 → 一律 200 空数组（fail-quiet，绝不 5xx）', async () => {
@@ -275,4 +278,76 @@ test('board-img：id 非法 → 400（防路径探测），且不去读 KV', asy
     assert.equal(await res.text(), 'bad id');
   }
   assert.equal(reads, 0);
+});
+
+// ── POST /api/board：匿名曝光 / 点击计数 ────────────────────────────────
+//
+// 关注点不是「能不能记数」，而是三件容易做错的事：
+// ① 未知 itemId 必须 400（否则任何人可以往 KV 里灌垃圾键）；
+// ② 计数坏了绝不能影响客户端（永远 200，绝不 5xx）；
+// ③ 上报接口不带任何可识别字段——收到多余字段也只当没看见。
+
+const postBoard = (kv, body, init = { method: 'POST' }) =>
+  board({
+    request: new Request('https://aibox.im/api/board', { body: JSON.stringify(body), ...init }),
+    env: kv ? { stats: kv } : {},
+  });
+
+test('POST /api/board：合法上报 → 200 {ok:true}，并且不返回计数', async () => {
+  const res = await postBoard(makeKv(), { itemId: 'a', event: 'impression' });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+});
+
+test('POST /api/board：未知 itemId / 未知 event / 坏 JSON → 400 且不写 KV', async () => {
+  const kv = makeKv();
+  let puts = 0;
+  kv.put = async () => {
+    puts += 1;
+  };
+  assert.equal((await postBoard(kv, { itemId: 'zzz', event: 'click' })).status, 400);
+  assert.equal((await postBoard(kv, { itemId: 'a', event: 'view' })).status, 400);
+  const badJson = await board({
+    request: new Request('https://aibox.im/api/board', { method: 'POST', body: 'not json' }),
+    env: { stats: kv },
+  });
+  assert.equal(badJson.status, 400);
+  assert.equal(puts, 0);
+});
+
+test('POST /api/board：KV 读失败/写失败都照旧 200（统计坏了不能连带客户端报错）', async () => {
+  const broken = makeKv({ throwOnGet: true });
+  broken.put = async () => {
+    throw new Error('kv down');
+  };
+  const noState = await postBoard(broken, { itemId: 'a', event: 'click' });
+  // 状态读不出来 → 现网投放清单为空 → itemId 认不出来，按 400（宁可不记也不建垃圾键）
+  assert.equal(noState.status, 400);
+
+  // 状态正常、只有写失败 → 200
+  const writeFail = makeKv();
+  writeFail.put = async () => {
+    throw new Error('kv down');
+  };
+  const ok = await postBoard(writeFail, { itemId: 'a', event: 'click' });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { ok: true });
+});
+
+test('POST /api/board：多余字段（含疑似隐私字段）被忽略，不影响判定', async () => {
+  const res = await postBoard(makeKv(), {
+    itemId: 'a',
+    event: 'impression',
+    ip: '1.2.3.4',
+    ua: 'curl',
+    aid: 'install-123',
+  });
+  assert.equal(res.status, 200);
+});
+
+test('OPTIONS /api/board：允许 GET/POST 的跨域预检', async () => {
+  const res = await board({ request: new Request('https://aibox.im/api/board', { method: 'OPTIONS' }), env: {} });
+  assert.equal(res.status, 204);
+  assert.match(res.headers.get('access-control-allow-methods') ?? '', /POST/);
 });

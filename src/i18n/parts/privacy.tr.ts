@@ -16,7 +16,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Anonim sayaçlar (görüntüleme, indirme, kurulum)',
-        p: 'App sayfaları görüntüleme ve indirme sayılarını gösterir; AiBOX masaüstü app’i de kurulum başarılı olunca bir kurulum olayı bildirir. Sayım anonimdir: her olayda yalnızca app kimliği ve olay türü (“görüntüleme”, “indirme” ya da “kurulum”) saklanır — IP adresi yok, tarayıcı bilgisi yok, çerez yok, zaman yok, cihaz ya da kişi kimliği yok. Olaylar bellekte app başına tam sayı toplamlara eklenir ve en çok 100 olayda bir veya 5 dakikada bir kaydedilir (günlük yazma sınırı vardır); biz yalnızca toplamları tutarız, tek tek olayları asla, ve yalnızca sayaçlar gösterildiği sürece.',
+        p: 'App sayfaları görüntüleme ve indirme sayılarını gösterir; AiBOX masaüstü app’i de kurulum başarılı olunca bir kurulum olayı bildirir. Sayım anonimdir: her olayda yalnızca app kimliği ve olay türü (“görüntüleme”, “indirme” ya da “kurulum”) saklanır — IP adresi yok, tarayıcı bilgisi yok, çerez yok, zaman yok, cihaz ya da kişi kimliği yok. Olaylar bellekte app başına tam sayı toplamlara eklenir ve en çok 100 olayda bir veya 5 dakikada bir kaydedilir (günlük yazma sınırı vardır); biz yalnızca toplamları tutarız, tek tek olayları asla, ve yalnızca sayaçlar gösterildiği sürece. Ana ekrandaki duyurular ve reklamlar da aynı şekilde sayılır: yalnızca bir içeriğin kaç kez gösterildiğini ve kaç kez tıklandığını saklarız — kimin gördüğünü asla.',
       },
       {
         h: 'Anonim kullanım kaydı',

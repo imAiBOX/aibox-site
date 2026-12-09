@@ -16,7 +16,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Anonyme Zähler (Aufrufe, Downloads, Installationen)',
-        p: 'App-Seiten zeigen Zähler für Aufrufe und Downloads, und die AiBOX-Desktop-App meldet nach einer erfolgreichen Installation ein Installationsereignis. Gezählt wird anonym: Jedes Ereignis speichert nur die App-Kennung und die Art des Ereignisses („Aufruf“, „Download“ oder „Installation“) — keine IP-Adresse, keinen Browser, keine Cookies, keine Zeitstempel, keine Geräte- oder Personenkennungen. Die Ereignisse werden im Arbeitsspeicher zu ganzzahligen Summen je App zusammengefasst und höchstens alle 100 Ereignisse oder alle 5 Minuten gespeichert (mit einem Tageslimit für Schreibvorgänge); wir behalten nur die Summen, nie einzelne Ereignisse, und nur solange die Zähler angezeigt werden.',
+        p: 'App-Seiten zeigen Zähler für Aufrufe und Downloads, und die AiBOX-Desktop-App meldet nach einer erfolgreichen Installation ein Installationsereignis. Gezählt wird anonym: Jedes Ereignis speichert nur die App-Kennung und die Art des Ereignisses („Aufruf“, „Download“ oder „Installation“) — keine IP-Adresse, keinen Browser, keine Cookies, keine Zeitstempel, keine Geräte- oder Personenkennungen. Die Ereignisse werden im Arbeitsspeicher zu ganzzahligen Summen je App zusammengefasst und höchstens alle 100 Ereignisse oder alle 5 Minuten gespeichert (mit einem Tageslimit für Schreibvorgänge); wir behalten nur die Summen, nie einzelne Ereignisse, und nur solange die Zähler angezeigt werden. Für Ankündigungen und Anzeigen auf dem Startbildschirm gilt dieselbe Zählweise: Wir speichern nur, wie oft ein Inhalt angezeigt und angeklickt wurde — nie, wer ihn gesehen hat.',
       },
       {
         h: 'Anonyme Nutzungsmeldung',

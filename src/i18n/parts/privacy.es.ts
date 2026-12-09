@@ -16,7 +16,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Contadores anónimos (visitas, descargas, instalaciones)',
-        p: 'Las páginas de cada app muestran contadores de visitas y descargas, y la app de escritorio AiBOX avisa de una instalación cuando termina bien. El recuento es anónimo: cada evento guarda solo el id de la app y el tipo de evento («visita», «descarga» o «instalación»). Ni dirección IP, ni navegador, ni cookies, ni marcas de tiempo, ni identificadores de dispositivo o de persona. Los eventos se agrupan en totales enteros por app en memoria y se guardan como mucho una vez cada 100 eventos o cada 5 minutos (con un límite diario de escrituras); solo conservamos los totales, nunca los eventos sueltos, y solo mientras se muestran los contadores.',
+        p: 'Las páginas de cada app muestran contadores de visitas y descargas, y la app de escritorio AiBOX avisa de una instalación cuando termina bien. El recuento es anónimo: cada evento guarda solo el id de la app y el tipo de evento («visita», «descarga» o «instalación»). Ni dirección IP, ni navegador, ni cookies, ni marcas de tiempo, ni identificadores de dispositivo o de persona. Los eventos se agrupan en totales enteros por app en memoria y se guardan como mucho una vez cada 100 eventos o cada 5 minutos (con un límite diario de escrituras); solo conservamos los totales, nunca los eventos sueltos, y solo mientras se muestran los contadores. Los anuncios y la publicidad de la pantalla de inicio usan el mismo tipo de recuento: solo guardamos cuántas veces se mostró y se hizo clic en cada contenido, nunca quién lo vio.',
       },
       {
         h: 'Registro de uso anónimo',

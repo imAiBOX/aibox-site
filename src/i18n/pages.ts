@@ -162,7 +162,7 @@ const en = {
       },
       {
         h: 'Anonymous counters (views, downloads, installs)',
-        p: 'App pages show view and download counters, and the AiBOX desktop app reports an install event after a successful install. Counting is anonymous: each event stores only the app id and the event type (“view”, “download” or “install”) — no IP address, no user agent, no cookies, no timestamps, no device or user identifiers. Events are aggregated into per-app integer totals in memory and flushed to storage at most once per 100 events or 5 minutes (a daily write budget); we keep only the running totals, never individual events, and only for as long as the counters are displayed.',
+        p: 'App pages show view and download counters, and the AiBOX desktop app reports an install event after a successful install. Counting is anonymous: each event stores only the app id and the event type (“view”, “download” or “install”) — no IP address, no user agent, no cookies, no timestamps, no device or user identifiers. Events are aggregated into per-app integer totals in memory and flushed to storage at most once per 100 events or 5 minutes (a daily write budget); we keep only the running totals, never individual events, and only for as long as the counters are displayed. Announcements and ads shown inside the app use the same kind of counter: we keep only how many times each piece of content was shown and clicked — never who saw it.',
       },
       {
         h: 'Anonymous usage telemetry',
@@ -963,7 +963,7 @@ const zh: PagesDict = {
       },
       {
         h: '匿名计数（浏览 / 下载 / 安装）',
-        p: '应用页展示浏览量与下载量，AiBOX 桌面端在安装成功后上报一次安装事件。计数是匿名的：每个事件只存应用 id 和事件类型（view / download / install）——不记录 IP、UA、Cookie、时间戳、设备或用户标识。事件先在内存聚合成按应用的整数总数，最多每 100 次事件或 5 分钟落盘一次（每日写入有预算）；我们只保留累计总数、不保留单条事件，且仅在展示计数期间保留。',
+        p: '应用页展示浏览量与下载量，AiBOX 桌面端在安装成功后上报一次安装事件。计数是匿名的：每个事件只存应用 id 和事件类型（view / download / install）——不记录 IP、UA、Cookie、时间戳、设备或用户标识。事件先在内存聚合成按应用的整数总数，最多每 100 次事件或 5 分钟落盘一次（每日写入有预算）；我们只保留累计总数、不保留单条事件，且仅在展示计数期间保留。应用里的公告和广告也用同一种计数：只留「这则内容被显示几次、被点几次」，不记是谁看的。',
       },
       {
         h: '匿名使用统计（遥测）',

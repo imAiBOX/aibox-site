@@ -16,7 +16,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Bộ đếm ẩn danh (lượt xem, lượt tải, lượt cài)',
-        p: 'Trang của mỗi app hiển thị bộ đếm lượt xem và lượt tải, và app AiBOX trên máy tính gửi một sự kiện cài đặt khi cài thành công. Việc đếm là ẩn danh: mỗi sự kiện chỉ lưu id của app và loại sự kiện (“xem”, “tải” hoặc “cài”) — không địa chỉ IP, không trình duyệt, không cookie, không thời điểm, không mã nhận diện thiết bị hay người. Sự kiện được gộp thành tổng số nguyên theo từng app trong bộ nhớ và chỉ ghi xuống tối đa mỗi 100 sự kiện hoặc mỗi 5 phút (có hạn mức ghi mỗi ngày); chúng tôi chỉ giữ tổng số, không bao giờ giữ từng sự kiện, và chỉ giữ trong lúc bộ đếm còn hiển thị.',
+        p: 'Trang của mỗi app hiển thị bộ đếm lượt xem và lượt tải, và app AiBOX trên máy tính gửi một sự kiện cài đặt khi cài thành công. Việc đếm là ẩn danh: mỗi sự kiện chỉ lưu id của app và loại sự kiện (“xem”, “tải” hoặc “cài”) — không địa chỉ IP, không trình duyệt, không cookie, không thời điểm, không mã nhận diện thiết bị hay người. Sự kiện được gộp thành tổng số nguyên theo từng app trong bộ nhớ và chỉ ghi xuống tối đa mỗi 100 sự kiện hoặc mỗi 5 phút (có hạn mức ghi mỗi ngày); chúng tôi chỉ giữ tổng số, không bao giờ giữ từng sự kiện, và chỉ giữ trong lúc bộ đếm còn hiển thị. Thông báo và quảng cáo trên màn hình chính cũng được đếm theo cách đó: chúng tôi chỉ lưu số lần một nội dung được hiển thị và được bấm — không lưu ai đã xem.',
       },
       {
         h: 'Bản ghi dùng ẩn danh',

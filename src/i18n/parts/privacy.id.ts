@@ -16,7 +16,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Penghitung anonim (tampilan, unduhan, pemasangan)',
-        p: 'Halaman app menampilkan penghitung tampilan dan unduhan, dan app AiBOX di komputer mengirim laporan pemasangan setelah pemasangan berhasil. Penghitungannya anonim: setiap peristiwa hanya menyimpan id app dan jenisnya («tampilan», «unduhan», atau «pemasangan») — tanpa alamat IP, tanpa peramban, tanpa cookie, tanpa waktu, tanpa penanda perangkat atau orang. Peristiwa digabung jadi jumlah bulat per app di memori dan disimpan paling sering sekali setiap 100 peristiwa atau 5 menit (dengan batas tulis harian); yang kami simpan hanya jumlahnya, bukan peristiwa satu per satu, dan hanya selama penghitungnya ditampilkan.',
+        p: 'Halaman app menampilkan penghitung tampilan dan unduhan, dan app AiBOX di komputer mengirim laporan pemasangan setelah pemasangan berhasil. Penghitungannya anonim: setiap peristiwa hanya menyimpan id app dan jenisnya («tampilan», «unduhan», atau «pemasangan») — tanpa alamat IP, tanpa peramban, tanpa cookie, tanpa waktu, tanpa penanda perangkat atau orang. Peristiwa digabung jadi jumlah bulat per app di memori dan disimpan paling sering sekali setiap 100 peristiwa atau 5 menit (dengan batas tulis harian); yang kami simpan hanya jumlahnya, bukan peristiwa satu per satu, dan hanya selama penghitungnya ditampilkan. Pengumuman dan iklan di layar utama memakai cara hitung yang sama: kami hanya menyimpan berapa kali sebuah konten ditampilkan dan diklik — bukan siapa yang melihatnya.',
       },
       {
         h: 'Catatan pemakaian anonim',

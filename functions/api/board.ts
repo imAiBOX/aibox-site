@@ -1,4 +1,5 @@
 // GET /api/board?slot=&lang= —— 公告 / 广告投放出片（判定全在服务端，客户端只渲染 items[0]）。
+// POST /api/board {itemId, event} —— 上报「这条素材被看到 / 被点击了一次」（event ∈ impression|click）。
 //
 // 判定逻辑见 `_lib/board.ts`（纯逻辑，可离线单测）；这里只做四件事：
 // 参数校验 → 读状态（D1 优先，KV 兜底）→ 出片 → 缓存头 / ETag。
@@ -23,22 +24,29 @@ import {
   toPublicItem,
   type BoardSlotId,
 } from '../_lib/board.ts';
+import {
+  createBoardMetricsBuffer,
+  parseBoardMetricRequest,
+  type BoardMetricEvent,
+  type BoardMetricsStore,
+} from '../_lib/board-metrics.ts';
 
 const JSON_HEADERS: Record<string, string> = {
   'Content-Type': 'application/json; charset=utf-8',
   // 客户端 60 秒 + 边缘 5 分钟：公告到点下架最多滞后 5 分钟，换取 KV 读摊薄。
   'Cache-Control': 'public, max-age=60, s-maxage=300',
   'Access-Control-Allow-Origin': '*', // 桌面端跨域拉取
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
 function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
-/** 只用到的最小 KV 接口（离线测试注入假对象）。 */
+/** 只用到的最小 KV 接口（离线测试注入假对象）。写能力只给计数用。 */
 export interface BoardStateStore {
   get(key: string): Promise<string | null>;
+  put?(key: string, value: string): Promise<void>;
 }
 
 /** 只用到的最小 D1 接口。 */
@@ -77,10 +85,58 @@ export async function readBoardState(env: Env, key: string): Promise<string | nu
   }
 }
 
+/**
+ * isolate 级计数缓冲：与每次请求无关地活到 isolate 结束。
+ * 上报方 `keepalive` 发完就走，不关心是否落盘——flush 到期才写 KV（额度纪律）。
+ */
+const metrics = createBoardMetricsBuffer();
+
+/** 把 `env.stats` 收窄成计数 store（缺 put 绑定 → 不计数，绝不 5xx）。 */
+function metricsStore(env: Env): BoardMetricsStore | undefined {
+  const kv = env.stats;
+  if (!kv || typeof kv.put !== 'function') return undefined;
+  return {
+    get: (key, type) => kv.get(key) as Promise<unknown>,
+    put: (key, value) => kv.put!(key, value),
+  };
+}
+
+/**
+ * POST = 匿名计数上报（`{itemId, event}`）。
+ *
+ * 忠实边界：
+ * - itemId 必须是**当前状态里真实存在的投放**（防垃圾写入），未知 id → 400；
+ * - 只回 `{ok:true}`，不返回任何计数（避免让人用这个接口探测投放是否存在、被看多少次）；
+ * - KV 故障/缓冲失败一律照旧 200：计数是锦上添花，绝不能因为统计坏了让客户端显示错误。
+ */
+async function recordMetric(request: Request, env: Env): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: 'bad json' }, 400);
+  }
+  const state = parseBoardState(await readBoardState(env, BOARD_STATE_KEY));
+  const knownIds = new Set((state?.items ?? []).map((it) => it.id));
+  const parsed = parseBoardMetricRequest(body, knownIds);
+  if (!parsed) return json({ ok: false, error: 'unknown item or event' }, 400);
+
+  try {
+    metrics.record(parsed.itemId, parsed.event as BoardMetricEvent);
+    await metrics.maybeFlush(metricsStore(env));
+  } catch {
+    /* 计数失败静默 */
+  }
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' },
+  });
+}
+
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS });
+  if (request.method === 'POST') return recordMetric(request, env);
   if (request.method !== 'GET') return json({ ok: false, error: 'method not allowed' }, 405);
-
   const url = new URL(request.url);
   const slot = (url.searchParams.get('slot') ?? '').trim();
   if (!slot) return json({ ok: false, error: 'missing slot' }, 400);
