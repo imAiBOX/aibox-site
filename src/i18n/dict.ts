@@ -7,6 +7,9 @@
 // - 语种清单在 `src/lib/langs.ts`（13 条）；这里只放文案。
 
 import { LANG_ROUTES, nativeNameOf } from '../lib/langs.ts';
+import dictZhTw from './dict.zh-tw.ts';
+import dictJa from './dict.ja.ts';
+import dictKo from './dict.ko.ts';
 
 /** 路由段（`en` / `zh` / `zh-tw` / `ja` …）。合法性由 `src/lib/langs.ts` 校验。 */
 export type Lang = string;
@@ -393,8 +396,22 @@ const zh: DeepPartial<Dict> = {
   },
 };
 
-/** 逐语种译文（缺的语种 → 空对象 = 纯英文）。 */
-export const dict: Record<string, DeepPartial<Dict>> = { en, zh };
+/** 逐语种译文（缺的语种 → undefined = 纯英文）。 */
+export const dict: Record<string, DeepPartial<Dict>> = {
+  en,
+  zh,
+  'zh-tw': dictZhTw,
+  ja: dictJa,
+  ko: dictKo,
+};
+
+/**
+ * **已完整翻译**的语种（用于 `langs.ts` 的 `translated` 标记与 SEO 断言）。
+ *
+ * 与 `dict` 的 key 一一对应 —— 这里多一个就说明 sitemap/hreflang 会声明一个还没翻完的
+ * 语种（虚假本地化），少一个则已翻好的语种拿不到 hreflang。
+ */
+export const TRANSLATED_ROUTES: readonly string[] = Object.keys(dict);
 
 /** 是否是普通对象（数组、函数、null 都不算）。 */
 function isPlainObject(v: unknown): v is Record<string, unknown> {

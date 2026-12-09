@@ -1,0 +1,177 @@
+// 繁體中文（台灣）站點文案。缺鍵回落英文由 dict.ts 的 mergeFallback 負責。
+const dictZhTw = {
+  brand: 'AiBOX.im',
+  brandSub: '可攜式 AI 工具箱',
+  nav: {
+    home: '首頁',
+    catalog: '應用程式',
+    collections: '專題',
+    topicCoding: 'AI 程式開發工具',
+    topicLocalModels: '在本機跑模型',
+    topicChatClients: '聊天用戶端',
+    download: '下載',
+    faq: '常見問題',
+    about: '關於',
+    feedback: '意見回饋',
+    privacy: '隱私權',
+  },
+  hero: {
+    title: '裝到能用為止。',
+    lede: 'AiBOX 幫你把桌面工具真正裝好——從一台全新的電腦，到模型回覆第一則訊息。不用開終端機、不需要系統管理員權限，也不必猜下一步該輸入什麼。',
+    cta: '下載 AiBOX',
+    ctaHint: 'Windows · macOS · 可攜免安裝',
+    secondary: '先逛逛應用程式目錄',
+    logoAlt: 'AiBOX.im 標誌——像素機器人臉在上、AiBOX.im 字標在下',
+  },
+  steps: {
+    title: '三個步驟，就這樣。',
+    items: [
+      { t: '下載 AiBOX', d: '每個平台只有一個可攜式檔案，雙擊就執行——沒有安裝程式，也不會跳出系統管理員提示。' },
+      { t: '選一個應用程式', d: '從目錄裡挑一個。AiBOX 會先確認你的電腦已經有什麼，再動手安裝。' },
+      { t: '跟著點下去', d: '依序安裝、幫你填好 API key，最後實際驗證應用程式真的能回應。' },
+    ],
+    done: '完成',
+  },
+  catalog: {
+    title: '應用程式目錄',
+    lede: '建置時從公開的 aibox-registry 儲存庫產生——和安裝程式讀取的是同一份資料來源。',
+    sourceLive: '即時 · 來自 registry',
+    sourceFallback: '暫代內容 · registry 暫時無法使用',
+    difficulty: '難度',
+    platforms: '平台',
+    status: '狀態',
+    empty: '目前還沒有發布任何應用程式——registry 仍在充實中。',
+    difficultyLevel: (n: number) => `${n} / 5`,
+    // 狀態徽章（用台灣讀者看得懂的白話，不用英文原字）
+    statusStable: '穩定',
+    statusPreview: '預覽',
+    statusBuilding: '建置中',
+    statusPlanned: '規劃中',
+    statusAvailable: '可安裝',
+    statusReady: '就緒',
+    statusInstallable: '可安裝',
+  },
+  home: {
+    recommended: {
+      title: '先從這幾個開始',
+      lede: '依熱門程度和上手難易度從目錄裡挑的，裝好就能用。',
+      count: (n: number) => `先看這 ${n} 個應用程式`,
+      cta: '查看全部應用程式',
+      reasons: {
+        beginnerOneKey: '最好上手 · 一組 key 適用多家供應商',
+        oneKey: '一組 key 適用多家供應商',
+        beginner: '難度低，適合第一次安裝',
+        popular: '用的人多',
+        general: '裝好即可使用',
+      },
+    },
+    categories: {
+      title: '依類別瀏覽',
+      lede: '和安裝程式使用同一份資料，數量每次建置都會更新。',
+      all: '全部',
+      jump: '跳到這個類別',
+    },
+    allApps: {
+      title: '全部應用程式',
+      count: (n: number) => `${n}`,
+      open: '展開全部應用程式',
+      close: '收起清單',
+      hint: '目錄裡的每個應用程式，依類別分組——全部保留在頁面中，不開 JavaScript 也點得到。',
+      searchPlaceholder: '搜尋全部應用程式——名稱或類別…',
+      noMatches: '沒有符合的結果——換個關鍵字，或清除搜尋。',
+      clear: '清除',
+      cta: '開啟完整目錄頁',
+    },
+  },
+  footer: {
+    note: '純靜態網站，沒有後端、沒有 Cookie。匿名流量由 Cloudflare Web Analytics 統計（不使用 Cookie）。',
+    copy: '© 2026 AiBOX.im · 資料來自 GitHub，以靜態 HTML 提供。',
+    independent:
+      'Aibox 是獨立的社群專案，與所列出應用程式的官方並無隸屬關係。',
+    github: 'GitHub',
+    linksTitle: '頁面',
+    builtAt: '建置於',
+    staleHint: '看到舊資料？重新整理',
+  },
+  labels: {
+    viewGuide: '查看教學',
+    appFolder: '應用程式自己的資料夾',
+    officialBrandMark: '官方品牌標誌',
+    statsPaused: '統計已暫停',
+  },
+  notice: {
+    untranslated: (name: string) => `這個頁面還沒有翻譯成${name}——目前先顯示英文。`,
+    englishVersion: 'English',
+    downloadUpgrade:
+      '如果你正在使用 AiBOX v0.1.20 或更早的版本，請先更新。更新之前，請依 OpenClaw、Cline、Continue、Pi 或 Nanobot 的官方說明解除安裝；不要在 AiBOX 裡解除安裝或重新安裝這些應用程式。',
+  },
+  seo: {
+    home: {
+      title: 'AiBOX - 裝到能用為止 | aibox.im',
+      desc: 'AiBOX 幫你把桌面 AI 工具真正裝好：檢查你的電腦、依序安裝、寫好 API key，並證明它真的能用。可攜免安裝，不需要系統管理員權限。',
+    },
+    apps: {
+      title: '應用程式目錄 - AiBOX 能幫你安裝的 AI 工具 | aibox.im',
+      desc: 'AiBOX 應用程式目錄：難度、平台與狀態一眼看清。資料來自 GitHub registry，每天檢查一次。',
+    },
+    collections: {
+      coding: {
+        title: 'AI 程式開發工具該用哪一個？——用 AiBOX 安裝 | aibox.im',
+        desc: '七款 AI 程式開發工具比較：常駐 VS Code 的、在終端機裡工作的、內建 AI 的編輯器。全部都能用 AiBOX 安裝。',
+      },
+      localModels: {
+        title: '在自己的電腦上跑 AI 模型——用 AiBOX 安裝 | aibox.im',
+        desc: '在自己的電腦上跑開放 AI 模型——不用 API key、不會收到帳單、資料不離開你的機器。先挑引擎，再挑跟它對話的用戶端。',
+      },
+      chatClients: {
+        title: '跟 AI 聊天——挑一個順手的用戶端 | aibox.im',
+        desc: '六款 AI 聊天用戶端比較：日常聊天視窗、帶記憶與 MCP 工具的完整工作區，以及角色扮演前端。全部都能用 AiBOX 安裝。',
+      },
+    },
+    download: {
+      title: '下載 AiBOX - Windows 與 macOS 可攜版與校驗碼 | aibox.im',
+      desc: '下載 Windows 或 macOS 的 AiBOX 可攜版——免安裝、不需要系統管理員權限。附版本號、SHA-256 校驗碼，以及 SmartScreen 與 Gatekeeper 圖文說明。',
+    },
+    faq: {
+      title: '常見問題 - 不用終端機也能裝好 | aibox.im',
+      desc: '白話回答：需要會用終端機嗎、安全嗎、要不要系統管理員權限、怎麼解除安裝、API key 存在哪裡、網路出問題怎麼辦。',
+    },
+    about: {
+      title: '關於 AiBOX - 獨立的社群專案 | aibox.im',
+      desc: 'AiBOX 是什麼、不是什麼：一個獨立、開源、可攜免安裝的安裝程式，讓桌面 AI 工具真的能跑起來。',
+    },
+    feedback: {
+      title: '意見回饋 - GitHub Issues 與電子郵件 | aibox.im',
+      desc: '遇到 bug，或安裝卡住不結束？開一個 GitHub Issue，或寄信到 hi@aibox.im——附上去識別化的診斷資訊最有幫助。',
+    },
+    privacy: {
+      title: '隱私權 - 沒有 Cookie、匿名統計、你的 key 不經過我們 | aibox.im',
+      desc: 'AiBOX 隱私權說明：官網沒有 Cookie，API key 只留在你的機器上，日誌留在本機——匿名使用紀錄究竟收集了什麼、怎麼關掉，這裡逐項寫清楚。',
+    },
+    gatekeeper: {
+      title: 'macOS 擋住應用程式 - 右鍵開啟四個步驟 | aibox.im',
+      desc: '「macOS 無法驗證開發者」四個步驟：按右鍵 → 打開 → 在「隱私權與安全性」中允許 → 完成。附上為什麼會這樣，以及怎麼核對校驗碼。',
+    },
+    smartscreen: {
+      title: 'Windows SmartScreen 警告 - 四個步驟繼續安裝 | aibox.im',
+      desc: '「Windows 已保護您的電腦」四個步驟：更多資訊 → 仍要執行 → 確認 → 開啟。附 SHA-256 校驗方法。',
+    },
+    netcheck: {
+      title: '網路自我檢查 - 下載很慢與安裝錯誤 | aibox.im',
+      desc: '下載很慢，或安裝到一半跳出網路錯誤？五項檢查：網路通不通、GitHub 連得上嗎、換個網路試試、讓 AiBOX 換鏡像來源、匯出診斷資訊。',
+    },
+    openclaw: {
+      title: 'OpenClaw 安裝教學 2026 - 不用終端機也能裝好 | aibox.im',
+      desc: (pathCount: number, pathNames: string) =>
+        `OpenClaw 安裝教學：三個步驟完成安裝，API key 設定有 ${pathCount} 條路徑（${pathNames}），另附系統需求與常見問題。`,
+    },
+    landing: {
+      title: (name: string) => `${name} 安裝與設定教學 | aibox.im`,
+      desc: (name: string, tagline: string) =>
+        `${name} 安裝教學：三個步驟完成設定——${tagline || '系統需求、模型設定與常見問題都在這一頁。'}`,
+      descShort: (raw: string) => `${raw}——系統需求、版本與常見問題。`,
+    },
+  },
+};
+
+export default dictZhTw;

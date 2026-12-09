@@ -29,9 +29,9 @@ export interface SiteLang {
 export const SITE_LANGS: readonly SiteLang[] = [
   { route: 'en', bcp47: 'en', ogLocale: 'en_US', nativeName: 'English', translated: true },
   { route: 'zh', bcp47: 'zh-CN', ogLocale: 'zh_CN', nativeName: '简体中文', translated: true },
-  { route: 'zh-tw', bcp47: 'zh-TW', ogLocale: 'zh_TW', nativeName: '繁體中文', translated: false },
-  { route: 'ja', bcp47: 'ja', ogLocale: 'ja_JP', nativeName: '日本語', translated: false },
-  { route: 'ko', bcp47: 'ko', ogLocale: 'ko_KR', nativeName: '한국어', translated: false },
+  { route: 'zh-tw', bcp47: 'zh-TW', ogLocale: 'zh_TW', nativeName: '繁體中文', translated: true },
+  { route: 'ja', bcp47: 'ja', ogLocale: 'ja_JP', nativeName: '日本語', translated: true },
+  { route: 'ko', bcp47: 'ko', ogLocale: 'ko_KR', nativeName: '한국어', translated: true },
   { route: 'hi', bcp47: 'hi', ogLocale: 'hi_IN', nativeName: 'हिन्दी', translated: false },
   { route: 'vi', bcp47: 'vi', ogLocale: 'vi_VN', nativeName: 'Tiếng Việt', translated: false },
   { route: 'tr', bcp47: 'tr', ogLocale: 'tr_TR', nativeName: 'Türkçe', translated: false },

@@ -7,7 +7,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { dict, t, LANGS, langLabel } from './dict.ts';
+import { dict, t, LANGS, langLabel, TRANSLATED_ROUTES } from './dict.ts';
+import { SITE_LANGS } from '../lib/langs.ts';
 
 /**
  * 摊平成叶子：数组 / 函数 / 字面量算叶子（与 mergeFallback 的合并粒度一致 ——
@@ -42,10 +43,33 @@ test('zh only narrows the baseline: every zh leaf key exists in en', () => {
   }
 });
 
-test('untranslated language falls back to pure English (t(ja) === t(en))', () => {
-  assert.deepEqual(t('ja'), t('en'));
+test('untranslated language falls back to pure English (t(de) === t(en))', () => {
+  assert.deepEqual(t('de'), t('en'));
   assert.deepEqual(t('klingon'), t('en'), '未知语种也必须纯英文，不能抛错');
   assert.deepEqual(t('en'), dict.en);
+});
+
+test('translated languages narrow the baseline without gaps', () => {
+  for (const route of TRANSLATED_ROUTES) {
+    const merged = leaves(t(route));
+    assert.equal(merged.size, enLeaves.size, `${route} 的叶子数应与 en 一致`);
+    const own = leaves(dict[route]);
+    for (const key of own.keys()) {
+      assert.ok(enLeaves.has(key), `${route}.${key} 在 en 里不存在（多余键）`);
+    }
+    for (const [key, value] of merged) assert.notEqual(value, undefined, `t('${route}').${key} 是 undefined`);
+  }
+});
+
+test('translated set matches the site language table (no virtual localization)', () => {
+  const flagged = SITE_LANGS.filter((l) => l.translated).map((l) => l.route);
+  assert.deepEqual([...flagged].sort(), [...TRANSLATED_ROUTES].sort());
+  for (const route of TRANSLATED_ROUTES) {
+    assert.equal(t(route).hero.title, dict[route].hero.title, `${route} 没有真正覆盖 en 的 hero.title`);
+  }
+  assert.equal(t('zh-tw').hero.title, dict['zh-tw'].hero.title);
+  assert.equal(t('ja').hero.title, dict.ja.hero.title);
+  assert.equal(t('ko').hero.title, dict.ko.hero.title);
 });
 
 test('zh falls back per key, not per block', () => {
