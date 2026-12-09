@@ -185,6 +185,13 @@ test('POST rejects invalid payloads with 400 and writes nothing', async () => {
 
 test('POST enforces the per-minute rate limit with 429 (detail row untouched)', async () => {
   const db = makeDb();
+  // 定桩：先等过分钟边界再打这一串请求。
+  // 否则在分钟末尾开跑（CI 偶发），桶会在中途翻篇，count 归零后只剩后半截
+  // —— 曾实测到 `10 !== 21` 的假失败，把一次正常发版挡在门外。
+  const msLeft = 60_000 - (Date.now() % 60_000);
+  if (msLeft < 10_000) await new Promise((r) => setTimeout(r, msLeft + 50));
+  const bucketMinute = minuteBucket(Date.now());
+
   let last = 0;
   for (let i = 0; i < RATE_LIMIT_PER_MINUTE + 1; i += 1) {
     // 同一分钟内（真实 clock，测试耗时远小于 1 分钟）
@@ -195,7 +202,7 @@ test('POST enforces the per-minute rate limit with 429 (detail row untouched)', 
   // 第 21 次落在同一分钟桶 → 429
   const bucket = db.sqlite.prepare('SELECT count FROM telemetry_rate').get();
   assert.equal(bucket.count, RATE_LIMIT_PER_MINUTE + 1);
-  assert.equal(minuteBucket(Date.now()), db.sqlite.prepare('SELECT minute FROM telemetry_rate').get().minute);
+  assert.equal(bucketMinute, db.sqlite.prepare('SELECT minute FROM telemetry_rate').get().minute);
   assert.equal(last, 429);
   // 明细仍然只有 1 行（幂等覆盖，没有因重试而增长）
   assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry').get().c, 1);
