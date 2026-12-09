@@ -57,7 +57,7 @@ export interface TelemetryEvent {
   gpuDriver: string;
   screen: string;
   locale: string;
-  /** 界面语言（i18next id，如 zh-CN / en / ja；空串 = 客户端未取到）。 */
+  /** 界面语言（i18next id，如 zh-CN / en / ja；空串 = 未上报或取值非法）。 */
   uiLang: string;
   managedApps: string[];
   source: TelemetrySource;
@@ -70,8 +70,17 @@ const VERSION_RE = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]{1,20})?$/;
 const OS_VERSION_RE = /^[0-9][0-9A-Za-z._()+\- ]{0,39}$/;
 const SCREEN_RE = /^\d{3,5}x\d{3,5}$/;
 const LOCALE_RE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/;
-/** 桌面端 `src/lib/langs.json` 的 13 个就绪 id；未知值静默记空串（前向兼容）。 */
-const UI_LANGS = new Set(['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'hi', 'vi', 'tr', 'pt', 'id', 'fr', 'de', 'es']);
+/** 桌面端 `src/lib/langs.json` 的 13 个就绪 id（已知语种，原样落库）。 */
+export const UI_LANGS = new Set(['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'hi', 'vi', 'tr', 'pt', 'id', 'fr', 'de', 'es']);
+/**
+ * 界面语言 id 的形状约束（BCP-47 子集）：2-3 位主语言 + 最多 3 段子标签，只有字母数字和 `-`。
+ *
+ * 为什么不只认 `UI_LANGS`：桌面端只上报归一化后的 id，一旦发布第 14 个语种（如 `pl`），
+ * 旧版服务端会把新语种静默记成空串 → 后台看不到该语言的真实需求。按形状放行 +
+ * 长度上限 12 既能前向兼容新语种，也仍然挡住任意文本（脏数据不进库、不报 400）。
+ */
+export const UI_LANG_ID_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/;
+export const UI_LANG_MAX_LEN = 12;
 // 可打印字符（拒绝控制字符 / 换行 / 制表符：防日志注入与多行注入）
 const PRINTABLE_RE = /^[\x20-\x7E\u00A0-\uFFFF]+$/;
 
@@ -89,6 +98,16 @@ function optStr(v: unknown, max = TELEMETRY_STR_MAX): string | null {
 function reqStr(v: unknown, max = TELEMETRY_STR_MAX): string | null {
   const s = optStr(v, max);
   return s ? s : null;
+}
+
+/** 界面语言归一化：已知 id → 原样；形状合法 → 原样；其他（含非字符串/超长/含非法字符）→ ''。 */
+export function normalizeUiLang(v: unknown): string {
+  if (typeof v !== 'string') return '';
+  const s = v.trim();
+  if (s === '') return '';
+  if (UI_LANGS.has(s)) return s;
+  if (s.length > UI_LANG_MAX_LEN) return '';
+  return UI_LANG_ID_RE.test(s) ? s : '';
 }
 
 /** 可选整数：缺省 → 0；越界/非整数 → null。 */
@@ -129,8 +148,9 @@ export function parseTelemetry(body: unknown): ParseResult {
   const locale = optStr(o.locale, 20);
   if (locale === null || (locale !== '' && !LOCALE_RE.test(locale))) return { ok: false, error: 'bad locale' };
 
-  // uiLang：未知/非字符串一律记空串（不因新增语种让整条事件 400）
-  const uiLang = typeof o.uiLang === 'string' && UI_LANGS.has(o.uiLang.trim()) ? o.uiLang.trim() : '';
+  // uiLang：白名单语种原样落库；形状合法的未知语种也保留（前向兼容）；其余一律记空串。
+  // 无论哪种情况都不拒绝整条事件（不能因为界面语言脏值丢掉一条安装/启动记录）。
+  const uiLang = normalizeUiLang(o.uiLang);
 
   const deviceModel = optStr(o.deviceModel);
   const cpu = optStr(o.cpu);

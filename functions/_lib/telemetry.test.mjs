@@ -10,6 +10,7 @@ import {
   RATE_LIMIT_PER_MINUTE,
   dayUTC,
   minuteBucket,
+  normalizeUiLang,
   parseTelemetry,
   rowParams,
 } from './telemetry.ts';
@@ -169,6 +170,15 @@ test('POST stores profile fields and never stores identifiers we must not keep',
   }
 });
 
+test('POST persists the UI language in its own column (invalid → empty, event still stored)', async () => {
+  const db = makeDb();
+  await post(db, event({ installId: UUID, uiLang: 'ja' }));
+  await post(db, event({ installId: '11111111-2222-3333-4444-555555555555', uiLang: 'zh Hant' }));
+  const rows = db.sqlite.prepare('SELECT install_id, ui_lang FROM telemetry ORDER BY ui_lang').all();
+  assert.equal(rows.length, 2, '脏界面语言不能拒收整条事件');
+  assert.deepEqual(rows.map((r) => r.ui_lang), ['', 'ja']);
+});
+
 test('POST rejects invalid payloads with 400 and writes nothing', async () => {
   const db = makeDb();
   for (const bad of [
@@ -233,12 +243,20 @@ test('rowParams order matches the INSERT column order', () => {
   assert.equal(params[18], '["openclaw","zed"]');
 });
 
-test('uiLang: known ids stored verbatim, unknown values become empty string', () => {
+test('uiLang: known ids stored verbatim, shape-valid new ids kept, garbage becomes empty string', () => {
   const ok = parseTelemetry(event({ uiLang: 'zh-TW' }));
   assert.equal(ok.ok, true);
   assert.equal(ok.event.uiLang, 'zh-TW');
 
-  for (const bad of ['klingon', '', 42, null, 'en-US']) {
+  // 前向兼容：形状合法但不在 13 语种清单里的 id 也保留（否则新语种上线后需求会静默消失）
+  for (const future of ['pl', 'ru-RU', 'ar']) {
+    const parsed = parseTelemetry(event({ uiLang: future }));
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.event.uiLang, future);
+  }
+
+  // 非法值不拒收整条事件，只把该字段置空（拿不到界面语言不该丢掉安装/启动记录）
+  for (const bad of ['klingon', '', 42, null, 'en_US', 'zh Hant', 'x'.repeat(13), 'zh-CN; drop table']) {
     const parsed = parseTelemetry(event({ uiLang: bad }));
     assert.equal(parsed.ok, true, `uiLang=${String(bad)} must not reject the event`);
     assert.equal(parsed.event.uiLang, '');
@@ -247,4 +265,8 @@ test('uiLang: known ids stored verbatim, unknown values become empty string', ()
   const missing = parseTelemetry(event({ uiLang: undefined }));
   assert.equal(missing.ok, true);
   assert.equal(missing.event.uiLang, '');
+
+  // 归一化保持原样（大小写不做转换：zh-cn 不是已知 id）
+  assert.equal(normalizeUiLang('zh-cn'), 'zh-cn');
+  assert.equal(normalizeUiLang('  ja  '), 'ja');
 });
