@@ -1,0 +1,36 @@
+// 内容页片段：about · Tiếng Việt（未交付 → 整组回落英文）
+//
+// 为什么按「组 × 语种」拆文件：译文可以成批并行产出，一个文件只装一组，
+// 谁写谁的，互不覆盖。结构/插值占位符/数组长度必须与 pages.ts 的 en 同名组完全一致
+// （parts.test.mjs 逐条钉住）——一半译文一半英文的页面比整页英文更难看。
+import type { PagesPartial } from '../pages.ts';
+
+const part: Pick<PagesPartial, 'about'> = {
+  about: {
+    title: 'Về AiBOX',
+    lede: 'AiBOX (tên tiếng Trung: 智能盒子) cài các công cụ AI cho máy tính, dành cho những người chỉ muốn mọi thứ chạy được.',
+    blocks: [
+      {
+        h: 'Đây là gì',
+        p: 'Một chương trình di động (portable) nhỏ cho Windows và macOS. Bạn chọn app trong danh mục ứng dụng, AiBOX kiểm tra máy bạn, cài lần lượt những gì còn thiếu, điền khóa API của bạn, rồi kiểm tra xem app có thật sự trả lời không. Nếu có gì cản trở, nó dẹp đi — bằng lời lẽ dễ hiểu, từng bước một.',
+      },
+      {
+        h: 'Đây không phải là gì',
+        p: 'AiBOX không phải cửa hàng, không phải dịch vụ đám mây, cũng không phải trợ lý để trò chuyện. Đây là một hộp đồ nghề: nó cài và làm cho công cụ của bạn chạy, rồi rút lui.',
+      },
+      {
+        h: 'Độc lập',
+        p: 'AiBOX là dự án cộng đồng độc lập, không liên kết với các app chính thức trong danh mục. Tên và nhãn hiệu của họ thuộc về chủ sở hữu. Chúng tôi chỉ cài đặt giúp.',
+      },
+      {
+        h: 'Mã nguồn mở',
+        p: 'Trình cài đặt, trang web này và dữ liệu danh mục đều nằm trong các kho GitHub công khai của tổ chức imAiBOX. Đọc mã, đối chiếu checksum, gửi pull request.',
+      },
+    ],
+    contactH: 'Liên hệ',
+    contact: 'Câu hỏi, hợp tác hoặc báo chí: hi@aibox.im. Báo lỗi nhanh nhất là qua Issue trên GitHub.',
+    github: 'Tổ chức GitHub',
+  },
+};
+
+export default part;

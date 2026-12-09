@@ -1,0 +1,39 @@
+// 内容页片段：feedback · Bahasa Indonesia（未交付 → 整组回落英文）
+//
+// 为什么按「组 × 语种」拆文件：译文可以成批并行产出，一个文件只装一组，
+// 谁写谁的，互不覆盖。结构/插值占位符/数组长度必须与 pages.ts 的 en 同名组完全一致
+// （parts.test.mjs 逐条钉住）——一半译文一半英文的页面比整页英文更难看。
+import type { PagesPartial } from '../pages.ts';
+
+const part: Pick<PagesPartial, 'feedback'> = {
+  feedback: {
+    title: 'Masukan',
+    lede: 'Menemukan bug, atau ada yang gagal dipasang? Pilih jalur tercepat di bawah ini.',
+    channels: [
+      {
+        h: 'Masalah installer',
+        p:
+          'Aplikasi tertutup sendiri, pesan galat yang tidak jelas, atau aplikasi yang tidak mau dipasang: buka issue di repositori aibox-app. Tulis apa yang sedang Anda lakukan dan apa yang Anda lihat — teks galat persisnya sangat membantu.',
+        cta: 'Buka issue aibox-app',
+        href: 'https://github.com/imAiBOX/aibox-app/issues',
+      },
+      {
+        h: 'Situs web ini',
+        p: 'Tautan rusak, panduan keliru, salah ketik: itu urusan repositori aibox-site.',
+        cta: 'Buka issue aibox-site',
+        href: 'https://github.com/imAiBOX/aibox-site/issues',
+      },
+      {
+        h: 'Email',
+        p:
+          'Hal yang tidak cocok jadi issue — pertanyaan, kerja sama, pers — kirim ke kotak masuk kami, dan dibaca oleh manusia.',
+        cta: 'hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
+      },
+    ],
+    diagH: 'Tips: lampirkan diagnostik',
+    diag:
+      'Kalau AiBOX menawarkan untuk mengekspor diagnostik, lakukan — di dalam berkas itu data rahasia sudah dihapus, dan isinya menunjukkan apa yang terjadi di komputer Anda. Lampirkan ke issue Anda.',
+  },
+};
+export default part;

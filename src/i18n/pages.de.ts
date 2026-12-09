@@ -4,6 +4,15 @@
 // （同一页里一半译文一半英文比整页英文更难看）。
 // 加一组：把 en 里那一组整块抄下来逐条翻译，键名/插值占位符/数组长度都不许动。
 import type { PagesPartial } from './pages.ts';
+import part0 from './parts/about.de.ts';
+import part1 from './parts/privacy.de.ts';
+import part2 from './parts/docs.de.ts';
+import part3 from './parts/feedback.de.ts';
+import part4 from './parts/smartscreen.de.ts';
+import part5 from './parts/gatekeeper.de.ts';
+import part6 from './parts/netcheck.de.ts';
+import part7 from './parts/openclaw.de.ts';
+import part8 from './parts/collections.de.ts';
 
 const dict: PagesPartial = {
   download: {
@@ -266,4 +275,15 @@ const dict: PagesPartial = {
   },
 };
 
-export default dict;
+export default {
+  ...dict,
+  ...part0,
+  ...part1,
+  ...part2,
+  ...part3,
+  ...part4,
+  ...part5,
+  ...part6,
+  ...part7,
+  ...part8,
+} as PagesPartial;

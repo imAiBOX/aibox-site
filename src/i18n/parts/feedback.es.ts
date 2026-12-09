@@ -1,0 +1,39 @@
+// 内容页片段：feedback · Español（未交付 → 整组回落英文）
+//
+// 为什么按「组 × 语种」拆文件：译文可以成批并行产出，一个文件只装一组，
+// 谁写谁的，互不覆盖。结构/插值占位符/数组长度必须与 pages.ts 的 en 同名组完全一致
+// （parts.test.mjs 逐条钉住）——一半译文一半英文的页面比整页英文更难看。
+import type { PagesPartial } from '../pages.ts';
+
+const part: Pick<PagesPartial, 'feedback'> = {
+  feedback: {
+    title: 'Comentarios',
+    lede: '¿Encontraste un fallo o algo no se instala? Elige el canal más rápido de abajo.',
+    channels: [
+      {
+        h: 'Problemas del instalador',
+        p:
+          'Cierres inesperados, mensajes de error que no se entienden, una app que se niega a instalarse: abre una incidencia en el repositorio aibox-app. Cuenta qué estabas haciendo y qué viste; el texto exacto del error ayuda mucho.',
+        cta: 'Abrir incidencias de aibox-app',
+        href: 'https://github.com/imAiBOX/aibox-app/issues',
+      },
+      {
+        h: 'Este sitio web',
+        p: 'Enlaces caídos, instrucciones equivocadas, erratas: de eso se encarga el repositorio aibox-site.',
+        cta: 'Abrir incidencias de aibox-site',
+        href: 'https://github.com/imAiBOX/aibox-site/issues',
+      },
+      {
+        h: 'Correo',
+        p:
+          'Lo que no encaja en una incidencia —dudas, colaboraciones, prensa— va a nuestra bandeja, y lo lee una persona.',
+        cta: 'hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
+      },
+    ],
+    diagH: 'Consejo: adjunta el diagnóstico',
+    diag:
+      'Si AiBOX te ofrece exportar un diagnóstico, hazlo: el archivo va sin datos secretos y nos cuenta qué vio tu equipo. Adjúntalo a tu incidencia.',
+  },
+};
+export default part;

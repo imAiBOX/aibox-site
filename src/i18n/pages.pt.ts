@@ -3,6 +3,15 @@
 // 结构 = src/i18n/pages.ts 的 en 基线；只放**整组翻完**的分组，缺的分组整组回落英文。
 // 加一组：把 en 里那一组整块抄下来逐条翻译，键名/插值占位符/数组长度都不许动。
 import type { PagesPartial } from './pages.ts';
+import part0 from './parts/about.pt.ts';
+import part1 from './parts/privacy.pt.ts';
+import part2 from './parts/docs.pt.ts';
+import part3 from './parts/feedback.pt.ts';
+import part4 from './parts/smartscreen.pt.ts';
+import part5 from './parts/gatekeeper.pt.ts';
+import part6 from './parts/netcheck.pt.ts';
+import part7 from './parts/openclaw.pt.ts';
+import part8 from './parts/collections.pt.ts';
 
 const dict: PagesPartial = {
   download: {
@@ -265,4 +274,15 @@ const dict: PagesPartial = {
   },
 };
 
-export default dict;
+export default {
+  ...dict,
+  ...part0,
+  ...part1,
+  ...part2,
+  ...part3,
+  ...part4,
+  ...part5,
+  ...part6,
+  ...part7,
+  ...part8,
+} as PagesPartial;

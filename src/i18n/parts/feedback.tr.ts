@@ -1,0 +1,39 @@
+// 内容页片段：feedback · Türkçe（未交付 → 整组回落英文）
+//
+// 为什么按「组 × 语种」拆文件：译文可以成批并行产出，一个文件只装一组，
+// 谁写谁的，互不覆盖。结构/插值占位符/数组长度必须与 pages.ts 的 en 同名组完全一致
+// （parts.test.mjs 逐条钉住）——一半译文一半英文的页面比整页英文更难看。
+import type { PagesPartial } from '../pages.ts';
+
+const part: Pick<PagesPartial, 'feedback'> = {
+  feedback: {
+    title: 'Geri bildirim',
+    lede: 'Bir hata mı buldunuz, yoksa bir şey kurulamıyor mu? Aşağıdan en hızlı yolu seçin.',
+    channels: [
+      {
+        h: 'Kurulum sorunları',
+        p:
+          'Kapanma, anlaşılmayan hata mesajları, bir türlü kurulmayan bir uygulama: aibox-app deposunda issue açın. Ne yaparken ne gördüğünüzü yazın — hata mesajının tam metni çok yardımcı olur.',
+        cta: 'aibox-app issue\'larını aç',
+        href: 'https://github.com/imAiBOX/aibox-app/issues',
+      },
+      {
+        h: 'Bu web sitesi',
+        p: 'Bozuk bağlantılar, yanlış anlatımlar, yazım hataları: bunlarla aibox-site deposu ilgilenir.',
+        cta: 'aibox-site issue\'larını aç',
+        href: 'https://github.com/imAiBOX/aibox-site/issues',
+      },
+      {
+        h: 'E-posta',
+        p:
+          'Issue\'ya sığmayan her şey — sorular, iş birlikleri, basın — posta kutumuza gelir ve bir insan okur.',
+        cta: 'hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
+      },
+    ],
+    diagH: 'İpucu: tanılama dosyasını ekleyin',
+    diag:
+      'AiBOX tanılama dışa aktarmayı önerirse yapın — dosyada gizli bilgiler temizlenir ve bilgisayarınızın ne gördüğünü gösterir. Issue\'nunuza ekleyin.',
+  },
+};
+export default part;

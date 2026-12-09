@@ -9,14 +9,37 @@
 //   ③ 语种清单与 langs.ts 脱钩（新增语种忘了登记 partials，或反过来）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pt, pagesDict } from './pages.ts';
 import { LANG_ROUTES } from '../lib/langs.ts';
 
 /** 已交付内容页译文的语种（含完整副本 zh，以及 11 个部分译文）。 */
 const TRANSLATED_PAGES = ['zh', 'zh-tw', 'ja', 'ko', 'fr', 'de', 'es', 'pt', 'id', 'hi', 'vi', 'tr'];
 
-/** 这一轮交付的分组：下载页 / FAQ / 应用目录 / 应用落地页 / 无障碍跳转。 */
-const SHIPPED_GROUPS = ['download', 'faq', 'apps', 'landing', 'chrome'];
+/**
+ * 已交付的分组 = 「11 语种都填了内容」的组，**从文件系统自动推导**。
+ *
+ * 为什么不再手写清单：译文是按「组 × 语种」分批产出的（src/i18n/parts/），
+ * 手写清单必然滞后 —— 新交付一组就红，或者忘了加就没有任何测试覆盖。
+ * 这里直接问「这个组在 11 个语种里是否都有非空片段」。
+ */
+const PART_LANGS = ['zh-tw', 'ja', 'ko', 'fr', 'de', 'es', 'pt', 'id', 'hi', 'vi', 'tr'];
+const partsDir = join(dirname(fileURLToPath(import.meta.url)), 'parts');
+const partFiles = new Set(readdirSync(partsDir).filter((f) => f.endsWith('.ts')));
+const filled = new Map();
+for (const f of partFiles) {
+  const mod = (await import(`./parts/${f}`)).default;
+  const [group, lang] = f.split('.');
+  if (!filled.has(lang)) filled.set(lang, new Set());
+  if (Object.keys(mod[group] ?? {}).length > 0) filled.get(lang).add(group);
+}
+const SHIPPED_GROUPS = ['download', 'faq', 'apps', 'landing', 'chrome'].concat(
+  [...partFiles]
+    .map((f) => f.split('.')[0])
+    .filter((g) => PART_LANGS.every((l) => filled.get(l)?.has(g))),
+);
 
 const en = pagesDict.en;
 const enGroups = Object.keys(en);
@@ -28,7 +51,7 @@ test('en 基线齐全，且每个语种都解析得到同一套顶层分组', ()
   }
 });
 
-test('已交付语种：5 个分组都翻过，且不再等于英文原文', () => {
+test('已交付语种：每个已交付分组都翻过，且不再等于英文原文', () => {
   for (const route of TRANSLATED_PAGES) {
     const dict = pt(route);
     for (const group of SHIPPED_GROUPS) {

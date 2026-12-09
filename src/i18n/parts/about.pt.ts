@@ -1,0 +1,36 @@
+// 内容页片段：about · Português（未交付 → 整组回落英文）
+//
+// 为什么按「组 × 语种」拆文件：译文可以成批并行产出，一个文件只装一组，
+// 谁写谁的，互不覆盖。结构/插值占位符/数组长度必须与 pages.ts 的 en 同名组完全一致
+// （parts.test.mjs 逐条钉住）——一半译文一半英文的页面比整页英文更难看。
+import type { PagesPartial } from '../pages.ts';
+
+const part: Pick<PagesPartial, 'about'> = {
+  about: {
+    title: 'Sobre o AiBOX',
+    lede: 'O AiBOX (nome chinês: 智能盒子) instala ferramentas de IA para o computador para quem só quer que elas funcionem.',
+    blocks: [
+      {
+        h: 'O que é',
+        p: 'Um programa portátil e pequeno para Windows e macOS. Você escolhe um app no catálogo, o AiBOX verifica sua máquina, instala em ordem o que falta, preenche sua chave de API e então confirma que o app responde de verdade. Se algo atrapalhar, ele resolve — em linguagem simples, um passo por vez.',
+      },
+      {
+        h: 'O que não é',
+        p: 'O AiBOX não é uma loja, nem um serviço na nuvem, nem um assistente para conversar. É uma caixa de ferramentas: deixa suas ferramentas instaladas e funcionando e depois sai do caminho.',
+      },
+      {
+        h: 'Independente',
+        p: 'O AiBOX é um projeto comunitário independente e não tem vínculo com os apps oficiais do catálogo. Os nomes e as marcas pertencem aos seus donos. Nós só instalamos.',
+      },
+      {
+        h: 'Código aberto',
+        p: 'O instalador, este site e os dados do catálogo ficam em repositórios públicos do GitHub da organização imAiBOX. Leia o código, confira as somas de verificação, envie um pull request.',
+      },
+    ],
+    contactH: 'Contato',
+    contact: 'Dúvidas, parcerias ou imprensa: hi@aibox.im. Para reportar um erro, o mais rápido são as Issues do GitHub.',
+    github: 'Organização no GitHub',
+  },
+};
+
+export default part;
