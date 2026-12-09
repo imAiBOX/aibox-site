@@ -123,7 +123,10 @@ export interface BoardItem {
   image?: BoardImage | null;
   link?: BoardLink | null;
   /** 空 / null = 所有语言 */
+  /** 语言定向（旧字段名；后台现在写 `langs`，两个都认） */
   lang?: string[] | null;
+  /** 语言定向（当前字段名，运营后台写入） */
+  langs?: string[] | null;
   /** 空数组 = 全天候 */
   windows?: BoardWindow[];
   dateRange?: BoardDateRange | null;
@@ -226,12 +229,20 @@ export function boardClock(nowMs: number, timeZone: string = BOARD_TZ): BoardClo
   return { date, minutes: (hour || 0) * 60 + (minute || 0), weekday };
 }
 
-/** "HH:MM" → 当日分钟数；形状不合规返回 null（该时段作废，不猜）。 */
+/**
+ * "HH:MM" → 当日分钟数；形状不合规返回 null（该时段作废，不猜）。
+ *
+ * `"24:00"` 是合法写法 = 1440（到当天结束）：运营后台的「全天 / 晚间 18–24」预设就写这个值，
+ * 早先这里只认 00–23 会把整条投放判成「时段不命中」而静默不展示（E2E 抓到的真 bug）。
+ */
 export function hhmmToMinutes(raw: unknown): number | null {
   if (typeof raw !== 'string') return null;
-  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(raw.trim());
+  const m = /^(\d{1,2}):([0-5]\d)$/.exec(raw.trim());
   if (!m) return null;
-  return Number(m[1]) * 60 + Number(m[2]);
+  const h = Number(m[1]);
+  const mi = Number(m[2]);
+  if (h > 24 || (h === 24 && mi !== 0)) return null;
+  return h * 60 + mi;
 }
 
 function prevWeekday(weekday: number): number {
@@ -293,10 +304,16 @@ export function normalizeLang(raw: unknown): string {
   return s.split('-')[0] || 'en';
 }
 
-/** item.lang 为空/null = 所有语言；否则归一化后比对（后台写 zh-CN 也能命中请求 zh）。 */
-function langMatches(itemLang: BoardItem['lang'], lang: string): boolean {
-  if (!Array.isArray(itemLang) || itemLang.length === 0) return true;
-  return itemLang.some((l) => normalizeLang(l) === lang);
+/**
+ * 语言定向：空/缺 = 所有语言；否则归一化后比对（后台写 zh-CN 也能命中请求 zh）。
+ *
+ * 字段名兼容：运营后台写的是 `langs: []`（数组），早期设计稿写的是 `lang`。
+ * 两个都要认——只认一个的后果是「后台选了只给日文看，结果所有人都在看」（E2E 抓到的真 bug）。
+ */
+function langMatches(item: BoardItem, lang: string): boolean {
+  const list = Array.isArray(item.langs) ? item.langs : Array.isArray(item.lang) ? item.lang : [];
+  if (list.length === 0) return true;
+  return list.some((l) => normalizeLang(l) === lang);
 }
 
 // ---------------------------------------------------------------------------
@@ -478,7 +495,7 @@ function isCandidate(item: BoardItem, slot: string, clock: BoardClock, lang: str
   if (item.kind !== 'announcement' && item.kind !== 'ad') return false;
   if (!dateRangeMatches(item.dateRange, clock.date)) return false;
   if (!windowsMatch(item.windows, clock)) return false;
-  return langMatches(item.lang, lang);
+  return langMatches(item, lang);
 }
 
 /**

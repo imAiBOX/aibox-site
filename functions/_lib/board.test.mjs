@@ -209,7 +209,9 @@ test('解析容错：坏 JSON / 版本不符 / items 非数组 → null（上层
 test('输出映射：imageUrl 走 /api/board-img/<key>，非法 key 丢弃，hhmm 解析严格', () => {
   assert.equal(hhmmToMinutes('08:00'), 480);
   assert.equal(hhmmToMinutes('8:05'), 485);
-  assert.equal(hhmmToMinutes('24:00'), null);
+  assert.equal(hhmmToMinutes('24:00'), 1440, '后台「全天 / 18–24」预设写的就是 24:00');
+  assert.equal(hhmmToMinutes('24:01'), null, '24 点之后没有合法分钟');
+  assert.equal(hhmmToMinutes('25:00'), null);
   assert.equal(hhmmToMinutes('08:60'), null);
   assert.equal(hhmmToMinutes('garbage'), null);
 

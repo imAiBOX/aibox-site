@@ -130,6 +130,43 @@ test('lang 缺省按 en；lang=zh 命中中文条目', async () => {
   assert.deepEqual(zh.items.map((i) => i.id), ['zh']);
 });
 
+test('运营后台的 "24:00" 时段必须命中（全天 / 18–24 预设写的就是 24:00）', async () => {
+  const env = makeKv({
+    state: JSON.stringify({
+      ...STATE,
+      items: [
+        makeItem({ id: 'allday', windows: [{ days: 'daily', start: '00:00', end: '24:00' }] }),
+      ],
+    }),
+  });
+  // 固定一个北京时间下午的时刻，避免跨零点分支干扰
+  const res = await getBoard(env);
+  const body = await res.json();
+  assert.deepEqual(body.items.map((i) => i.id), ['allday'], '全天预设不能因为 24:00 被判无效');
+});
+
+test('语言定向认 `langs`（后台写这个字段），空数组 = 所有语言', async () => {
+  const env = makeKv({
+    state: JSON.stringify({
+      ...STATE,
+      items: [makeItem({ id: 'ja-only', langs: ['ja'], body: '日本語のみ' })],
+    }),
+  });
+  assert.deepEqual((await (await getBoard(env, `slot=${SLOT}&lang=zh-CN`)).json()).items, []);
+  assert.deepEqual(
+    (await (await getBoard(env, `slot=${SLOT}&lang=ja`)).json()).items.map((i) => i.id),
+    ['ja-only'],
+  );
+
+  const all = makeKv({
+    state: JSON.stringify({ ...STATE, items: [makeItem({ id: 'everyone', langs: [] })] }),
+  });
+  assert.deepEqual(
+    (await (await getBoard(all, `slot=${SLOT}&lang=ko`)).json()).items.map((i) => i.id),
+    ['everyone'],
+  );
+});
+
 test('ETag 命中 → 304 空体（带同样的 ETag 与缓存头）', async () => {
   const env = makeKv();
   const first = await getBoard(env);
