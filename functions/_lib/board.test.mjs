@@ -246,3 +246,19 @@ test('ETag：16 hex 且稳定；If-None-Match 容忍 W/ 与列表', async () => 
   assert.equal(etagMatches('"zzz"', `"${a}"`), false);
   assert.equal(etagMatches(null, `"${a}"`), false);
 });
+
+test('同素材不连续：两条广告时连续桶不会都选中同一条', () => {
+  const state = makeState([
+    makeItem({ id: 'ad-a', kind: 'ad', priority: 0, weight: 1 }),
+    makeItem({ id: 'ad-b', kind: 'ad', priority: 0, weight: 1 }),
+  ]);
+  const bucketStart = Math.floor(NOW / BOARD_BUCKET_MS) * BOARD_BUCKET_MS;
+  let prev = null;
+  let repeats = 0;
+  for (let b = 0; b < 30; b += 1) {
+    const id = resolve(state, { nowMs: bucketStart + b * BOARD_BUCKET_MS + 1_000 }).items[0].id;
+    if (id === prev) repeats += 1;
+    prev = id;
+  }
+  assert.equal(repeats, 0, '相邻桶里出现了同一素材（会被用户看成「广告没换过」）');
+});

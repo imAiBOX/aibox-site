@@ -428,19 +428,33 @@ function fnv1a(s: string): number {
 }
 
 /**
- * 权重轮换：在**同 kind 同 priority** 的候选之间按 weight 抽一条并提到最前。
- * 抽取种子 = 槽位 + kind + priority + 5 分钟桶 → 同桶内恒定（不闪烁），跨桶才换。
+ * 权重轮换：把候选按 weight 展开成一条「环形袋子」（weight 9 → 占 9 格），
+ * 起点由 `槽位 + kind + priority` 的哈希决定，再用**桶号**在环上前进一格。
+ *
+ * 为什么这么做（而不是每桶独立随机抽）：
+ * - 每桶独立抽 → 只有 2 条广告时会连续好几个 5 分钟都是同一张，用户以为「广告没换」；
+ * - 环形前进 → 每桶换一条，且出现频率仍与 weight 成正比（9 格 vs 1 格）。
+ *
+ * 最后再避让一次「和上一桶同一条」（`bag.length === 1` 时无从避让，直接返回）。
  */
-function rotateGroup(group: BoardItem[], seed: string): BoardItem[] {
+function rotateGroup(group: BoardItem[], seed: string, bucket: number): BoardItem[] {
   if (group.length <= 1) return group;
   const weights = group.map((it) => clampInt(it.weight, 1, 10, 1));
-  const total = weights.reduce((a, b) => a + b, 0);
-  let r = fnv1a(seed) % total;
-  for (let i = 0; i < group.length; i += 1) {
-    r -= weights[i];
-    if (r < 0) return [group[i], ...group.filter((_, j) => j !== i)];
+  const bag: number[] = [];
+  weights.forEach((w, i) => {
+    for (let k = 0; k < w; k += 1) bag.push(i);
+  });
+  const len = bag.length;
+  const start = fnv1a(seed) % len;
+  const at = (b: number) => bag[(((start + b) % len) + len) % len];
+  const prev = at(bucket - 1);
+  let index = at(bucket);
+  // 最多挪 len-1 次：袋子里不可能全是同一条（len ≥ 2 且至少有 2 个不同候选）
+  for (let step = 0; step < len - 1 && index === prev; step += 1) {
+    index = bag[(bag.indexOf(index) + 1) % len];
   }
-  return group;
+  const chosen = group[index];
+  return [chosen, ...group.filter((it) => it !== chosen)];
 }
 
 /** 同 kind 内：priority desc 分组，组内轮换；基准序按 id 排序（与 KV 里数组顺序无关，便于人工核对）。 */
@@ -457,7 +471,7 @@ function orderByPriority(list: BoardItem[], slot: string, bucket: number): Board
   for (const p of priorities) {
     const g = groups.get(p) ?? [];
     const base = [...g].sort((a, b) => String(a.id ?? '').localeCompare(String(b.id ?? '')));
-    out.push(...rotateGroup(base, `${slot}:${g[0]?.kind ?? ''}:${p}:${bucket}`));
+    out.push(...rotateGroup(base, `${slot}:${g[0]?.kind ?? ''}:${p}`, bucket));
   }
   return out;
 }
