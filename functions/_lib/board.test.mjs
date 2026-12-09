@@ -223,6 +223,10 @@ test('输出映射：imageUrl 走 /api/board-img/<key>，非法 key 丢弃，hhm
   assert.deepEqual(wire.link, { url: 'https://aibox.im/x', label: '了解' });
   assert.equal(JSON.stringify(wire).includes('javascript'), false);
 
+  // 后台存的是 `boardimg:<id>`（同一值既当 KV 键又当引用），站点必须能剥前缀
+  const prefixed = resolve(makeState([makeItem({ image: { key: 'boardimg:2026-12-09-abcd1234', mime: 'image/png' } })])).items[0];
+  assert.equal(toPublicItem(prefixed).imageUrl, '/api/board-img/2026-12-09-abcd1234');
+
   const badImg = resolve(makeState([makeItem({ image: { key: '../../etc/passwd' } })])).items[0];
   assert.equal(toPublicItem(badImg).imageUrl, null);
 

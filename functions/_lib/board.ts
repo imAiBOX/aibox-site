@@ -470,7 +470,13 @@ function cleanItem(item: BoardItem): ResolvedBoardItem {
   const rawLink = item.link && typeof item.link === 'object' ? item.link : null;
   const url = rawLink ? sanitizeLinkUrl(rawLink.url) : null;
   const rawImage = item.image && typeof item.image === 'object' ? item.image : null;
-  const key = rawImage && typeof rawImage.key === 'string' && BOARD_IMG_ID_RE.test(rawImage.key) ? rawImage.key : '';
+  // 素材键兼容两种写法：裸 id（`2026-12-09-abcd1234`）和带 KV 前缀的 `boardimg:<id>`
+  // ——运营后台存的是后者（同一个值既当 KV 键又当引用），只认裸 id 会让广告图静默消失。
+  const key = (() => {
+    if (!rawImage || typeof rawImage.key !== 'string') return '';
+    const id = rawImage.key.replace(/^boardimg:/, '');
+    return BOARD_IMG_ID_RE.test(id) ? id : '';
+  })();
   const mime = rawImage && typeof rawImage.mime === 'string' && BOARD_IMAGE_MIMES.has(rawImage.mime) ? rawImage.mime : undefined;
 
   return {
