@@ -45,10 +45,10 @@ test('13 site languages with unique routes and BCP-47 tags', () => {
   assert.equal(LANG_ROUTES[0], DEFAULT_LANG, 'en 必须在第一位（菜单顺序）');
 });
 
-test('translated flags: 波 1+2 = en / zh / zh-tw / ja / ko / pt / id / fr / de / es', () => {
+test('translated flags: 波 1+2+3 后 13 语种全部已译', () => {
   assert.deepEqual(
     SITE_LANGS.filter((l) => l.translated).map((l) => l.route),
-    ['en', 'zh', 'zh-tw', 'ja', 'ko', 'pt', 'id', 'fr', 'de', 'es'],
+    SITE_LANGS.map((l) => l.route),
   );
   // 每个语种都必须有自称（菜单里永远用本语种写自己）
   for (const l of SITE_LANGS) assert.ok(l.nativeName.trim().length > 0, `${l.route} 缺 nativeName`);

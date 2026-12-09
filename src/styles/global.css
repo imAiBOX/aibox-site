@@ -60,7 +60,8 @@ body {
    用 :lang() 而不是 [lang='zh']：后者只精确匹配 zh，zh-CN/zh-TW 全都匹配不到。 */
 :lang(zh) body,
 :lang(ja) body,
-:lang(ko) body {
+:lang(ko) body,
+:lang(hi) body {
   line-height: 1.7;
   font-size: 16px;
 }
@@ -89,7 +90,13 @@ body {
   --font-sans: 'Nirmala UI', 'Noto Sans Devanagari', -apple-system, 'Segoe UI', 'Space Grotesk', sans-serif;
   --font-display: 'Nirmala UI', 'Noto Sans Devanagari', 'Space Grotesk', system-ui, sans-serif;
 }
-/* vi / tr / pt / fr / de / es：拉丁字形，现有 --font-sans 已覆盖，无需覆盖 */
+/* vi / tr / pt / fr / de / es：拉丁字形，现有 --font-sans 已覆盖，无需覆盖。
+   越南语的声调符号叠加在拉丁字母上，行高沿用默认；土耳其语只用拉丁字形。 */
+/* 天城文（印地语）的字高比拉丁字大，行高已在上面按 1.7 放开；再补一条：
+   天城文没有「大小写」，禁止浏览器做大写转换（text-transform 会让字形变形）。 */
+:lang(hi) {
+  text-transform: none;
+}
 
 ::selection {
   background: var(--aibox-green);

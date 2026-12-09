@@ -43,8 +43,10 @@ test('zh only narrows the baseline: every zh leaf key exists in en', () => {
   }
 });
 
-test('untranslated language falls back to pure English (t(hi) === t(en))', () => {
-  assert.deepEqual(t('hi'), t('en'));
+test('unknown language falls back to pure English (t(zz) === t(en))', () => {
+  // 13 语种已全部翻译，这里只剩「不认识的标签」这一条回落路径
+  assert.deepEqual(t('zz'), t('en'));
+  assert.deepEqual(t('pt-BR'), t('en'), '未登记的 BCP-47 变体也回落英文（路由只认 13 个段）');
   assert.deepEqual(t('klingon'), t('en'), '未知语种也必须纯英文，不能抛错');
   assert.deepEqual(t('en'), dict.en);
 });

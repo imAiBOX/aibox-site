@@ -15,6 +15,9 @@ import dictDe from './dict.de.ts';
 import dictEs from './dict.es.ts';
 import dictPt from './dict.pt.ts';
 import dictId from './dict.id.ts';
+import dictHi from './dict.hi.ts';
+import dictVi from './dict.vi.ts';
+import dictTr from './dict.tr.ts';
 
 /** 路由段（`en` / `zh` / `zh-tw` / `ja` …）。合法性由 `src/lib/langs.ts` 校验。 */
 export type Lang = string;
@@ -413,6 +416,9 @@ export const dict: Record<string, DeepPartial<Dict>> = {
   es: dictEs,
   pt: dictPt,
   id: dictId,
+  hi: dictHi,
+  vi: dictVi,
+  tr: dictTr,
 };
 
 /**
