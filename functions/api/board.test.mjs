@@ -1,0 +1,200 @@
+// Offline tests: /api/board 与 /api/board-img/<id>（node --test + 假 KV，不起服务）。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { onRequest as board } from './board.ts';
+import { onRequest as boardImg } from './board-img/[id].ts';
+
+const SLOT = 'idle-sidebar';
+
+function makeItem(over = {}) {
+  return {
+    id: 'a',
+    kind: 'announcement',
+    slot: SLOT,
+    priority: 10,
+    weight: 1,
+    enabled: true,
+    title: '维护公告',
+    body: '今晚 **23:00** 维护，详见 [FAQ](/faq)',
+    lang: null,
+    windows: [],
+    dateRange: null,
+    ...over,
+  };
+}
+
+const STATE = {
+  v: 1,
+  tz: 'Asia/Shanghai',
+  slots: { [SLOT]: { enabled: true } },
+  items: [makeItem()],
+};
+
+/** 假 KV：`get` 可注入抛错，`getWithMetadata` 供图片路由用。 */
+function makeKv({ state = JSON.stringify(STATE), throwOnGet = false, image = null, metadata = null } = {}) {
+  return {
+    async get() {
+      if (throwOnGet) throw new Error('kv down');
+      return state;
+    },
+    async getWithMetadata() {
+      return { value: image, metadata };
+    },
+  };
+}
+
+// 注意：Pages Function 的 env 是绑定集合，KV 挂在 `env.stats` 上（不是 env 本身）。
+const getBoard = (kv, query = `slot=${SLOT}`) =>
+  board({ request: new Request(`https://aibox.im/api/board?${query}`), env: kv ? { stats: kv } : {} });
+
+const getImg = (kv, id) =>
+  boardImg({ request: new Request(`https://aibox.im/api/board-img/${id}`), env: kv ? { stats: kv } : {}, params: { id } });
+
+test('slot 缺失 → 400；slot 不在目录 → 400 unknown slot', async () => {
+  const missing = await getBoard(makeKv(), 'lang=en');
+  assert.equal(missing.status, 400);
+  assert.deepEqual(await missing.json(), { ok: false, error: 'missing slot' });
+
+  const unknown = await getBoard(makeKv(), 'slot=idle-nope');
+  assert.equal(unknown.status, 400);
+  assert.deepEqual(await unknown.json(), { ok: false, error: 'unknown slot' });
+});
+
+test('方法：OPTIONS 204，POST 405', async () => {
+  const opt = await board({ request: new Request('https://aibox.im/api/board?slot=x', { method: 'OPTIONS' }), env: { stats: makeKv() } });
+  assert.equal(opt.status, 204);
+  const post = await board({ request: new Request('https://aibox.im/api/board?slot=x', { method: 'POST' }), env: { stats: makeKv() } });
+  assert.equal(post.status, 405);
+});
+
+test('KV 空 / 坏 JSON / 读失败 → 一律 200 空数组（fail-quiet，绝不 5xx）', async () => {
+  for (const env of [makeKv({ state: null }), makeKv({ state: '{oops' }), makeKv({ throwOnGet: true }), {}]) {
+    const res = await getBoard(env);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.deepEqual(body.items, []);
+    assert.equal(body.ttl, 60);
+    assert.equal(typeof body.resolvedAt, 'number');
+  }
+});
+
+test('正常出片：响应体字段契约 + imageUrl 映射 + 缓存/CORS 头', async () => {
+  const env = makeKv({
+    state: JSON.stringify({
+      ...STATE,
+      items: [makeItem({ image: { key: 'promo-1', mime: 'image/png' }, link: { url: 'https://aibox.im/p', label: '了解' } })],
+    }),
+  });
+  const res = await getBoard(env);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('etag') ?? '', /^"[0-9a-f]{16}"$/);
+  assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=60, s-maxage=300');
+  assert.match(res.headers.get('content-type') ?? '', /application\/json/);
+
+  const body = await res.json();
+  assert.equal(body.items.length, 1);
+  assert.equal(body.ttl, 60);
+  assert.deepEqual(body.items[0], {
+    id: 'a',
+    kind: 'announcement',
+    slot: SLOT,
+    title: '维护公告',
+    body: '今晚 **23:00** 维护，详见 [FAQ](/faq)',
+    imageUrl: '/api/board-img/promo-1',
+    link: { url: 'https://aibox.im/p', label: '了解' },
+    lang: null,
+    priority: 10,
+    weight: 1,
+  });
+  // 服务端已清洗：正文里的 http/javascript 链接不可能出现在响应里
+  assert.equal(JSON.stringify(body).includes('javascript'), false);
+});
+
+test('槽位未启用 → 空数组（预留位默认关）', async () => {
+  const env = makeKv({ state: JSON.stringify({ ...STATE, slots: { [SLOT]: { enabled: false } } }) });
+  const body = await (await getBoard(env)).json();
+  assert.deepEqual(body.items, []);
+});
+
+test('lang 缺省按 en；lang=zh 命中中文条目', async () => {
+  const env = makeKv({
+    state: JSON.stringify({
+      ...STATE,
+      items: [makeItem({ id: 'zh', lang: ['zh-CN'], body: '中文公告' })],
+    }),
+  });
+  assert.deepEqual((await (await getBoard(env)).json()).items, []);
+  const zh = await (await getBoard(env, `slot=${SLOT}&lang=zh-CN`)).json();
+  assert.deepEqual(zh.items.map((i) => i.id), ['zh']);
+});
+
+test('ETag 命中 → 304 空体（带同样的 ETag 与缓存头）', async () => {
+  const env = makeKv();
+  const first = await getBoard(env);
+  const etag = first.headers.get('etag') ?? '';
+  assert.ok(etag);
+
+  const second = await board({
+    request: new Request(`https://aibox.im/api/board?slot=${SLOT}`, { headers: { 'if-none-match': etag } }),
+    env: { stats: env },
+  });
+  assert.equal(second.status, 304);
+  assert.equal(second.headers.get('etag'), etag);
+  assert.equal(await second.text(), '');
+
+  // 入参不同 → ETag 不同 → 不同一请求不被 304 骗到
+  const other = await board({
+    request: new Request(`https://aibox.im/api/board?slot=${SLOT}&lang=ja`, { headers: { 'if-none-match': etag } }),
+    env: { stats: env },
+  });
+  assert.equal(other.status, 200);
+});
+
+test('board-img：正常返回字节 + 白名单 contentType + immutable 缓存', async () => {
+  const bytes = new Uint8Array([137, 80, 78, 71]).buffer;
+  const res = await getImg(makeKv({ image: bytes, metadata: { mime: 'image/png' } }), 'promo_1');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'image/png');
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal((await res.arrayBuffer()).byteLength, 4);
+});
+
+test('board-img：未知 mime 降级 octet-stream；POST 405', async () => {
+  const bytes = new Uint8Array([1, 2, 3]).buffer;
+  const res = await getImg(makeKv({ image: bytes, metadata: { mime: 'text/html' } }), 'x');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'application/octet-stream');
+
+  const post = await boardImg({
+    request: new Request('https://aibox.im/api/board-img/x', { method: 'POST' }),
+    env: { stats: makeKv({ image: bytes }) },
+    params: { id: 'x' },
+  });
+  assert.equal(post.status, 405);
+});
+
+test('board-img：缺失 → 404 纯文本；KEY 不存在（value=null）同样 404', async () => {
+  const res = await getImg(makeKv({ image: null }), 'nope');
+  assert.equal(res.status, 404);
+  assert.match(res.headers.get('content-type') ?? '', /text\/plain/);
+  assert.equal(await res.text(), 'not found');
+});
+
+test('board-img：id 非法 → 400（防路径探测），且不去读 KV', async () => {
+  let reads = 0;
+  const env = {
+    async getWithMetadata() {
+      reads += 1;
+      return { value: new ArrayBuffer(1), metadata: { mime: 'image/png' } };
+    },
+  };
+  for (const id of ['../secret', 'a/b', '', 'x'.repeat(65), 'bad.dot']) {
+    const res = await getImg(env, id);
+    assert.equal(res.status, 400, `id=${JSON.stringify(id)}`);
+    assert.equal(await res.text(), 'bad id');
+  }
+  assert.equal(reads, 0);
+});
