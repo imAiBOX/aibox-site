@@ -166,7 +166,7 @@ const en = {
       },
       {
         h: 'Anonymous usage telemetry',
-        p: 'The AiBOX desktop app sends a short anonymous usage record — what we collect: app version, operating system and OS version, CPU architecture, device model, CPU and GPU name, GPU driver version, CPU core count, memory and disk size, free disk space, screen resolution, interface language, which AiBOX-managed apps you have installed, the event type (install, start, daily heartbeat, uninstall) and a random install id generated on your machine. What we never collect: serial numbers, computer or host names, usernames or account names, file names or file contents, screenshots, keystrokes, browser fingerprints, and IP addresses — an IP address is never written to storage, not even for region statistics. Reports are keyed only by that random install id, which you can reset in Settings; resetting it immediately severs the link to anything reported earlier.',
+        p: 'The AiBOX desktop app sends a short anonymous usage record — what we collect: app version, operating system and OS version, CPU architecture, device model, CPU and GPU name, GPU driver version, CPU core count, memory and disk size, free disk space, screen resolution, interface language, which AiBOX-managed apps you have installed, the event type (install, start, daily heartbeat, uninstall) and a random install id generated on your machine. What we never collect: serial numbers, computer or host names, usernames or account names, file names or file contents, screenshots, keystrokes, browser fingerprints, and IP addresses — an IP address is never written to storage. The one region-level fact we keep is the country your device is in: the two-letter country code Cloudflare hands us at request time, stored as a plain code next to a count. No IP address, and no city- or street-level location. Reports are keyed only by that random install id, which you can reset in Settings; resetting it immediately severs the link to anything reported earlier.',
       },
       {
         h: 'Turning telemetry off',
@@ -967,7 +967,7 @@ const zh: PagesDict = {
       },
       {
         h: '匿名使用统计（遥测）',
-        p: 'AiBOX 桌面端会发一条简短的使用记录。采集什么：应用版本、操作系统与系统版本、CPU 架构、设备型号、CPU 与显卡型号、显卡驱动版本、CPU 核心数、内存与磁盘容量、剩余磁盘空间、屏幕分辨率、界面语言、你用 AiBOX 装过哪些应用、事件类型（安装 / 启动 / 每日心跳 / 卸载前最后一次）以及本机随机生成的安装 id。绝不采集：序列号、计算机名或主机名、用户名或账号名、文件名与文件内容、截图、键盘输入、浏览器指纹，以及 IP 地址——IP 连用于地区统计都不会落盘。上报只认那个随机安装 id，你可以在设置里重置它，重置后与之前的记录立刻断开关联。',
+        p: 'AiBOX 桌面端会发一条简短的使用记录。采集什么：应用版本、操作系统与系统版本、CPU 架构、设备型号、CPU 与显卡型号、显卡驱动版本、CPU 核心数、内存与磁盘容量、剩余磁盘空间、屏幕分辨率、界面语言、你用 AiBOX 装过哪些应用、事件类型（安装 / 启动 / 每日心跳 / 卸载前最后一次）以及本机随机生成的安装 id。绝不采集：序列号、计算机名或主机名、用户名或账号名、文件名与文件内容、截图、键盘输入、浏览器指纹，以及 IP 地址——IP 从不落盘。我们只记一个地区维度：设备所在国家/地区，即 Cloudflare 在请求期给我们的两字母国家码，只存这个码加计数——不含 IP、不含城市/街道级定位。上报只认那个随机安装 id，你可以在设置里重置它，重置后与之前的记录立刻断开关联。',
       },
       {
         h: '怎么关掉采集',

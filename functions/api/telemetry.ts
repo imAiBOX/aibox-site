@@ -5,8 +5,10 @@
 // 写入：D1 `telemetry` 表，主键 (day, install_id, event) → `INSERT OR REPLACE`（幂等）。
 // 限速：同 installId 每分钟 ≤ 20 次（D1 分钟桶，1 条 SQL 自增并读回）→ 超限 429 不写。
 //
-// 隐私：**不读也不存** IP / UA / referer / Cookie / 请求头；持久层只有设备画像字段，
-// 无序列号、无主机名、无用户名、无文件内容（表里没有这些列）。
+// 隐私：只读 **一个** 请求头 `CF-IPCountry`（Cloudflare 边缘直接给的两字母国家码），
+// 用来落一列国家码做「国家 + 计数」；**不存** IP / UA / referer / Cookie。
+// 请求体里自带的 `country` 一律忽略（请求体可伪造，只有服务端头算数）。
+// 持久层只有设备画像字段，无序列号、无主机名、无用户名、无文件内容（表里没有这些列）。
 // 响应：`{ok:true}` + `Access-Control-Allow-Origin: *`（桌面端跨域上报）。
 import {
   INSERT_SQL,
@@ -15,6 +17,7 @@ import {
   dayUTC,
   isRateLimited,
   minuteBucket,
+  normalizeCountry,
   parseTelemetry,
   rowParams,
 } from '../_lib/telemetry.ts';
@@ -60,7 +63,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     return json({ ok: false, error: 'bad json' }, 400);
   }
 
-  const parsed = parseTelemetry(body);
+  const parsed = parseTelemetry(body, normalizeCountry(request.headers.get('CF-IPCountry')));
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
   const ev = parsed.event;
 

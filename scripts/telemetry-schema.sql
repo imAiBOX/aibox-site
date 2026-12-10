@@ -5,6 +5,7 @@
 --   或 Cloudflare API: POST /accounts/<account_id>/d1/database/<database_id>/query  {"sql": "<本文件内容>"}
 --
 -- 隐私约束：本表**没有** IP / UA / referer / 序列号 / 主机名 / 用户名 / 文件路径列。
+-- 地区维度：只有 `country` 一列（两字母国家码，来自 Cloudflare 边缘头 `CF-IPCountry`，请求期读取）。
 -- 幂等约束：主键 (day, install_id, event) → 客户端重试走 `INSERT OR REPLACE`，不重复计数。
 -- 保留期：90 天（`/api/telemetry/summary` 重算时按 day 删除更早明细）。
 
@@ -27,12 +28,19 @@ CREATE TABLE IF NOT EXISTS telemetry (
   screen        TEXT    NOT NULL,          -- 2560x1600
   locale        TEXT    NOT NULL,          -- zh-CN
   ui_lang       TEXT    NOT NULL DEFAULT '', -- 界面语言（i18next id，空串=未取到）
+  country       TEXT    NOT NULL DEFAULT '', -- ISO-3166-1 alpha-2 大写国家码（空串=未知，无城市级精度）
   managed_apps  TEXT    NOT NULL,          -- JSON 数组文本（registry appId，≤20）
   created_at    INTEGER NOT NULL,          -- epoch ms（最近一次上报时间，覆盖写）
   PRIMARY KEY (day, install_id, event)
 ) WITHOUT ROWID;
 
 CREATE INDEX IF NOT EXISTS idx_telemetry_day ON telemetry (day);
+
+-- 老表补列（2026-12-10 新增「设备所在国家/地区」）：
+-- 线上 `telemetry` 表是上一条 CREATE TABLE 之前的版本建的，`CREATE TABLE IF NOT EXISTS` 不会改它。
+-- 只需执行下面一行；加完即可（旧行默认空串 = 当时没有该维度，不做回填、也无从回填）。
+-- 重复执行会报 `duplicate column name: country`，属正常（说明已经加过了）。
+-- ALTER TABLE telemetry ADD COLUMN country TEXT NOT NULL DEFAULT '';
 
 -- 分钟级限速桶：同 installId 每分钟 ≤ 20 次（1 条 SQL 自增+读回，10 分钟窗口后清理）。
 CREATE TABLE IF NOT EXISTS telemetry_rate (

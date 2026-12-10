@@ -3,8 +3,10 @@
 // 职责边界：事件白名单 + 请求体严格校验 + 行映射 + 限速键/SQL，Pages Function 只做薄胶水。
 //
 // 隐私红线（与 stats / restore-events 同级）：
-// - 持久层**只有**下面这张字段表：无 IP、无 UA、无 Cookie、无 referer、无请求头；
-// - IP 仅在请求期可用于地区判定（本实现连判定都不做，直接不读）；
+// - 持久层**只有**下面这张字段表：无 IP、无 UA、无 Cookie、无 referer；
+// - 地区判定：国家码来自 Cloudflare 边缘头 `CF-IPCountry`，**请求期读取一次**后只落两字母国家码，
+//   IP 本身不写库、不落日志；不读 UA / Cookie / referer；
+// - 国家码**只认服务端头**：请求体里自带的 `country` 一律忽略（请求体可伪造）；
 // - 绝不采集序列号 / 主机名 / 用户名 / 文件内容 / 路径（字段表里根本没有这些列）；
 // - `installId` 是客户端本地随机生成的 UUID，可在设置里重置，不关联任何账号。
 //
@@ -26,6 +28,12 @@ export const MANAGED_APPS_MAX = 20;
 
 /** 字符串字段长度上限（含 deviceModel / cpu / gpu 等）。 */
 export const TELEMETRY_STR_MAX = 120;
+
+/** ISO-3166-1 alpha-2 国家码形状（大写两位字母）。 */
+export const COUNTRY_RE = /^[A-Z]{2}$/;
+
+/** Cloudflare 的特殊值：`XX` = 未知，`T1` = Tor 出口 —— 都按「不知道」处理（空串，不当国家统计）。 */
+const COUNTRY_UNKNOWN = new Set(['XX', 'T1']);
 
 /** 同 installId 每分钟请求上限（超限 429，不写库）。 */
 export const RATE_LIMIT_PER_MINUTE = 20;
@@ -59,6 +67,8 @@ export interface TelemetryEvent {
   locale: string;
   /** 界面语言（i18next id，如 zh-CN / en / ja；空串 = 未上报或取值非法）。 */
   uiLang: string;
+  /** 设备所在国家/地区（ISO-3166-1 alpha-2 大写；空串 = 取不到，来自边缘头而非请求体）。 */
+  country: string;
   managedApps: string[];
   source: TelemetrySource;
 }
@@ -110,6 +120,17 @@ export function normalizeUiLang(v: unknown): string {
   return UI_LANG_ID_RE.test(s) ? s : '';
 }
 
+/**
+ * 国家码归一化：只接受边缘头给的两字母码。
+ * 空/非字符串/形状不符/`XX`/`T1` → ''（宁可少一个维度，也不要造一个「国家 XX」）。
+ */
+export function normalizeCountry(raw: string | null | undefined): string {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim().toUpperCase();
+  if (!COUNTRY_RE.test(s)) return '';
+  return COUNTRY_UNKNOWN.has(s) ? '' : s;
+}
+
 /** 可选整数：缺省 → 0；越界/非整数 → null。 */
 function optInt(v: unknown, min: number, max: number): number | null {
   if (v === undefined || v === null) return 0;
@@ -120,8 +141,10 @@ function optInt(v: unknown, min: number, max: number): number | null {
 /**
  * 严格校验 POST body。成功返回已归一化事件，失败返回错误码（→ 400）。
  * 未知字段全部忽略（前向兼容）；白名单/范围/长度任一不合规即拒绝。
+ *
+ * `countryRaw` 只能由调用方从**边缘头**（`CF-IPCountry`）取；body 里同名字段一律忽略（防伪造）。
  */
-export function parseTelemetry(body: unknown): ParseResult {
+export function parseTelemetry(body: unknown, countryRaw?: string | null): ParseResult {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'body must be an object' };
   const o = body as Record<string, unknown>;
 
@@ -151,6 +174,8 @@ export function parseTelemetry(body: unknown): ParseResult {
   // uiLang：白名单语种原样落库；形状合法的未知语种也保留（前向兼容）；其余一律记空串。
   // 无论哪种情况都不拒绝整条事件（不能因为界面语言脏值丢掉一条安装/启动记录）。
   const uiLang = normalizeUiLang(o.uiLang);
+  // 国家码只来自参数（服务端读的边缘头），绝不从 body 取 —— body 可伪造。
+  const country = normalizeCountry(countryRaw);
 
   const deviceModel = optStr(o.deviceModel);
   const cpu = optStr(o.cpu);
@@ -200,6 +225,7 @@ export function parseTelemetry(body: unknown): ParseResult {
       screen,
       locale,
       uiLang,
+      country,
       managedApps,
       source,
     },
@@ -215,8 +241,8 @@ export function dayUTC(now = new Date()): string {
 export const INSERT_SQL = `INSERT OR REPLACE INTO telemetry (
   day, install_id, event, app_version, os, os_version, arch, device_model,
   cpu, cpu_cores, mem_gb, disk_gb, disk_free_gb, gpu, gpu_driver, screen,
-  locale, ui_lang, managed_apps, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  locale, ui_lang, country, managed_apps, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 /** D1 bind 参数（顺序与 INSERT_SQL 的列一一对应）。 */
 export function rowParams(ev: TelemetryEvent, day: string, nowMs: number): unknown[] {
@@ -239,6 +265,7 @@ export function rowParams(ev: TelemetryEvent, day: string, nowMs: number): unkno
     ev.screen,
     ev.locale,
     ev.uiLang,
+    ev.country,
     JSON.stringify(ev.managedApps),
     nowMs,
   ];

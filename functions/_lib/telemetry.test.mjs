@@ -6,10 +6,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
 import {
+  COUNTRY_RE,
+  INSERT_SQL,
   MANAGED_APPS_MAX,
   RATE_LIMIT_PER_MINUTE,
   dayUTC,
   minuteBucket,
+  normalizeCountry,
   normalizeUiLang,
   parseTelemetry,
   rowParams,
@@ -74,11 +77,11 @@ function event(over = {}) {
   };
 }
 
-const post = (db, body) =>
+const post = (db, body, headers = {}) =>
   onRequest({
     request: new Request('https://aibox.im/api/telemetry', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...headers },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
     env: { TELEMETRY_DB: db },
@@ -234,13 +237,17 @@ test('POST returns 503 when D1 binding is missing, 405 for GET, 413 for oversize
 });
 
 test('rowParams order matches the INSERT column order', () => {
-  const parsed = parseTelemetry(event());
+  const parsed = parseTelemetry(event(), 'HK');
   assert.equal(parsed.ok, true);
   const params = rowParams(parsed.event, '2026-12-08', 1_766_000_000_000);
-  assert.equal(params.length, 20);
+  assert.equal(params.length, 21);
+  // 参数个数必须与 INSERT_SQL 的列个数一致（只改一半会在这里先炸）
+  assert.equal(INSERT_SQL.match(/\?/g)?.length, params.length);
   assert.deepEqual(params.slice(0, 4), ['2026-12-08', UUID, 'start', '0.1.44']);
   assert.equal(params[17], 'zh-CN');
-  assert.equal(params[18], '["openclaw","zed"]');
+  assert.equal(params[18], 'HK');
+  assert.equal(params[19], '["openclaw","zed"]');
+  assert.equal(params[20], 1_766_000_000_000);
 });
 
 test('uiLang: known ids stored verbatim, shape-valid new ids kept, garbage becomes empty string', () => {
@@ -269,4 +276,75 @@ test('uiLang: known ids stored verbatim, shape-valid new ids kept, garbage becom
   // 归一化保持原样（大小写不做转换：zh-cn 不是已知 id）
   assert.equal(normalizeUiLang('zh-cn'), 'zh-cn');
   assert.equal(normalizeUiLang('  ja  '), 'ja');
+});
+
+test('normalizeCountry: only real two-letter codes survive (XX / T1 / lower → upper / garbage)', () => {
+  assert.equal(COUNTRY_RE.test('HK'), true);
+  assert.equal(COUNTRY_RE.test('USA'), false);
+
+  // 合法：原样大写
+  for (const ok of ['HK', 'US', 'DE', 'JP']) assert.equal(normalizeCountry(ok), ok);
+
+  // 大小写不敏感（Cloudflare 给大写，但别依赖它）
+  assert.equal(normalizeCountry('us'), 'US');
+  assert.equal(normalizeCountry('  hk  '), 'HK');
+
+  // 「不知道」的两种特殊值：宁可空着，也不能把 XX 当成一个国家
+  assert.equal(normalizeCountry('XX'), '');
+  assert.equal(normalizeCountry('xx'), '');
+  assert.equal(normalizeCountry('T1'), '');
+  assert.equal(normalizeCountry('t1'), '');
+
+  // 形状不符 / 空 / 非字符串
+  for (const bad of ['', '   ', 'USA', 'H', 'HKG', '12', 'H K', 'Z+', null, undefined, 42, {}, ['HK']]) {
+    assert.equal(normalizeCountry(bad), '', `country=${JSON.stringify(bad)} must normalize to ''`);
+  }
+});
+
+test('parseTelemetry takes the country from its argument, never from the body', () => {
+  // 参数（服务端头）决定落库值
+  const hk = parseTelemetry(event(), 'HK');
+  assert.equal(hk.ok, true);
+  assert.equal(hk.event.country, 'HK');
+
+  // 缺参 → 空串（不是 undefined，列是 NOT NULL）
+  const none = parseTelemetry(event());
+  assert.equal(none.ok, true);
+  assert.equal(none.event.country, '');
+
+  // 防伪造：body 自带的 country 一律忽略
+  const spoofed = parseTelemetry(event({ country: 'KP' }), 'US');
+  assert.equal(spoofed.ok, true);
+  assert.equal(spoofed.event.country, 'US');
+
+  const spoofedNoHeader = parseTelemetry(event({ country: 'KP' }));
+  assert.equal(spoofedNoHeader.ok, true);
+  assert.equal(spoofedNoHeader.event.country, '');
+
+  // 头里的脏值不拒收整条事件，只把国家码置空
+  for (const bad of ['XX', 'T1', 'usa', '']) {
+    const parsed = parseTelemetry(event(), bad);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.event.country, '', `header=${bad} must store ''`);
+  }
+});
+
+test('POST stores CF-IPCountry as the country column and nothing else about the network', async () => {
+  const db = makeDb();
+  await post(db, event({ installId: UUID }), { 'CF-IPCountry': 'US' });
+  await post(db, event({ installId: '11111111-2222-3333-4444-555555555555' }), { 'CF-IPCountry': 'HK' });
+  await post(db, event({ installId: '22222222-3333-4444-5555-666666666666' }), { 'CF-IPCountry': 'XX' });
+  await post(db, event({ installId: '33333333-4444-5555-6666-777777777777' }));
+
+  const rows = db.sqlite.prepare('SELECT install_id, country FROM telemetry').all();
+  const byId = Object.fromEntries(rows.map((r) => [r.install_id, r.country]));
+  assert.equal(byId[UUID], 'US');
+  assert.equal(byId['11111111-2222-3333-4444-555555555555'], 'HK');
+  assert.equal(byId['22222222-3333-4444-5555-666666666666'], '', 'XX must not become a country');
+  assert.equal(byId['33333333-4444-5555-6666-777777777777'], '', 'missing header → empty');
+
+  // 国家维度只有两字母码：没有 IP / 城市列
+  const columns = Object.keys(db.sqlite.prepare('SELECT * FROM telemetry').get()).map((c) => c.toLowerCase());
+  assert.deepEqual(columns.filter((c) => c.includes('country')), ['country']);
+  assert.equal(columns.some((c) => c.includes('city') || c.includes('region_name')), false);
 });

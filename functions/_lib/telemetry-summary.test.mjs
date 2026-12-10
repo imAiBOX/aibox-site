@@ -90,6 +90,7 @@ function ev(over = {}) {
     screen: '2560x1600',
     locale: 'zh-CN',
     uiLang: 'zh-CN',
+    country: 'HK',
     managedApps: ['zed'],
     source: 'daily',
     ...over,
