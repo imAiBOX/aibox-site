@@ -92,7 +92,7 @@ const dictFr = {
     },
   },
   footer: {
-    note: 'Site statique, sans backend, sans cookies. Trafic anonyme mesuré par Cloudflare Web Analytics (sans cookies).',
+    note: 'Site statique, sans backend, sans cookies.',
     copy: '© 2026 AiBOX.im · données issues de GitHub, servies en HTML statique.',
     independent:
       'AiBOX est un projet communautaire indépendant, sans lien avec les éditeurs officiels des applications présentées.',
@@ -153,8 +153,8 @@ const dictFr = {
       desc: 'Un bug, ou une installation qui ne se termine pas ? Ouvrez un ticket GitHub ou écrivez à hi@aibox.im — des diagnostics expurgés aident beaucoup.',
     },
     privacy: {
-      title: 'Confidentialité - sans cookies, statistiques anonymes, votre clé ne passe jamais par nous | aibox.im',
-      desc: 'Confidentialité chez AiBOX : pas de cookies, votre clé API reste sur votre machine, les journaux restent en local — et voici exactement ce que collecte le relevé d’usage anonyme, et comment le désactiver.',
+      title: 'Confidentialité - sans cookies, sans compte, votre clé ne passe jamais par nous | aibox.im',
+      desc: 'Confidentialité chez AiBOX : pas de cookies, pas de compte, votre clé API reste sur votre machine, les journaux restent en local — et rien ici ne permet de vous identifier.',
     },
     gatekeeper: {
       title: 'macOS bloque l’application - quatre étapes pour l’ouvrir | aibox.im',

@@ -92,7 +92,7 @@ const dictEs = {
     },
   },
   footer: {
-    note: 'Sitio estático. Sin backend y sin cookies. Las visitas anónimas se miden con Cloudflare Web Analytics (sin cookies).',
+    note: 'Sitio estático. Sin backend y sin cookies.',
     copy: '© 2026 AiBOX.im · datos de GitHub, servidos como HTML estático.',
     independent: 'Aibox es un proyecto comunitario independiente y no tiene relación con las webs oficiales de las aplicaciones que aparecen aquí.',
     github: 'GitHub',
@@ -152,8 +152,8 @@ const dictEs = {
       desc: '¿Te has topado con un fallo o con una instalación que no termina? Abre un issue en GitHub o escribe a hi@aibox.im. Ayuda mucho incluir el diagnóstico sin datos personales.',
     },
     privacy: {
-      title: 'Privacidad: sin cookies, métricas anónimas y tus claves nunca pasan por nosotros | aibox.im',
-      desc: 'La privacidad en AiBOX: nada de cookies, tus claves de API se quedan en tu máquina y los registros son locales. Te contamos con detalle qué recogen las métricas anónimas y cómo desactivarlas.',
+      title: 'Privacidad: sin cookies, sin cuenta, tu clave nunca pasa por nosotros | aibox.im',
+      desc: 'La privacidad en AiBOX: sin cookies, sin cuenta, tu clave de API se queda en tu máquina, los registros son locales y nada de lo que hay aquí te identifica.',
     },
     gatekeeper: {
       title: 'Una aplicación no se abre en macOS: cuatro pasos con clic derecho | aibox.im',

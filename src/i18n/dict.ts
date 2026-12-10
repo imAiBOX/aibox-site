@@ -116,7 +116,7 @@ const en = {
     },
   },
   footer: {
-    note: 'Static site, no backend, no cookies. Anonymous traffic measured by Cloudflare Web Analytics (cookieless).',
+    note: 'Static site, no backend, no cookies.',
     copy: '© 2026 AiBOX.im · data from GitHub, served as static HTML.',
     // 独立声明：页脚必须标注
     independent:
@@ -184,8 +184,8 @@ const en = {
       desc: 'Hit a bug or an install that will not finish? Open a GitHub issue or email hi@aibox.im — scrubbed diagnostics help most.',
     },
     privacy: {
-      title: 'Privacy - no cookies, anonymous counts, your key never passes through us | aibox.im',
-      desc: 'AiBOX privacy: no cookies, your API key stays on your machine, logs stay local — and here is exactly what the anonymous usage record collects, and how to switch it off.',
+      title: 'Privacy - no cookies, no account, your key never passes through us | aibox.im',
+      desc: 'AiBOX privacy: no cookies, no account, your API key stays on your machine, logs stay local, and nothing here identifies you.',
     },
     gatekeeper: {
       title: 'macOS blocked the app - right-click to open in four steps | aibox.im',
@@ -314,7 +314,7 @@ const zh: DeepPartial<Dict> = {
     },
   },
   footer: {
-    note: '纯静态站，无后端、无 Cookie。匿名流量由 Cloudflare Web Analytics 统计（无 Cookie、无指纹）。',
+    note: '纯静态站，无后端、无 Cookie。',
     copy: '© 2026 AiBOX.im · 数据来自 GitHub，纯静态 HTML 输出。',
     // 独立声明：页脚必须标注
     independent: 'Aibox 是独立社区项目，与所列应用官方无隶属关系。',
@@ -375,8 +375,8 @@ const zh: DeepPartial<Dict> = {
       desc: '遇到 bug 或装不上？开 GitHub Issues 或发邮件 hi@aibox.im，附上脱敏诊断更快。',
     },
     privacy: {
-      title: '隐私说明 - 零 Cookie、匿名统计、key 不经过我们 | aibox.im',
-      desc: 'AiBOX 隐私说明：官网无 Cookie，API key 只存在你本机，日志留在本地；匿名使用统计采集什么、怎么关掉，这里逐项写清楚。',
+      title: '隐私说明 - 零 Cookie、不需要账号、key 不经过我们 | aibox.im',
+      desc: 'AiBOX 隐私说明：官网无 Cookie、不需要账号，API key 只存在你本机，日志留在本地，也不会用任何东西认出你。',
     },
     gatekeeper: {
       title: 'macOS 打不开怎么办 - Gatekeeper 右键打开四步 | aibox.im',

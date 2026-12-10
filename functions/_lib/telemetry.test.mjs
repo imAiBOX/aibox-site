@@ -236,6 +236,45 @@ test('POST returns 503 when D1 binding is missing, 405 for GET, 413 for oversize
   assert.equal(big.status, 413);
 });
 
+test('采集总开关：KV 写 "0" 时不写库也不写限速桶，且假装收下', async () => {
+  const db = makeDb();
+  const kv = { store: new Map([['telemetry:enabled', '0']]), async get(k) { return this.store.get(k) ?? null; } };
+  const res = await onRequest({
+    request: new Request('https://aibox.im/api/telemetry', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(event()),
+    }),
+    env: { TELEMETRY_DB: db, stats: kv },
+  });
+  // 对客户端必须是成功（不触发重试、不暴露开关状态）
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  // 一行都不该落库：明细与限速桶都为空
+  assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry').get().c, 0);
+  assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry_rate').get().c, 0);
+});
+
+test('采集总开关：KV 为空或为 "1" 时照常收；读 KV 失败也照常收（不因缓存故障丢数据）', async () => {
+  for (const kv of [
+    { async get() { return null; } },
+    { async get() { return '1'; } },
+    { async get() { throw new Error('kv down'); } },
+  ]) {
+    const db = makeDb();
+    const res = await onRequest({
+      request: new Request('https://aibox.im/api/telemetry', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(event()),
+      }),
+      env: { TELEMETRY_DB: db, stats: kv },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(db.sqlite.prepare('SELECT count(*) c FROM telemetry').get().c, 1);
+  }
+});
+
 test('rowParams order matches the INSERT column order', () => {
   const parsed = parseTelemetry(event(), 'HK');
   assert.equal(parsed.ok, true);

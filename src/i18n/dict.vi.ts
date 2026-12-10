@@ -92,7 +92,7 @@ const dictVi = {
     },
   },
   footer: {
-    note: 'Trang tĩnh, không máy chủ, không cookie. Lưu lượng truy cập ẩn danh được đo bằng Cloudflare Web Analytics (không dùng cookie).',
+    note: 'Trang tĩnh, không máy chủ, không cookie.',
     copy: '© 2026 AiBOX.im · dữ liệu từ GitHub, phục vụ dưới dạng HTML tĩnh.',
     independent: 'Aibox là một dự án cộng đồng độc lập và không liên kết với các ứng dụng chính thức được liệt kê.',
     github: 'GitHub',
@@ -152,8 +152,8 @@ const dictVi = {
       desc: 'Gặp lỗi hay một bản cài mãi không xong? Hãy mở issue trên GitHub hoặc gửi email tới hi@aibox.im — thông tin chẩn đoán đã lọc giúp ích nhất.',
     },
     privacy: {
-      title: 'Quyền riêng tư — không cookie, khoá không đi qua chúng tôi | aibox.im',
-      desc: 'Quyền riêng tư của AiBOX: không cookie, khoá API ở lại trên máy bạn, nhật ký chỉ lưu cục bộ — và đây là chính xác những gì bản ghi sử dụng ẩn danh thu thập, cùng cách tắt nó.',
+      title: 'Quyền riêng tư — không cookie, không tài khoản, khoá không đi qua chúng tôi | aibox.im',
+      desc: 'Quyền riêng tư của AiBOX: không cookie, không tài khoản, khoá API ở lại trên máy bạn, nhật ký chỉ lưu cục bộ và không có gì ở đây nhận ra bạn.',
     },
     gatekeeper: {
       title: 'macOS chặn ứng dụng — mở bằng chuột phải trong 4 bước | aibox.im',

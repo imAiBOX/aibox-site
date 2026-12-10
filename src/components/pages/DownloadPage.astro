@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ReleaseInfo from '../../components/ReleaseInfo.tsx';
 import StatsBadge from '../../components/StatsBadge.astro';
-import InstallStats from '../../components/InstallStats.astro';
 import { existsSync } from 'node:fs';
 import { releaseSnapshot as snapshot } from '../../data/release';
 import { pt, type Lang } from '../../i18n/pages';
@@ -64,11 +63,9 @@ const macMirror = mirrored(macAsset);
       </a>
     </div>
 
-    <!-- 官网自身浏览/下载计数（点按钮次数；安装数不在此处，见下面遥测行，避免两套口径混淆） -->
+    <!-- 官网自身浏览/下载计数（点按钮次数）。桌面端安装/活跃数不在公开页面展示。 -->
     <div class="mt-4 max-w-3xl">
       <StatsBadge appId="aibox" lang={lang} showInstalls={false} />
-      <!-- 匿名遥测聚合：已安装 N 台 · 近 7 天活跃 M 台 · 当前版本占比（失败静默隐藏） -->
-      <InstallStats version={snapshot.tag} lang={lang} />
     </div>
 
     {

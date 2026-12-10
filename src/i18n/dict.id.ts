@@ -92,7 +92,7 @@ const dictId = {
     },
   },
   footer: {
-    note: 'Situs statis, tanpa backend, tanpa cookie. Kunjungan anonim diukur dengan Cloudflare Web Analytics (tanpa cookie).',
+    note: 'Situs statis, tanpa backend, tanpa cookie.',
     copy: '© 2026 AiBOX.im · data dari GitHub, disajikan sebagai HTML statis.',
     independent: 'Aibox adalah proyek komunitas independen dan tidak berafiliasi dengan aplikasi resmi yang terdaftar.',
     github: 'GitHub',
@@ -152,8 +152,8 @@ const dictId = {
       desc: 'Menemukan bug atau pemasangan yang tidak pernah selesai? Buka issue di GitHub atau kirim email ke hi@aibox.im — diagnostik yang sudah disensor paling membantu.',
     },
     privacy: {
-      title: 'Privasi - tanpa cookie, hitungan anonim, kunci Anda tidak melewati kami | aibox.im',
-      desc: 'Privasi AiBOX: tanpa cookie, API key Anda tetap di komputer Anda, catatan tetap lokal — dan inilah persisnya data penggunaan anonim yang dikumpulkan, serta cara mematikannya.',
+      title: 'Privasi - tanpa cookie, tanpa akun, kunci Anda tidak melewati kami | aibox.im',
+      desc: 'Privasi AiBOX: tanpa cookie, tanpa akun, API key Anda tetap di komputer Anda, catatan tetap lokal, dan tidak ada apa pun di sini yang mengenali Anda.',
     },
     gatekeeper: {
       title: 'macOS memblokir aplikasi - klik kanan untuk membuka dalam empat langkah | aibox.im',

@@ -92,7 +92,7 @@ const dictJa = {
     },
   },
   footer: {
-    note: '静的サイト。バックエンドも Cookie もありません。匿名のアクセス数は Cloudflare Web Analytics（Cookie 不使用）で計測しています。',
+    note: '静的サイト。バックエンドも Cookie もありません。',
     copy: '© 2026 AiBOX.im · データは GitHub から、静的 HTML として配信。',
     independent: 'Aibox は独立したコミュニティプロジェクトであり、掲載しているアプリの公式とは関係ありません。',
     github: 'GitHub',
@@ -152,8 +152,8 @@ const dictJa = {
       desc: '不具合や、終わらないインストールに遭遇しましたか？ GitHub で Issue を立てるか、hi@aibox.im までメールを。個人情報を除いた診断情報があると助かります。',
     },
     privacy: {
-      title: 'プライバシー - Cookie なし、匿名の集計、キーは当方を経由しません | aibox.im',
-      desc: 'AiBOX のプライバシー：Cookie は使わず、API キーはお使いのマシン内に留まり、ログもローカルのみ。匿名の利用記録が何を集めるのか、どう止めるのかまで具体的に説明します。',
+      title: 'プライバシー - Cookie なし、アカウント不要、キーは当方を経由しません | aibox.im',
+      desc: 'AiBOX のプライバシー：Cookie は使わず、アカウントも不要、API キーはお使いのマシン内に留まり、ログもローカルのみ。ここにはあなたを特定できるものは何もありません。',
     },
     gatekeeper: {
       title: 'macOS でアプリが開けない - 右クリックで開く4ステップ | aibox.im',

@@ -15,12 +15,12 @@ interface Props {
   report?: boolean;
   /** 是否展示多指标明细（浏览·下载·安装）；默认跟随 report（目录卡 = 单数字） */
   detail?: boolean;
-  /** 是否展示安装数（`aibox` 自身无安装上报，下载页传 false 避免恒 0 误导） */
+  /** 是否展示安装数：**默认关**——安装数来自桌面端上报，属于不在公开页面展示的口径 */
   showInstalls?: boolean;
   /** 徽章降级文案语言（zh/en） */
   lang?: string;
 }
-const { appId, report = true, detail, showInstalls = true, lang = 'en' } = Astro.props;
+const { appId, report = true, detail, showInstalls = false, lang = "en" } = Astro.props;
 const isDetail = detail ?? report;
 // 降级文案进字典（13 语种共用；未译语种回落英文）。客户端脚本另按 data-stats-lang 用中英文标签。
 const fallback = t(lang).labels.statsPaused;

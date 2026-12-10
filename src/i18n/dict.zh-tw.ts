@@ -84,7 +84,7 @@ const dictZhTw = {
     },
   },
   footer: {
-    note: '純靜態網站，沒有後端、沒有 Cookie。匿名流量由 Cloudflare Web Analytics 統計（不使用 Cookie）。',
+    note: '純靜態網站，沒有後端、沒有 Cookie。',
     copy: '© 2026 AiBOX.im · 資料來自 GitHub，以靜態 HTML 提供。',
     independent:
       'Aibox 是獨立的社群專案，與所列出應用程式的官方並無隸屬關係。',
@@ -145,8 +145,8 @@ const dictZhTw = {
       desc: '遇到 bug，或安裝卡住不結束？開一個 GitHub Issue，或寄信到 hi@aibox.im——附上去識別化的診斷資訊最有幫助。',
     },
     privacy: {
-      title: '隱私權 - 沒有 Cookie、匿名統計、你的 key 不經過我們 | aibox.im',
-      desc: 'AiBOX 隱私權說明：官網沒有 Cookie，API key 只留在你的機器上，日誌留在本機——匿名使用紀錄究竟收集了什麼、怎麼關掉，這裡逐項寫清楚。',
+      title: '隱私權 - 沒有 Cookie、不需要帳號、你的 key 不經過我們 | aibox.im',
+      desc: 'AiBOX 隱私權說明：官網沒有 Cookie、不需要帳號，API key 只留在你的機器上，日誌留在本機，也不會用任何東西認出你。',
     },
     gatekeeper: {
       title: 'macOS 擋住應用程式 - 右鍵開啟四個步驟 | aibox.im',

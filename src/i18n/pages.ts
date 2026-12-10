@@ -154,23 +154,11 @@ const en = {
 
   privacy: {
     title: 'Privacy',
-    lede: 'The short version: anonymous view/download/install counts plus a switchable anonymous usage record — no cookies, no personal identifiers, and we never touch your files.',
+    lede: 'No account, no tracking cookies, no profile of you — and your API keys never leave your computer.',
     blocks: [
       {
         h: 'This website',
-        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. App counters for views and download-button clicks are anonymous (see below). Download buttons open GitHub, which serves those files under its own privacy policy; the optional “hosted here” copy on the download page is served by Cloudflare Pages straight from aibox.im, so neither path goes through a redirect that could log you. Cloudflare may process standard request logs for operations and security.',
-      },
-      {
-        h: 'Anonymous counters (views, downloads, installs)',
-        p: 'App pages show view and download counters, and the AiBOX desktop app reports an install event after a successful install. Counting is anonymous: each event stores only the app id and the event type (“view”, “download” or “install”) — no IP address, no user agent, no cookies, no timestamps, no device or user identifiers. Events are aggregated into per-app integer totals in memory and flushed to storage at most once per 100 events or 5 minutes (a daily write budget); we keep only the running totals, never individual events, and only for as long as the counters are displayed. Announcements and ads shown inside the app use the same kind of counter: we keep only how many times each piece of content was shown and clicked — never who saw it.',
-      },
-      {
-        h: 'Anonymous usage telemetry',
-        p: 'The AiBOX desktop app sends a short anonymous usage record — what we collect: app version, operating system and OS version, CPU architecture, device model, CPU and GPU name, GPU driver version, CPU core count, memory and disk size, free disk space, screen resolution, interface language, which AiBOX-managed apps you have installed, the event type (install, start, daily heartbeat, uninstall) and a random install id generated on your machine. What we never collect: serial numbers, computer or host names, usernames or account names, file names or file contents, screenshots, keystrokes, browser fingerprints, and IP addresses — an IP address is never written to storage. The one region-level fact we keep is the country your device is in: the two-letter country code Cloudflare hands us at request time, stored as a plain code next to a count. No IP address, and no city- or street-level location. Reports are keyed only by that random install id, which you can reset in Settings; resetting it immediately severs the link to anything reported earlier.',
-      },
-      {
-        h: 'Turning telemetry off',
-        p: 'Settings → Privacy → Anonymous usage statistics. Switching it off stops every report immediately — the app keeps working exactly the same and nothing is queued to be sent later. Totals that already arrived are plain counters, cannot be traced back to a person, and therefore stay in the aggregate.',
+        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. Download buttons open GitHub, which serves those files under its own privacy policy; the optional “hosted here” copy on the download page is served by Cloudflare Pages straight from aibox.im, so neither path goes through a redirect that could log you. Cloudflare may process standard request logs for operations and security.',
       },
       {
         h: 'Your API key',
@@ -955,23 +943,11 @@ const zh: PagesDict = {
 
   privacy: {
     title: '隐私说明',
-    lede: '一句话：只有匿名的浏览/下载/安装计数，加上一条可随时关掉的匿名使用记录——无 Cookie、无个人身份标识、绝不碰你的文件。',
+    lede: '不需要账号、不设追踪 Cookie、不给你画像——你的 API key 也从不离开你的电脑。',
     blocks: [
       {
         h: '这个网站',
-        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。应用的浏览与下载按钮点击是匿名计数（见下）。下载按钮直达 GitHub，由它按自身隐私政策提供文件；下载页上可选的「本站备用下载」由 Cloudflare Pages 直接从 aibox.im 提供——两条路都不经过会记录你的跳转中转。Cloudflare 可能为运维和安全处理标准请求日志。',
-      },
-      {
-        h: '匿名计数（浏览 / 下载 / 安装）',
-        p: '应用页展示浏览量与下载量，AiBOX 桌面端在安装成功后上报一次安装事件。计数是匿名的：每个事件只存应用 id 和事件类型（view / download / install）——不记录 IP、UA、Cookie、时间戳、设备或用户标识。事件先在内存聚合成按应用的整数总数，最多每 100 次事件或 5 分钟落盘一次（每日写入有预算）；我们只保留累计总数、不保留单条事件，且仅在展示计数期间保留。应用里的公告和广告也用同一种计数：只留「这则内容被显示几次、被点几次」，不记是谁看的。',
-      },
-      {
-        h: '匿名使用统计（遥测）',
-        p: 'AiBOX 桌面端会发一条简短的使用记录。采集什么：应用版本、操作系统与系统版本、CPU 架构、设备型号、CPU 与显卡型号、显卡驱动版本、CPU 核心数、内存与磁盘容量、剩余磁盘空间、屏幕分辨率、界面语言、你用 AiBOX 装过哪些应用、事件类型（安装 / 启动 / 每日心跳 / 卸载前最后一次）以及本机随机生成的安装 id。绝不采集：序列号、计算机名或主机名、用户名或账号名、文件名与文件内容、截图、键盘输入、浏览器指纹，以及 IP 地址——IP 从不落盘。我们只记一个地区维度：设备所在国家/地区，即 Cloudflare 在请求期给我们的两字母国家码，只存这个码加计数——不含 IP、不含城市/街道级定位。上报只认那个随机安装 id，你可以在设置里重置它，重置后与之前的记录立刻断开关联。',
-      },
-      {
-        h: '怎么关掉采集',
-        p: '设置 → 隐私 → 匿名使用统计。关掉后立即停止一切上报——应用功能完全不受影响，也不会有「攒着以后再发」。已经收到的计数是纯数字聚合、无法还原到个人，因此会留在统计里。',
+        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。下载按钮直达 GitHub，由它按自身隐私政策提供文件；下载页上可选的「本站备用下载」由 Cloudflare Pages 直接从 aibox.im 提供——两条路都不经过会记录你的跳转中转。Cloudflare 可能为运维和安全处理标准请求日志。',
       },
       {
         h: '你的 API key',

@@ -44,7 +44,10 @@ export interface TelemetryDb {
   };
 }
 
-type Env = { TELEMETRY_DB?: TelemetryDb };
+type Env = { TELEMETRY_DB?: TelemetryDb; stats?: { get(key: string): Promise<string | null> } };
+
+/** 采集总开关住在 KV（`telemetry:enabled`）：缺省开启，写 "0" 即关闭。 */
+export const ENABLED_KEY = 'telemetry:enabled';
 
 export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS });
@@ -52,6 +55,14 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const db = env.TELEMETRY_DB;
   if (!db) return json({ ok: false, error: 'telemetry unavailable' }, 503);
+
+  // 总开关（后台「数据健康」页可关）：关闭时**假装收下**并立刻返回 ——
+  // 不写明细、也不写限速桶，且不回错误（客户端不该因此重试或报错）。
+  // KV 是最终一致：刚关掉的几分钟内可能还有零星请求落库，运营侧要知道这一点。
+  if (env.stats) {
+    const flag = await env.stats.get(ENABLED_KEY).catch(() => null);
+    if (flag === '0') return json({ ok: true });
+  }
 
   const text = await request.text();
   if (text.length > TELEMETRY_MAX_BODY_BYTES) return json({ ok: false, error: 'body too large' }, 413);

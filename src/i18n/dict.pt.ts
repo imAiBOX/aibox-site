@@ -85,7 +85,7 @@ const dictPt = {
     },
   },
   footer: {
-    note: 'Site estático, sem backend e sem cookies. Tráfego anônimo medido pelo Cloudflare Web Analytics (sem cookies).',
+    note: 'Site estático, sem backend e sem cookies.',
     copy: '© 2026 AiBOX.im · dados do GitHub, servidos como HTML estático.',
     independent:
       'O Aibox é um projeto comunitário independente e não tem vínculo com os apps oficiais listados.',
@@ -150,8 +150,8 @@ const dictPt = {
     },
     privacy: {
       title:
-        'Privacidade - sem cookies, contagens anônimas, sua chave nunca passa por nós | aibox.im',
-      desc: 'Privacidade do AiBOX: sem cookies, sua chave de API fica na sua máquina, os registros ficam locais — e aqui está exatamente o que o registro de uso anônimo coleta e como desligá-lo.',
+        'Privacidade - sem cookies, sem conta, sua chave nunca passa por nós | aibox.im',
+      desc: 'Privacidade do AiBOX: sem cookies, sem conta, sua chave de API fica na sua máquina, os registros ficam locais e nada aqui identifica você.',
     },
     gatekeeper: {
       title:

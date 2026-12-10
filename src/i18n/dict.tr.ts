@@ -92,7 +92,7 @@ const dictTr = {
     },
   },
   footer: {
-    note: 'Statik site, arka uç yok, çerez yok. Anonim trafik Cloudflare Web Analytics (çerezsiz) ile ölçülür.',
+    note: 'Statik site, arka uç yok, çerez yok.',
     copy: '© 2026 AiBOX.im · veriler GitHub\'dan, statik HTML olarak sunulur.',
     independent:
       'Aibox bağımsız bir topluluk projesidir ve listelenen uygulamaların resmî yapılarıyla bağlantılı değildir.',
@@ -153,8 +153,8 @@ const dictTr = {
       desc: 'Bir hata mı buldunuz, bitmeyen bir kurulum mu? GitHub\'da sorun açın ya da hi@aibox.im adresine yazın — kişisel verilerden arındırılmış tanılama en çok yardımcı olanı.',
     },
     privacy: {
-      title: 'Gizlilik - çerez yok, anonim sayımlar, anahtarınız bizden geçmez | aibox.im',
-      desc: 'AiBOX gizliliği: çerez yok, API anahtarınız makinenizde kalır, günlükler yerelde kalır — anonim kullanım kaydının tam olarak neyi topladığını ve nasıl kapatılacağını burada anlatıyoruz.',
+      title: 'Gizlilik - çerez yok, hesap yok, anahtarınız bizden geçmez | aibox.im',
+      desc: 'AiBOX gizliliği: çerez yok, hesap yok, API anahtarınız makinenizde kalır, günlükler yerelde kalır ve burada sizi tanımlayan hiçbir şey yok.',
     },
     gatekeeper: {
       title: 'macOS uygulamayı engelledi - dört adımda sağ tıkla açın | aibox.im',
