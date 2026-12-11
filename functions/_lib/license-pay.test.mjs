@@ -474,6 +474,10 @@ test('purchase：非 POST / 坏 JSON / 没有 D1 绑定 → 200 fail-quiet', asy
 
 // ---------------------------------------------------------------- order
 
+function paidOrder(over = {}) {
+  return { ...pendingOrder({ status: 'paid', code: CODE, paid_at: Date.now() }), ...over };
+}
+
 function pendingOrder(over = {}) {
   return {
     reference: 'ap_test_1',
@@ -509,8 +513,12 @@ test('order：本地已 paid 且有码 → 直接回码，不再查 aipay', asyn
   const db = fakeDb({ config: await seededConfig(), orders: [pendingOrder({ status: 'paid', code: CODE, paid_at: 1 })] });
   const aipay = aipayOk();
   const res = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${HASH}`), makeEnv(db, { fetch: aipay.impl }));
-  assert.deepEqual(res.body, { ok: true, status: 'paid', code: CODE });
-  assert.equal(aipay.calls.length, 0);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.status, 'paid');
+  assert.equal(res.body.code, CODE);
+  assert.match(res.body.token, /^ablt1\./, 'paid 直接回码时也带令牌');
+  assert.equal(res.body.activatedAt, 1, '沿用订单的付款时间，不伪造激活时间');
+  assert.equal(aipay.calls.length, 0, '已经 paid 就不该再打 aipay');
 });
 
 test('order：pending + aipay confirmed → 补发码、绑定设备、置 paid（webhook 丢了也不至于丢单）', async () => {
@@ -757,4 +765,30 @@ test('aipay 工具：状态映射、签名头解析、常量时间比较、merch
   assert.equal(timingSafeEqualHex(undefined, 'abc'), false);
 
   assert.equal(buildMerchantOrderId(HASH, 1794367833000), 'aibox-cccccccc-1794367833000');
+});
+
+test('order：paid 单的响应带令牌（客户端可直接落盘，不用二次 activate）', async () => {
+  resetLicenseConfigCache();
+  const db = fakeDb({ config: await seededConfig(), orders: [paidOrder()] });
+  const env = makeEnv(db);
+  const res = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${HASH}`), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.status, 'paid');
+  assert.equal(res.body.code, CODE);
+  assert.match(res.body.token, /^ablt1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
+  assert.ok(res.body.expiresAt > Date.now());
+  // 令牌仍然绑定这台设备：换一台机器就拿不到（否则等于把码发给全网）
+  const other = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${'0'.repeat(64)}`), env);
+  assert.equal(other.body.ok, false);
+});
+
+test('order：没有签名密钥时只回码、不回令牌（客户端退化用码激活，不报错）', async () => {
+  resetLicenseConfigCache();
+  const db = fakeDb({ config: await seededConfig(), orders: [paidOrder()] });
+  const env = makeEnv(db, { signingKey: '' }); // 无签名密钥
+  const res = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${HASH}`), env);
+  assert.equal(res.body.status, 'paid');
+  assert.equal(res.body.code, CODE);
+  assert.equal(res.body.token, undefined);
 });
