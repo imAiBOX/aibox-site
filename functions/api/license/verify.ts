@@ -9,6 +9,7 @@
 import { decideVerify, parseVerifyRequest } from '../../_lib/license.ts';
 import {
   JSON_HEADERS,
+  activeBody,
   enforceRateLimit,
   fail,
   json,
@@ -35,7 +36,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
     const decision = decideVerify(await readCodeRow(db, code), deviceHash);
     if (!decision.ok) return fail(decision.reason);
-    return json({ ok: true, status: 'active' });
+    // 每次 verify 都重新签发：这就是「滚动续期」（客户端 6 小时一次，令牌 30 天有效）
+    const body = await activeBody(env, { code, deviceHash, activatedAt: 0, nowMs: Date.now() });
+    return body ? json(body) : fail('unavailable');
   } catch {
     return fail('unavailable');
   }

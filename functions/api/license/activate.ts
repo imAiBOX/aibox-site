@@ -12,6 +12,7 @@
 import { decideActivate, parseActivateRequest } from '../../_lib/license.ts';
 import {
   JSON_HEADERS,
+  activeBody,
   enforceRateLimit,
   fail,
   json,
@@ -43,12 +44,23 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (decision.action === 'reject') return fail(decision.reason);
     // 幂等：同一台机器重复激活同一个码 → 成功，但不写库（不消耗额度，也不刷新激活时间）
     if (decision.action === 'idempotent') {
-      return json({ ok: true, code, deviceHash, activatedAt: decision.activatedAt || now });
+      const body = await activeBody(env, {
+        code,
+        deviceHash,
+        activatedAt: decision.activatedAt || now,
+        nowMs: now,
+        includeDeviceHash: true,
+      });
+      return body ? json(body) : fail('unavailable');
     }
+
+    // 先签票、再写库：签不出来（密钥缺失/坏了）就不该留下一条「已经激活但客户端验不了」的绑定。
+    const body = await activeBody(env, { code, deviceHash, activatedAt: now, nowMs: now, includeDeviceHash: true });
+    if (!body) return fail('unavailable');
 
     const error = await writeActivation(db, { code, deviceHash, os, appVersion, nowMs: now });
     if (error) return fail(error);
-    return json({ ok: true, code, deviceHash, activatedAt: now });
+    return json(body);
   } catch {
     return fail('unavailable');
   }

@@ -64,6 +64,29 @@ export function isValidCode(raw: unknown): boolean {
   return CODE_RE.test(normalizeCode(raw));
 }
 
+/**
+ * 随机生成一个码（服务端用；测试可注入 `randomBytes`）。
+ *
+ * 为什么不取模：32 个符号正好是 2⁵，一个字节切出 5 bit 就是**无偏**的分布——不需要拒绝采样。
+ * 8 个符号 = 40 bit = 恰好 5 字节，一个随机块刚好排满，没有浪费。
+ */
+export function randomCode(randomBytes: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+  const bytes = randomBytes(5);
+  let out = '';
+  let buffer = 0;
+  let bits = 0;
+  for (const b of bytes) {
+    buffer = (buffer << 8) | b;
+    bits += 8;
+    while (bits >= 5 && out.length < CODE_LENGTH) {
+      bits -= 5;
+      out += CODE_ALPHABET[(buffer >> bits) & 31];
+    }
+    if (out.length === CODE_LENGTH) break;
+  }
+  return out;
+}
+
 /** 归一化设备哈希：转小写后必须严格 64 位十六进制；否则空串（= 请求非法）。 */
 export function normalizeDeviceHash(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -71,8 +94,11 @@ export function normalizeDeviceHash(raw: unknown): string {
   return DEVICE_HASH_RE.test(s) ? s : '';
 }
 
-/** 可选文本字段（只落库做参考）：去控制字符、截断。 */
-function cleanText(raw: unknown, max: number): string {
+/**
+ * 可选文本字段（只落库做参考）：去控制字符、截断。
+ * 导出是给订单模块（`os` / `appVersion` 同样要进后台表格）复用同一套清洗，避免两处口径分叉。
+ */
+export function cleanText(raw: unknown, max: number): string {
   if (typeof raw !== 'string') return '';
   // 只留可打印字符：这些值会进后台表格与 CSV，不允许换行/控制字符穿过去
   return raw.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);

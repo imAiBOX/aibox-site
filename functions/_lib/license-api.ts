@@ -20,11 +20,15 @@ import {
   type DeviceRow,
   type LicenseFailReason,
 } from './license.ts';
+import { issueLicenseToken } from './license-token.ts';
+import type { FetchLike } from './aipay.ts';
+import type { OrderFailReason } from './license-orders.ts';
 
 /** 只用到的最小 D1 接口（离线测试注入假对象）。 */
 export interface LicenseStatement {
   bind(...params: unknown[]): LicenseStatement;
   first<T = unknown>(): Promise<T | null>;
+  all<T = unknown>(): Promise<{ results?: T[] }>;
   run(): Promise<unknown>;
 }
 
@@ -32,7 +36,20 @@ export interface LicenseDb {
   prepare(sql: string): LicenseStatement;
 }
 
-export type Env = { TELEMETRY_DB?: LicenseDb };
+/**
+ * Worker 绑定的全集（本仓 license 相关接口共用）。
+ *
+ * - `LICENSE_SIGNING_KEY`：Ed25519 私钥 seed（base64url 32 字节）——令牌签名，**不做任何回显**。
+ * - `CFG_ENC_KEY`：配置加密 secret（支付 key/回调密钥的 AES-GCM 派生源）。
+ * - `AIPAY_FETCH`：**仅测试注入**的 fetch，生产不存在这个绑定（用全局 `fetch`）。
+ *   留这个口子是为了让「aipay 超时 / 401 / 坏 JSON」能被离线测出来，而不是靠线上偶遇。
+ */
+export type Env = {
+  TELEMETRY_DB?: LicenseDb;
+  LICENSE_SIGNING_KEY?: string;
+  CFG_ENC_KEY?: string;
+  AIPAY_FETCH?: FetchLike;
+};
 
 /** `cache-control: no-store`——激活状态一秒都不能被缓存（吊销后用户会继续「有效」）。 */
 export const JSON_HEADERS: Record<string, string> = {
@@ -48,7 +65,7 @@ export function json(data: unknown, status = 200): Response {
 }
 
 /** 失败响应：形状统一，客户端只需要看 `reason`。 */
-export function fail(reason: LicenseFailReason): Response {
+export function fail(reason: LicenseFailReason | OrderFailReason): Response {
   return json({ ok: false, reason });
 }
 
@@ -66,6 +83,40 @@ export async function readJsonBody(request: Request): Promise<unknown | null> {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// 成功体（三个接口共用）：码 + 设备前缀 + **签名令牌**
+// ---------------------------------------------------------------------------
+
+/**
+ * 签发令牌并拼成功体。
+ *
+ * 为什么三个接口都要签发：客户端只信**服务端签名的票**（规格 §2）。没有令牌的成功响应
+ * 等于让客户端只能信本地文件，那本次改动就白做了。所以「签不出令牌」= `unavailable`，
+ * 即使库里的事实是对的（宁可让用户重试一次，也不要给一个客户端无法验证的「成功」）。
+ *
+ * 返回 null = 未配置签名密钥 / 签名抛错，调用方回 `unavailable`。
+ */
+export async function activeBody(
+  env: Env,
+  args: { code: string; deviceHash: string; activatedAt: number; nowMs: number; includeDeviceHash?: boolean },
+): Promise<Record<string, unknown> | null> {
+  const issued = await issueLicenseToken(env, { code: args.code, deviceHash: args.deviceHash, nowMs: args.nowMs });
+  if (!issued) return null;
+  const body: Record<string, unknown> = {
+    ok: true,
+    status: 'active',
+    code: args.code,
+    codeTail: args.code.slice(-4),
+    deviceHashPrefix: args.deviceHash.slice(0, 8),
+    activatedAt: args.activatedAt || 0,
+    expiresAt: issued.expiresAt,
+    token: issued.token,
+  };
+  // 老字段（激活接口历史上有 deviceHash）：保留一个版本，避免旧客户端突然拿不到
+  if (args.includeDeviceHash) body.deviceHash = args.deviceHash;
+  return body;
 }
 
 // ---------------------------------------------------------------------------

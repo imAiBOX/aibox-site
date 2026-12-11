@@ -1,0 +1,70 @@
+// GET /api/license/order?reference=…&deviceHash=… —— 客户端每 3 秒轮询一次「我付的钱到账了吗」。
+//
+// 两个阶段：
+// 1. 本地行已 `paid` 且有码 → 直接回码（幂等，不碰 aipay）；
+// 2. 本地 `pending` → **顺带**向 aipay 查一次：`confirmed` 就在这条路径上补发码。
+//
+// 为什么查单路径也要发码（而不只靠 webhook）：webhook 会丢（网络、部署窗口、对方重试放弃），
+// 而用户此刻正盯着这个页面。丢单 = 用户付了钱没有码 = 最坏的一次体验。两条路径都发码，
+// 靠「本地行已 paid 就短路」保证幂等。
+//
+// 诚实边界：aipay 查不动就回 `pending`——不猜 `expired`（那会让用户以为钱没了），
+// 也不猜 `paid`（没码可给）。
+import { fetchAipayOrder, resolveFetch } from '../../_lib/aipay.ts';
+import { isPurchasable, readLicenseConfig } from '../../_lib/license-config.ts';
+import { issuePaidCode, markOrderPaid, readOrder, setOrderStatus } from '../../_lib/license-orders-api.ts';
+import { orderLookupRejection, orderPublicBody, parseOrderQuery } from '../../_lib/license-orders.ts';
+import { JSON_HEADERS, fail, json, type Env } from '../../_lib/license-api.ts';
+
+export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS });
+  if (request.method !== 'GET') return json({ ok: false, reason: 'bad-request' }, 405);
+
+  const db = env.TELEMETRY_DB;
+  if (!db) return fail('unavailable');
+
+  const parsed = parseOrderQuery(request.url);
+  if (!parsed.ok) return fail(parsed.reason);
+  const { reference, deviceHash } = parsed.value;
+
+  const now = Date.now();
+  try {
+    const row = await readOrder(db, reference);
+    const rejection = orderLookupRejection(row, deviceHash);
+    if (rejection || !row) return fail(rejection ?? 'bad-request');
+
+    const local = orderPublicBody(row);
+    if (local.status !== 'pending') return json({ ok: true, ...local });
+
+    const config = await readLicenseConfig(db, env, now);
+    if (!isPurchasable(config)) return json({ ok: true, status: 'pending' });
+
+    const snapshot = await fetchAipayOrder({
+      creds: { baseUrl: config.baseUrl, apiKey: config.apiKey },
+      reference: row.reference,
+      fetchImpl: resolveFetch(env),
+    });
+    // 查不动就如实 pending（下次轮询再试）
+    if (!snapshot.ok) return json({ ok: true, status: 'pending' });
+    if (snapshot.status === 'pending') return json({ ok: true, status: 'pending' });
+
+    if (snapshot.status === 'paid') {
+      const issued = await issuePaidCode(db, {
+        deviceHash: row.device_hash,
+        os: row.os,
+        appVersion: row.app_version,
+        nowMs: now,
+      });
+      // 发码失败（D1 抖动）→ 仍然 pending：让用户继续轮询，而不是宣称失败
+      if (!issued.ok) return json({ ok: true, status: 'pending' });
+      await markOrderPaid(db, { reference: row.reference, code: issued.code, nowMs: now });
+      return json({ ok: true, status: 'paid', code: issued.code });
+    }
+
+    // expired / cancelled：同步本地状态（只从 pending 改，已 paid 的单不会被迟到信息打回）
+    await setOrderStatus(db, { reference: row.reference, status: snapshot.status });
+    return json({ ok: true, status: snapshot.status });
+  } catch {
+    return fail('unavailable');
+  }
+};

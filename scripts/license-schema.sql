@@ -61,3 +61,50 @@ CREATE TABLE IF NOT EXISTS license_rate (
   count  INTEGER NOT NULL,
   PRIMARY KEY (key, minute)
 ) WITHOUT ROWID;
+
+-- ---------------------------------------------------------------------------
+-- 线上支付（aipay.im）—— 2026-12-12 新增
+-- ---------------------------------------------------------------------------
+
+-- 支付配置：一行一个键。**写**在私有运营后台，**读**在站点 Worker。
+--
+-- `aipay.apiKey` / `aipay.webhookSecret` 存的是 AES-GCM 密文，格式 `v1:<b64url(iv)>:<b64url(ct)>`，
+-- 密钥 = SHA-256(CFG_ENC_KEY secret)。为什么加密而不是直接存明文：D1 里的明文会被任何
+-- `wrangler d1 execute ... SELECT *`、导出备份、或未来的只读查询界面完整打印出来；
+-- 支付 key 泄漏 = 别人能替你建单，webhookSecret 泄漏 = 别人能伪造「已付款」。
+-- 解不开（换过 secret / 值被改）→ 一律当未配置（fail-closed），不会退化成「明文当密文用」。
+--
+-- `aipay.plan` 是 JSON：{"amount":"12.50","asset":"USDT","chainKey":"bsc","description":"AiBOX 邀請碼"}
+-- `aipay.enabled` 只认字符串 "1" / "0"（不用 0/1 数字：D1 的 TEXT 列会把它变成字符串，
+-- 两边口径不一致就会出现「后台开着、线上下不了单」）。
+-- `aipay.baseUrl` 默认 https://api.aipay.im（配成密文或明文都能读，方便指向沙箱）。
+CREATE TABLE IF NOT EXISTS license_config (
+  key        TEXT PRIMARY KEY,
+  value      TEXT,
+  updated_at INTEGER
+) WITHOUT ROWID;
+
+-- 支付订单：一行一张单。`reference` 是 aipay 的订单号（也是主键）。
+--
+-- 为什么要落本地：查单接口必须回答「这张单是不是你下的」，而 aipay 那边只有
+-- merchantOrderId（带设备前 8 位），不足以做设备绑定；回调也需要一个本地行来记「已发码」，
+-- 否则重投一次就会多发一个码。
+-- `status`：pending | paid | expired | cancelled。`paid` 必须伴随 `code`（唯一索引兜住「一个码只能属于一张单」）。
+CREATE TABLE IF NOT EXISTS license_orders (
+  reference     TEXT PRIMARY KEY,                 -- aipay reference（本表主键）
+  device_hash   TEXT NOT NULL,                    -- 下单设备（SHA-256 十六进制；原始硬件 UUID 不上行）
+  os            TEXT,                             -- windows | macos（运营参考）
+  app_version   TEXT,
+  amount        TEXT,                             -- 字符串！金额不过 float
+  asset         TEXT,                             -- USDT
+  chain_key     TEXT,                             -- bsc
+  status        TEXT NOT NULL DEFAULT 'pending',
+  code          TEXT,                             -- 支付成功后发出的码
+  aipay_order_id TEXT,                            -- aipay 侧单号（当前与 reference 相同，留作兼容反查）
+  created_at    INTEGER NOT NULL,                 -- epoch ms
+  paid_at       INTEGER,                          -- epoch ms
+  raw           TEXT                              -- 排查用的最小上下文（merchantOrderId / checkoutUrl），不含凭据
+);
+CREATE INDEX IF NOT EXISTS idx_license_orders_device ON license_orders(device_hash);
+-- 一个码只能属于一张单（code 为 NULL 的行不参与唯一性；部分索引，D1/SQLite 都支持）
+CREATE UNIQUE INDEX IF NOT EXISTS idx_license_orders_code ON license_orders(code) WHERE code IS NOT NULL;

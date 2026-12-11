@@ -29,6 +29,9 @@ import { onRequest as verify } from '../api/license/verify.ts';
 const HASH_A = 'a'.repeat(64);
 const HASH_B = 'b'.repeat(64);
 
+// 令牌签名密钥：每次跑测试现生成（**没有**任何固定私钥出现在仓库里）。
+const TEST_SEED = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
+
 // ---------------------------------------------------------------- 假 D1
 
 function norm(sql) {
@@ -107,7 +110,7 @@ function post(path, body, headers = {}) {
 }
 
 async function call(handler, request, db) {
-  const res = await handler({ request, env: { TELEMETRY_DB: db } });
+  const res = await handler({ request, env: { TELEMETRY_DB: db, LICENSE_SIGNING_KEY: TEST_SEED } });
   return { status: res.status, headers: res.headers, body: await res.json() };
 }
 
@@ -326,14 +329,25 @@ test('restore：未绑定 → not-bound；吊销 → revoked；正常回码且�
     devices: [{ device_hash: HASH_A, code: CODE }],
   });
   const res = await call(restore, post('/api/license/restore', { deviceHash: HASH_A }), ok);
-  assert.deepEqual(res.body, { ok: true, code: CODE, activatedAt: 1700 });
+  assert.deepEqual(
+    { ok: res.body.ok, code: res.body.code, activatedAt: res.body.activatedAt },
+    { ok: true, code: CODE, activatedAt: 1700 },
+  );
+  // 2026-12-12 起成功体必须带服务端签名的令牌（本地文件不再是凭证）
+  assert.match(res.body.token, /^ablt1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
+  assert.ok(res.body.expiresAt > Date.now());
   assert.deepEqual(ok.log, [], '恢复是只读接口，不该写库');
 });
 
 test('verify：active / revoked / mismatch / not-found，且只读', async () => {
   const active = fakeDb({ codes: [{ code: CODE, status: 'active', device_hash: HASH_A }] });
   const ok = await call(verify, post('/api/license/verify', { code: CODE, deviceHash: HASH_A }), active);
-  assert.deepEqual(ok.body, { ok: true, status: 'active' });
+  assert.equal(ok.body.ok, true);
+  assert.equal(ok.body.status, 'active');
+  assert.match(ok.body.token, /^ablt1\./, 'verify 每次都重新签发（滚动续期）');
+  // 滚动续期 = 每次签发都是「此刻 + 30 天」，不是回同一张旧票
+  const ttlMs = ok.body.expiresAt - Date.now();
+  assert.ok(ttlMs > 29.9 * 86400_000 && ttlMs <= 30 * 86400_000, `expiresAt 应约等于 now+30 天，实得 ${ttlMs}`);
   assert.deepEqual(active.log, [], '校验是只读接口');
 
   const revoked = fakeDb({ codes: [{ code: CODE, status: 'revoked', device_hash: HASH_A }] });

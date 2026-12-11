@@ -11,6 +11,7 @@
 import { decideRestore, parseRestoreRequest } from '../../_lib/license.ts';
 import {
   JSON_HEADERS,
+  activeBody,
   enforceRateLimit,
   fail,
   json,
@@ -42,7 +43,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
     const decision = decideRestore(deviceRow, codeRow);
     if (decision.action === 'reject') return fail(decision.reason);
-    return json({ ok: true, code: decision.code, activatedAt: decision.activatedAt });
+    const body = await activeBody(env, {
+      code: decision.code,
+      deviceHash,
+      activatedAt: decision.activatedAt,
+      nowMs: now,
+    });
+    return body ? json(body) : fail('unavailable');
   } catch {
     return fail('unavailable');
   }
