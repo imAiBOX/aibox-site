@@ -63,6 +63,41 @@ npx wrangler@4.62.0 d1 execute aibox-telemetry --remote --file=scripts/telemetry
 The same two statements can be issued through the Cloudflare API
 (`POST /accounts/:account/d1/database` and `POST /accounts/:account/d1/database/:id/query`).
 
+## Licence activation codes (`/api/license/*`)
+
+AiBOX is free to browse but needs a code to write (install / upgrade / uninstall / edit configs /
+launch third-party apps). Codes are minted in the operator's private dashboard — never from this repo —
+8 characters from a **32-symbol alphabet** (A–Z without `I`/`O`, digits `2–9`) — capacity 32⁸ ≈ 1.1×10¹².
+One code binds one device; one device holds one code.
+
+| Endpoint | Body | Response |
+|---|---|---|
+| `POST /api/license/activate` | `{code, deviceHash, os, appVersion}` | `{ok:true, code, deviceHash, activatedAt}` / `{ok:false, reason}` |
+| `POST /api/license/restore` | `{deviceHash}` | `{ok:true, code, activatedAt}` / `{ok:false, reason}` |
+| `POST /api/license/verify` | `{code, deviceHash}` | `{ok:true, status:"active"}` / `{ok:false, reason}` |
+
+Rules that shape the code (read before changing it):
+
+- **Failures are `200 {ok:false, reason}`** — never 5xx. A desktop client seeing 5xx retries in a loop;
+  every failure here has a definite answer (`invalid-code` / `code-used` / `revoked` /
+  `device-already-active` / `rate-limited` / `bad-request` / `not-bound` / `not-found` / `mismatch`).
+  The one reason outside the design doc is `unavailable` (D1 outage): clients must treat unknown
+  reasons as transient and **not** clear a locally activated state.
+- `cache-control: no-store` on every response (a revoked code must not stay "valid" in a cache).
+- Rate limiting is a **D1 hour bucket** (`license_rate`, 10/h per device, 30/h per IP hash), never KV
+  (KV free tier is 1,000 writes/day). The IP itself is never stored — only `sha256(ip)`'s first 16 hex.
+- No IP / UA / cookie column anywhere; `deviceHash` is the client-computed SHA-256 hex of the hardware
+  UUID (the raw UUID never leaves the machine).
+
+Creating the tables (same D1 database as telemetry):
+
+```bash
+npx wrangler@4.62.0 d1 execute aibox-telemetry --remote --file=scripts/license-schema.sql
+```
+
+Pure logic (code format, state machines, rate buckets) lives in `functions/_lib/license.ts` with
+offline tests in `functions/_lib/license.test.mjs` (`node --test functions/_lib/license.test.mjs`).
+
 ## Download mirror (`/dl/<asset>`)
 
 GitHub Releases stays the primary source; the site additionally serves the **same files** —

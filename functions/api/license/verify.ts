@@ -1,0 +1,42 @@
+// POST /api/license/verify —— 客户端每次启动后的静默校验（最多 7 天一次）。
+//
+// 入参：`{code, deviceHash}` → `{ok:true, status:"active"}` / `{ok:false, reason}`。
+//
+// 契约要点（改这里前先读设计文档 §1 「有本地哈希就够了吗」）：
+// - 只有 `reason:"revoked"` 才允许客户端降级为只读；`not-found` / `mismatch` 一律**不拦人**
+//   （换主板、换系统、人工清库都可能让服务端「不认识」这台机器，踢人比漏放代价大得多）。
+// - 只读接口：一次 1 次行读，不写库（每天每台设备最多一次，额度可忽略）。
+import { decideVerify, parseVerifyRequest } from '../../_lib/license.ts';
+import {
+  JSON_HEADERS,
+  enforceRateLimit,
+  fail,
+  json,
+  readCodeRow,
+  readJsonBody,
+  type Env,
+} from '../../_lib/license-api.ts';
+
+export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS });
+  if (request.method !== 'POST') return json({ ok: false, reason: 'bad-request' }, 405);
+
+  const db = env.TELEMETRY_DB;
+  if (!db) return fail('unavailable');
+
+  const parsed = parseVerifyRequest(await readJsonBody(request));
+  if (!parsed.ok) return fail(parsed.reason);
+  const { code, deviceHash } = parsed.value;
+
+  try {
+    // verify 本身只读，但限速仍要算：这个接口的读量是唯一可能被刷的部分（免费层 500 万行读/日）
+    const limited = await enforceRateLimit(db, deviceHash, request, Date.now());
+    if (limited) return fail(limited);
+
+    const decision = decideVerify(await readCodeRow(db, code), deviceHash);
+    if (!decision.ok) return fail(decision.reason);
+    return json({ ok: true, status: 'active' });
+  } catch {
+    return fail('unavailable');
+  }
+};

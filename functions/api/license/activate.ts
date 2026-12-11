@@ -1,0 +1,55 @@
+// POST /api/license/activate —— 用邀请码激活这台设备（唯一会写绑定的接口）。
+//
+// 入参：`{code, deviceHash, os, appVersion}`；出参见设计文档 §3。
+// 判定全在 `_lib/license.ts`（纯逻辑，可离线单测），落库在 `_lib/license-api.ts`。
+//
+// 三个刻意的选择：
+// - 失败也 **200** `{ok:false, reason}`：客户端拿到 5xx 会当网络故障反复重试并弹错误提示，
+//   而这里的每个失败都有确定的答案（码无效 / 已被使用 / 已吊销 / 这台机器已激活 / 太频繁）。
+// - 库故障回 `reason:"unavailable"`（不在设计文档的枚举里，见交付说明）：比谎称「码无效」诚实，
+//   客户端应把不认识的 reason 当成「暂时验证不了，稍后再试」，不要清掉本地已激活状态。
+// - 不记录 IP 原文：只用它的哈希做限速键（`license_rate.key` 前缀 `ip:`）。
+import { decideActivate, parseActivateRequest } from '../../_lib/license.ts';
+import {
+  JSON_HEADERS,
+  enforceRateLimit,
+  fail,
+  json,
+  readCodeRow,
+  readDeviceRow,
+  readJsonBody,
+  writeActivation,
+  type Env,
+} from '../../_lib/license-api.ts';
+
+export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: JSON_HEADERS });
+  if (request.method !== 'POST') return json({ ok: false, reason: 'bad-request' }, 405);
+
+  const db = env.TELEMETRY_DB;
+  if (!db) return fail('unavailable');
+
+  const parsed = parseActivateRequest(await readJsonBody(request));
+  if (!parsed.ok) return fail(parsed.reason);
+  const { code, deviceHash, os, appVersion } = parsed.value;
+
+  const now = Date.now();
+  try {
+    const limited = await enforceRateLimit(db, deviceHash, request, now);
+    if (limited) return fail(limited);
+
+    const [codeRow, deviceRow] = await Promise.all([readCodeRow(db, code), readDeviceRow(db, deviceHash)]);
+    const decision = decideActivate(codeRow, deviceRow, deviceHash);
+    if (decision.action === 'reject') return fail(decision.reason);
+    // 幂等：同一台机器重复激活同一个码 → 成功，但不写库（不消耗额度，也不刷新激活时间）
+    if (decision.action === 'idempotent') {
+      return json({ ok: true, code, deviceHash, activatedAt: decision.activatedAt || now });
+    }
+
+    const error = await writeActivation(db, { code, deviceHash, os, appVersion, nowMs: now });
+    if (error) return fail(error);
+    return json({ ok: true, code, deviceHash, activatedAt: now });
+  } catch {
+    return fail('unavailable');
+  }
+};
