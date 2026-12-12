@@ -50,12 +50,20 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
         activatedAt: decision.activatedAt || now,
         nowMs: now,
         includeDeviceHash: true,
+        payload: codeRow?.payload ?? '',
       });
       return body ? json(body) : fail('unavailable');
     }
 
     // 先签票、再写库：签不出来（密钥缺失/坏了）就不该留下一条「已经激活但客户端验不了」的绑定。
-    const body = await activeBody(env, { code, deviceHash, activatedAt: now, nowMs: now, includeDeviceHash: true });
+    const body = await activeBody(env, {
+      code,
+      deviceHash,
+      activatedAt: now,
+      nowMs: now,
+      includeDeviceHash: true,
+      payload: codeRow?.payload ?? '',
+    });
     if (!body) return fail('unavailable');
 
     const error = await writeActivation(db, { code, deviceHash, os, appVersion, nowMs: now });

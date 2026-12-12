@@ -186,6 +186,8 @@ export interface CodeRow {
   status: string;
   device_hash: string;
   activated_at: number;
+  /** 跟随这条码下发给用户看的文本（可空）；不进令牌，见 CODE-PAYLOAD 规格 §1.3 */
+  payload?: string;
 }
 
 /** 库里读出来的设备行。 */

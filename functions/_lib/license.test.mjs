@@ -384,3 +384,51 @@ test('并发写设备行被拒：码被补偿回 unused（不留下「被占用�
   assert.equal(db.codeRows.get(CODE).status, 'unused', '写设备失败必须把码退回未使用');
   assert.equal(db.codeRows.get(CODE).device_hash, '');
 });
+
+// ---------------------------------------------------------------- 附加文本（payload）
+//
+// payload 是「这条码送了什么」的展示文本（抽奖号之类），每个码不同、运营事后填。
+// 它**不进签名令牌**：令牌 30 天滚动，若把内容签进去，运营改文本就得等用户换票。
+
+test('activate：把码上的附加文本一起回给客户端', async () => {
+  const db = fakeDb({ codes: [{ code: CODE, status: 'unused', payload: '抽奖码 0001' }] });
+  const res = await call(activate, post('/api/license/activate', { code: CODE, deviceHash: HASH_A }), db);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.payload, '抽奖码 0001');
+});
+
+test('activate：码上没有附加文本时回空串（不是 undefined / null）', async () => {
+  const db = fakeDb({ codes: [{ code: CODE, status: 'unused' }] });
+  const res = await call(activate, post('/api/license/activate', { code: CODE, deviceHash: HASH_A }), db);
+  assert.equal(res.body.payload, '', '没有内容也要有字段：客户端少一个分支');
+});
+
+test('activate：幂等重复激活同样带附加文本（重装后重试不能丢内容）', async () => {
+  const db = fakeDb({ codes: [{ code: CODE, status: 'active', device_hash: HASH_A, activated_at: 123, payload: '抽奖码 0002' }] });
+  const res = await call(activate, post('/api/license/activate', { code: CODE, deviceHash: HASH_A }), db);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.payload, '抽奖码 0002');
+});
+
+test('restore：免码恢复也带附加文本', async () => {
+  const db = fakeDb({
+    codes: [{ code: CODE, status: 'active', device_hash: HASH_A, activated_at: 5, payload: '抽奖码 0003' }],
+    devices: [{ device_hash: HASH_A, code: CODE, activated_at: 5 }],
+  });
+  const res = await call(restore, post('/api/license/restore', { deviceHash: HASH_A }), db);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.payload, '抽奖码 0003');
+});
+
+test('verify：回的是库里当前文本（运营事后改内容，用户联网就能看到新版）', async () => {
+  const db = fakeDb({
+    codes: [{ code: CODE, status: 'active', device_hash: HASH_A, activated_at: 5, payload: '旧文本' }],
+    devices: [{ device_hash: HASH_A, code: CODE, activated_at: 5 }],
+  });
+  const first = await call(verify, post('/api/license/verify', { code: CODE, deviceHash: HASH_A }), db);
+  assert.equal(first.body.payload, '旧文本');
+
+  db.codeRows.get(CODE).payload = '新文本';
+  const second = await call(verify, post('/api/license/verify', { code: CODE, deviceHash: HASH_A }), db);
+  assert.equal(second.body.payload, '新文本', '内容不能跟着令牌缓存到 30 天后才更新');
+});

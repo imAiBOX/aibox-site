@@ -48,6 +48,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       deviceHash,
       activatedAt: decision.activatedAt,
       nowMs: now,
+      payload: codeRow?.payload ?? '',
     });
     return body ? json(body) : fail('unavailable');
   } catch {

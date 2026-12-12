@@ -14,7 +14,7 @@ import { fetchAipayOrder, resolveFetch } from '../../_lib/aipay.ts';
 import { isPurchasable, readLicenseConfig } from '../../_lib/license-config.ts';
 import { issuePaidCode, markOrderPaid, readOrder, setOrderStatus } from '../../_lib/license-orders-api.ts';
 import { orderLookupRejection, orderPublicBody, parseOrderQuery } from '../../_lib/license-orders.ts';
-import { JSON_HEADERS, activeBody, fail, json, type Env } from '../../_lib/license-api.ts';
+import { JSON_HEADERS, activeBody, fail, json, readCodeRow, type Env } from '../../_lib/license-api.ts';
 
 /**
  * `paid` 出参：码 + 令牌。
@@ -23,7 +23,10 @@ import { JSON_HEADERS, activeBody, fail, json, type Env } from '../../_lib/licen
  * （少一次网络往返，也少一个「付了钱却激活失败」的失败点）。
  * 签不出来（密钥缺失）时只回码——客户端会退化成用码激活，功能不受影响。
  */
-async function paidBody(env: Env, args: { code: string; deviceHash: string; activatedAt: number; nowMs: number }) {
+async function paidBody(
+  env: Env,
+  args: { code: string; deviceHash: string; activatedAt: number; nowMs: number; payload?: string },
+) {
   const withToken = await activeBody(env, { ...args });
   if (withToken) return { ...withToken, status: 'paid' as const };
   return { ok: true, status: 'paid' as const, code: args.code };
@@ -48,11 +51,14 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
     const local = orderPublicBody(row);
     if (local.status === 'paid' && local.code) {
+      // 运营可能在这单付款之后才补上附加文本（抽奖号是事后分配的）→ 查单时现读，别只用创建时的快照。
+      const codeRow = await readCodeRow(db, local.code);
       return json(await paidBody(env, {
         code: local.code,
         deviceHash: row.device_hash,
         activatedAt: row.paid_at ?? now,
         nowMs: now,
+        payload: codeRow?.payload ?? '',
       }));
     }
     if (local.status !== 'pending') return json({ ok: true, ...local });
@@ -79,7 +85,13 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       // 发码失败（D1 抖动）→ 仍然 pending：让用户继续轮询，而不是宣称失败
       if (!issued.ok) return json({ ok: true, status: 'pending' });
       await markOrderPaid(db, { reference: row.reference, code: issued.code, nowMs: now });
-      return json(await paidBody(env, { code: issued.code, deviceHash: row.device_hash, activatedAt: now, nowMs: now }));
+      // 刚发出的码不可能有附加文本（payload 由运营事后填），省掉一次读。
+      return json(await paidBody(env, {
+        code: issued.code,
+        deviceHash: row.device_hash,
+        activatedAt: now,
+        nowMs: now,
+      }));
     }
 
     // expired / cancelled：同步本地状态（只从 pending 改，已 paid 的单不会被迟到信息打回）

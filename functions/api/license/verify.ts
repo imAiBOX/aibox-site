@@ -34,10 +34,18 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     const limited = await enforceRateLimit(db, deviceHash, request, Date.now());
     if (limited) return fail(limited);
 
-    const decision = decideVerify(await readCodeRow(db, code), deviceHash);
+    const codeRow = await readCodeRow(db, code);
+    const decision = decideVerify(codeRow, deviceHash);
     if (!decision.ok) return fail(decision.reason);
-    // 每次 verify 都重新签发：这就是「滚动续期」（客户端 6 小时一次，令牌 30 天有效）
-    const body = await activeBody(env, { code, deviceHash, activatedAt: 0, nowMs: Date.now() });
+    // 每次 verify 都重新签发：这就是「滚动续期」（客户端 6 小时一次，令牌 30 天有效）。
+    // payload 也一起回来：运营后来改的文本，用户下次静默校验就能看到新版。
+    const body = await activeBody(env, {
+      code,
+      deviceHash,
+      activatedAt: 0,
+      nowMs: Date.now(),
+      payload: codeRow?.payload ?? '',
+    });
     return body ? json(body) : fail('unavailable');
   } catch {
     return fail('unavailable');

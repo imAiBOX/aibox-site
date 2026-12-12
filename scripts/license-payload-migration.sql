@@ -1,0 +1,13 @@
+-- 一次性迁移：给邀请码加「附加文本」列（抽奖号这类，每个码内容不同）。
+--
+-- ALTER TABLE 不幂等，重复执行会报 `duplicate column name: payload` —— 这条报错**代表已经迁移过**，
+-- 不是故障。跑之前用下面的查询确认现状（返回空 = 还没加）：
+--   SELECT name FROM pragma_table_info('license_codes') WHERE name = 'payload';
+--
+-- 执行方式（本网络 wrangler d1 --remote 会 fetch failed，走 CF API 脚本）：
+--   bash /tmp/cfd1.sh aibox-site/scripts/license-payload-migration.sql
+--
+-- 为什么不用 note 列：note 是给运营自己看的（谁领走了、哪个渠道），会出现在后台列表里；
+-- payload 是**给用户看**的内容（激活后显示在客户端），两者语义、可见性、生命周期都不同，
+-- 混用会导致「运营随手写的备注被用户看到」。
+ALTER TABLE license_codes ADD COLUMN payload TEXT NOT NULL DEFAULT '';

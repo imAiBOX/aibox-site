@@ -100,7 +100,15 @@ export async function readJsonBody(request: Request): Promise<unknown | null> {
  */
 export async function activeBody(
   env: Env,
-  args: { code: string; deviceHash: string; activatedAt: number; nowMs: number; includeDeviceHash?: boolean },
+  args: {
+    code: string;
+    deviceHash: string;
+    activatedAt: number;
+    nowMs: number;
+    includeDeviceHash?: boolean;
+    /** 这条码的附加文本（抽奖号之类）。**不进令牌**：运营改内容不用等用户换票。 */
+    payload?: string;
+  },
 ): Promise<Record<string, unknown> | null> {
   const issued = await issueLicenseToken(env, { code: args.code, deviceHash: args.deviceHash, nowMs: args.nowMs });
   if (!issued) return null;
@@ -113,6 +121,8 @@ export async function activeBody(
     activatedAt: args.activatedAt || 0,
     expiresAt: issued.expiresAt,
     token: issued.token,
+    // 老客户端不认识这个字段，忽略即可；新客户端没有内容时拿到空串（不是 undefined，少一个分支）
+    payload: typeof args.payload === 'string' ? args.payload : '',
   };
   // 老字段（激活接口历史上有 deviceHash）：保留一个版本，避免旧客户端突然拿不到
   if (args.includeDeviceHash) body.deviceHash = args.deviceHash;
@@ -123,7 +133,11 @@ export async function activeBody(
 // 读
 // ---------------------------------------------------------------------------
 
-const READ_CODE_SQL = 'SELECT code, status, device_hash, activated_at FROM license_codes WHERE code = ?';
+// 注意顺序：`payload` 列由 `scripts/license-payload-migration.sql` 加上，**迁移必须跑在部署之前**。
+// 列不存在时这条 SELECT 会直接报错（D1 没有 `COALESCE` 能救的语法），激活会整体失败——
+// 这个失败是吵闹的、而不是静默的，故意如此：宁可立即回滚，也不要让「激活成功但没内容」上线。
+const READ_CODE_SQL =
+  'SELECT code, status, device_hash, activated_at, payload FROM license_codes WHERE code = ?';
 const READ_DEVICE_SQL = 'SELECT device_hash, code, activated_at FROM license_devices WHERE device_hash = ?';
 
 export async function readCodeRow(db: LicenseDb, code: string): Promise<CodeRow | null> {
@@ -135,6 +149,8 @@ export async function readCodeRow(db: LicenseDb, code: string): Promise<CodeRow 
     status: String(row.status ?? ''),
     device_hash: String(row.device_hash ?? ''),
     activated_at: Number(row.activated_at ?? 0) || 0,
+    // 假 db/旧库可能没有这一列 → 空串，绝不把 undefined 传到响应里
+    payload: typeof row.payload === 'string' ? row.payload : '',
   };
 }
 
