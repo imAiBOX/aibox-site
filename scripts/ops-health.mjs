@@ -205,6 +205,42 @@ if (adminProbe.skipped) {
   );
 }
 
+// ── 6b. 后台配置自检（/healthz 只回布尔值）─────────────────────────────────────
+//
+// 为什么单列一项：2026-12-12 出过一次「env 被清空 → 密码明明对却一直说用户名或密码不正确」，
+// 登录页看不出异常。后台这次加了公开的 /health（只回「配没配」，不回值），
+// 巡检一眼就能发现「谁都登不进去」的状态，而不是等人来报。
+if (ADMIN) {
+  const health = await timed(() => getJson(ADMIN + "/healthz"));
+  if (!health.ok) {
+    record("后台配置", "warn", `取不到 /healthz：${health.error.message}（老版本没有这个端点？）`);
+  } else {
+    const body = health.value;
+    const checks = body?.checks ?? {};
+    const missingLogin = ["user", "passHash", "sessionSecret"].filter((k) => !checks[k]);
+    if (body?.loginOk === false || missingLogin.length > 0) {
+      record(
+        "后台配置",
+        "fail",
+        `登录配置缺失：${missingLogin.join("、") || "unknown"} —— 后台现在谁都登不进去`,
+      );
+    } else {
+      const missing = Object.entries(checks)
+        .filter(([k, v]) => !v && k !== "turnstile")
+        .map(([k]) => k);
+      record(
+        "后台配置",
+        missing.length === 0 ? "ok" : "warn",
+        missing.length === 0
+          ? "登录与功能配置齐全"
+          : `登录可用，但缺：${missing.join("、")}（对应功能会降级）`,
+      );
+    }
+  }
+} else {
+  record("后台配置", "skip", "未设置 AIBOX_ADMIN");
+}
+
 // ── 输出 ──────────────────────────────────────────────────────────────────────
 const ICON = { ok: "✅", warn: "⚠️ ", fail: "❌", skip: "· " };
 const jsonMode = process.argv.includes("--json");
