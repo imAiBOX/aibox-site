@@ -8,7 +8,7 @@
 // 失败（同样 200 `{ok:false, reason}`）：
 // - `not-bound`：这台设备没有绑定记录（含码行已被人工删除）；
 // - `revoked`：码被后台吊销，用户该看到「已停用，请联系客服」而不是「从没激活过」。
-import { decideRestore, parseRestoreRequest } from '../../_lib/license.ts';
+import { decideRestore, isCodeExpired, parseRestoreRequest } from '../../_lib/license.ts';
 import {
   JSON_HEADERS,
   activeBody,
@@ -41,6 +41,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     // 没有设备行就不必查码（省 1 次读：这是「重装后还没激活」的常见路径）
     const codeRow = deviceRow ? await readCodeRow(db, deviceRow.code) : null;
 
+    // 重装免码恢复也要认到期时间：不然删掉本地文件就能把过期码「复活」
+    if (isCodeExpired(codeRow, now)) return fail('expired');
     const decision = decideRestore(deviceRow, codeRow);
     if (decision.action === 'reject') return fail(decision.reason);
     const body = await activeBody(env, {
@@ -49,6 +51,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       activatedAt: decision.activatedAt,
       nowMs: now,
       payload: codeRow?.payload ?? '',
+      codeExpiresAt: codeRow?.expires_at ?? 0,
     });
     return body ? json(body) : fail('unavailable');
   } catch {

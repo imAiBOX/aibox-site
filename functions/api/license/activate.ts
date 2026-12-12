@@ -9,7 +9,7 @@
 // - 库故障回 `reason:"unavailable"`（不在设计文档的枚举里，见交付说明）：比谎称「码无效」诚实，
 //   客户端应把不认识的 reason 当成「暂时验证不了，稍后再试」，不要清掉本地已激活状态。
 // - 不记录 IP 原文：只用它的哈希做限速键（`license_rate.key` 前缀 `ip:`）。
-import { decideActivate, parseActivateRequest } from '../../_lib/license.ts';
+import { decideActivate, isCodeExpired, parseActivateRequest } from '../../_lib/license.ts';
 import {
   JSON_HEADERS,
   activeBody,
@@ -40,6 +40,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (limited) return fail(limited);
 
     const [codeRow, deviceRow] = await Promise.all([readCodeRow(db, code), readDeviceRow(db, deviceHash)]);
+    // 有限期的码过期后就和「码不存在」一样：不能再拿它绑新设备/续票
+    if (isCodeExpired(codeRow, now)) return fail('expired');
     const decision = decideActivate(codeRow, deviceRow, deviceHash);
     if (decision.action === 'reject') return fail(decision.reason);
     // 幂等：同一台机器重复激活同一个码 → 成功，但不写库（不消耗额度，也不刷新激活时间）
@@ -51,6 +53,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
         nowMs: now,
         includeDeviceHash: true,
         payload: codeRow?.payload ?? '',
+        codeExpiresAt: codeRow?.expires_at ?? 0,
       });
       return body ? json(body) : fail('unavailable');
     }
@@ -63,6 +66,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       nowMs: now,
       includeDeviceHash: true,
       payload: codeRow?.payload ?? '',
+      codeExpiresAt: codeRow?.expires_at ?? 0,
     });
     if (!body) return fail('unavailable');
 

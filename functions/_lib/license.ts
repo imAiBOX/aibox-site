@@ -110,6 +110,8 @@ export function cleanText(raw: unknown, max: number): string {
 
 export type LicenseFailReason =
   | 'invalid-code'
+  // 码本身还在有效期之外（后台给码设了到期时间，过期即按未激活处理）
+  | 'expired'
   | 'code-used'
   | 'revoked'
   | 'device-already-active'
@@ -188,6 +190,20 @@ export interface CodeRow {
   activated_at: number;
   /** 跟随这条码下发给用户看的文本（可空）；不进令牌，见 CODE-PAYLOAD 规格 §1.3 */
   payload?: string;
+  /** 码的到期时间（epoch ms；0/缺省 = 不限期）。后台改成有限期后，下一次校验即生效。 */
+  expires_at?: number;
+}
+
+/**
+ * 码是否已过期。
+ *
+ * 放在**服务端**判定（而不是让客户端读一个时间自己比）：客户端时钟可以乱改，
+ * 而「过期」是收钱/发货的边界，必须只有一处裁判。
+ * 0 = 不限期（产品默认），不是「1970 年就过期」。
+ */
+export function isCodeExpired(codeRow: CodeRow | null | undefined, nowMs: number): boolean {
+  const at = Number(codeRow?.expires_at ?? 0) || 0;
+  return at > 0 && nowMs >= at;
 }
 
 /** 库里读出来的设备行。 */

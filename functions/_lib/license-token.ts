@@ -190,12 +190,22 @@ export interface IssuedToken {
  * seed 为 null（未配置 / 形状不对）→ 返回 null，调用方回 `unavailable`。
  */
 export async function mintToken(
-  args: { code: string; deviceHash: string; seed: Uint8Array | null; nowMs: number },
+  args: {
+    code: string;
+    deviceHash: string;
+    seed: Uint8Array | null;
+    nowMs: number;
+    /** 码本身的到期时间（epoch ms；0/缺省 = 不限期）。令牌 exp 取两者更早的那个。 */
+    codeExpiresAt?: number;
+  },
 ): Promise<IssuedToken | null> {
   const { code, deviceHash, seed, nowMs } = args;
   if (!seed) return null;
   const iat = Math.floor(nowMs / 1000);
-  const exp = iat + TOKEN_TTL_SEC;
+  // 有限期的码不能签出比它更长的票：否则用户到期后还能靠旧票再跑 30 天
+  const cap = Number(args.codeExpiresAt ?? 0);
+  const capSec = cap > 0 ? Math.floor(cap / 1000) : 0;
+  const exp = capSec > 0 && capSec < iat + TOKEN_TTL_SEC ? capSec : iat + TOKEN_TTL_SEC;
   try {
     const token = await signToken({ code, deviceHash, iat, exp, kid: TOKEN_KID }, seed);
     return { token, expiresAt: exp * 1000, iat, exp };
@@ -215,7 +225,7 @@ export type TokenEnv = { LICENSE_SIGNING_KEY?: string };
  */
 export async function issueLicenseToken(
   env: TokenEnv | undefined,
-  args: { code: string; deviceHash: string; nowMs: number },
+  args: { code: string; deviceHash: string; nowMs: number; codeExpiresAt?: number },
 ): Promise<IssuedToken | null> {
   return mintToken({ ...args, seed: decodeSeed(env?.LICENSE_SIGNING_KEY) });
 }

@@ -20,6 +20,9 @@ export const CONFIG_KEYS = [
   'aipay.webhookSecret',
   'aipay.plan',
   'aipay.enabled',
+  // 产品总闸：'1' = 必须有激活码才能装机/升级（默认 0 = 不需要）。
+  // 与 aipay.enabled 无关：可以不卖码但仍然要求码（内测发码），也可以卖码但不强制。
+  'license.required',
 ] as const;
 
 /** aipay 默认 base URL（可在配置里覆盖，便于指向沙箱）。 */
@@ -51,6 +54,14 @@ export interface LicenseConfig {
   /** 解密后的回调签名密钥。空 = 未配置。 */
   webhookSecret: string;
   plan: AipayPlan | null;
+  /**
+   * 是否强制激活（`license.required === "1"`）。
+   *
+   * 默认 **false**：产品定位是「下载就能用」，收费靠价值而不是门禁。
+   * 但运营随时可能在后台打开它——客户端必须把这个开关当成**服务端事实**，
+   * 每次联网检查都更新本地缓存（关掉也立刻生效）。
+   */
+  required: boolean;
 }
 
 const EMPTY_CONFIG: LicenseConfig = {
@@ -60,6 +71,7 @@ const EMPTY_CONFIG: LicenseConfig = {
   apiKey: '',
   webhookSecret: '',
   plan: null,
+  required: false,
 };
 
 export type ConfigEnv = { CFG_ENC_KEY?: string };
@@ -251,6 +263,7 @@ export async function readLicenseConfig(db: LicenseDb, env: ConfigEnv | undefine
     apiKey: (apiKey ?? '').trim(),
     webhookSecret: (webhookSecret ?? '').trim(),
     plan: parsePlan((raw.get('aipay.plan') ?? '').trim()),
+    required: (raw.get('license.required') ?? '').trim() === '1',
   };
 
   cache = { at: nowMs, value };

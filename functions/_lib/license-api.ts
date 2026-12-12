@@ -108,9 +108,16 @@ export async function activeBody(
     includeDeviceHash?: boolean;
     /** 这条码的附加文本（抽奖号之类）。**不进令牌**：运营改内容不用等用户换票。 */
     payload?: string;
+    /** 码的到期时间（epoch ms；0 = 不限期）。令牌 exp 不会签得比它更晚。 */
+    codeExpiresAt?: number;
   },
 ): Promise<Record<string, unknown> | null> {
-  const issued = await issueLicenseToken(env, { code: args.code, deviceHash: args.deviceHash, nowMs: args.nowMs });
+  const issued = await issueLicenseToken(env, {
+    code: args.code,
+    deviceHash: args.deviceHash,
+    nowMs: args.nowMs,
+    codeExpiresAt: args.codeExpiresAt ?? 0,
+  });
   if (!issued) return null;
   const body: Record<string, unknown> = {
     ok: true,
@@ -123,6 +130,8 @@ export async function activeBody(
     token: issued.token,
     // 老客户端不认识这个字段，忽略即可；新客户端没有内容时拿到空串（不是 undefined，少一个分支）
     payload: typeof args.payload === 'string' ? args.payload : '',
+    // 码的到期时间（0 = 不限期）。客户端据此显示「有效期至 …」，不自己算
+    codeExpiresAt: args.codeExpiresAt && args.codeExpiresAt > 0 ? args.codeExpiresAt : 0,
   };
   // 老字段（激活接口历史上有 deviceHash）：保留一个版本，避免旧客户端突然拿不到
   if (args.includeDeviceHash) body.deviceHash = args.deviceHash;
@@ -137,7 +146,7 @@ export async function activeBody(
 // 列不存在时这条 SELECT 会直接报错（D1 没有 `COALESCE` 能救的语法），激活会整体失败——
 // 这个失败是吵闹的、而不是静默的，故意如此：宁可立即回滚，也不要让「激活成功但没内容」上线。
 const READ_CODE_SQL =
-  'SELECT code, status, device_hash, activated_at, payload FROM license_codes WHERE code = ?';
+  'SELECT code, status, device_hash, activated_at, payload, expires_at FROM license_codes WHERE code = ?';
 const READ_DEVICE_SQL = 'SELECT device_hash, code, activated_at FROM license_devices WHERE device_hash = ?';
 
 export async function readCodeRow(db: LicenseDb, code: string): Promise<CodeRow | null> {
@@ -151,6 +160,8 @@ export async function readCodeRow(db: LicenseDb, code: string): Promise<CodeRow 
     activated_at: Number(row.activated_at ?? 0) || 0,
     // 假 db/旧库可能没有这一列 → 空串，绝不把 undefined 传到响应里
     payload: typeof row.payload === 'string' ? row.payload : '',
+    // 同上：0 = 不限期（产品默认）
+    expires_at: Number(row.expires_at ?? 0) || 0,
   };
 }
 

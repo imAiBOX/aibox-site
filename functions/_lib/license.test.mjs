@@ -22,6 +22,7 @@ import {
   parseVerifyRequest,
   rateKeys,
 } from '../_lib/license.ts';
+import { isCodeExpired } from '../_lib/license.ts';
 import { onRequest as activate } from '../api/license/activate.ts';
 import { onRequest as restore } from '../api/license/restore.ts';
 import { onRequest as verify } from '../api/license/verify.ts';
@@ -431,4 +432,45 @@ test('verify：回的是库里当前文本（运营事后改内容，用户联�
   db.codeRows.get(CODE).payload = '新文本';
   const second = await call(verify, post('/api/license/verify', { code: CODE, deviceHash: HASH_A }), db);
   assert.equal(second.body.payload, '新文本', '内容不能跟着令牌缓存到 30 天后才更新');
+});
+
+// ---------------------------------------------------------------- 码到期时间
+
+test('isCodeExpired：0 = 不限期；到点即过期（服务端唯一裁判）', () => {
+  assert.equal(isCodeExpired({ code: 'X', status: 'active', device_hash: '', activated_at: 0 }, 1_800_000_000_000), false);
+  assert.equal(
+    isCodeExpired({ code: 'X', status: 'active', device_hash: '', activated_at: 0, expires_at: 0 }, 1_800_000_000_000),
+    false,
+    '0 是「不限期」，不是 1970 年就过期',
+  );
+  assert.equal(
+    isCodeExpired({ code: 'X', status: 'active', device_hash: '', activated_at: 0, expires_at: 1_800_000_000_000 }, 1_800_000_000_000),
+    true,
+    '边界：正好到点就算过期',
+  );
+  assert.equal(
+    isCodeExpired({ code: 'X', status: 'active', device_hash: '', activated_at: 0, expires_at: 1_900_000_000_000 }, 1_800_000_000_000),
+    false,
+  );
+  // 缺字段/脏数据当作不限期（旧库没有这一列）
+  assert.equal(isCodeExpired(null, 1), false);
+  assert.equal(isCodeExpired({ code: 'X', status: 'active', device_hash: '', activated_at: 0, expires_at: 'oops' }, 1), false);
+});
+
+test('activate：过了到期的码按「码无效」拒，且不写绑定', async () => {
+  const db = fakeDb({
+    codes: [
+      {
+        code: CODE,
+        status: 'unused',
+        device_hash: '',
+        activated_at: 0,
+        expires_at: Date.now() - 60_000,
+      },
+    ],
+  });
+  const res = await call(activate, post('/api/license/activate', { code: CODE, deviceHash: HASH_A, os: 'macos', appVersion: '1.0' }), db);
+  assert.equal(res.body.ok, false);
+  assert.equal(res.body.reason, 'expired');
+  assert.equal(db.codeRows.get(CODE).status, 'unused', '被拒的码不许被改成 active');
 });

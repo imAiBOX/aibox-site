@@ -14,7 +14,16 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   if (request.method !== 'GET') return json({ ok: false, reason: 'bad-request' }, 405);
 
   const db = env.TELEMETRY_DB;
-  if (!db) return json({ ok: true, enabled: false, amount: DEFAULT_PLAN.amount, asset: DEFAULT_PLAN.asset, chainKey: DEFAULT_PLAN.chainKey });
+  if (!db) {
+    return json({
+      ok: true,
+      enabled: false,
+      required: false,
+      amount: DEFAULT_PLAN.amount,
+      asset: DEFAULT_PLAN.asset,
+      chainKey: DEFAULT_PLAN.chainKey,
+    });
+  }
 
   const config = await readLicenseConfig(db, env, Date.now());
   const plan = config.plan ?? DEFAULT_PLAN;
@@ -22,6 +31,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     ok: true,
     // 只有「开关开 + key 有 + 价目齐」才算开放。开关开着但 key 没配时不撒谎说能买。
     enabled: isPurchasable(config),
+    // 是否需要激活（默认 false）。客户端据此决定「不激活能不能用」——这是产品的总闸，
+    // 不是支付开关：不卖码也可以强制要码（内测发码）。
+    required: config.required,
     amount: plan.amount,
     asset: plan.asset,
     chainKey: plan.chainKey,

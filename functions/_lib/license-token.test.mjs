@@ -191,3 +191,20 @@ test('内置公钥表：k1 存在且是 32 字节 base64url（换钥不能覆盖
   assert.equal(b64urlToBytes(pub).length, 32);
   assert.equal(/^[A-Za-z0-9_-]{43}$/.test(pub), true);
 });
+
+test('mintToken：码有到期时间时，令牌不会签得比码更晚', async () => {
+  const pair = await makeKeyPair();
+  const now = NOW;
+  const soon = now + 3_600_000; // 1 小时后到期
+  const issued = await mintToken({ code: 'ABCD2345', deviceHash: 'b'.repeat(64), seed: pair.seed, nowMs: now, codeExpiresAt: soon });
+  assert.equal(issued.exp, Math.floor(soon / 1000));
+
+  // 码的到期时间比 30 天更晚 → 仍然按 30 天签（不能提前续期）
+  const far = now + 90 * 24 * 3600 * 1000;
+  const normal = await mintToken({ code: 'ABCD2345', deviceHash: 'b'.repeat(64), seed: pair.seed, nowMs: now, codeExpiresAt: far });
+  assert.equal(normal.exp, Math.floor(now / 1000) + 2_592_000);
+
+  // 0 / 缺省 = 不限期 → 30 天
+  const unlimited = await mintToken({ code: 'ABCD2345', deviceHash: 'b'.repeat(64), seed: pair.seed, nowMs: now, codeExpiresAt: 0 });
+  assert.equal(unlimited.exp, normal.exp);
+});

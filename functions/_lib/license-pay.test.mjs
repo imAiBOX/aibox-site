@@ -705,7 +705,15 @@ test('webhook：D1 抖动 → 401 bad-signature（读不到 secret 就没法验�
 test('config-status：未配置 → enabled:false + 默认价目；配置好 → enabled:true', async () => {
   resetLicenseConfigCache();
   const empty = await call(configStatus, get('/api/license/config-status'), makeEnv(fakeDb()));
-  assert.deepEqual(empty.body, { ok: true, enabled: false, amount: '12.50', asset: 'USDT', chainKey: 'bsc' });
+  assert.deepEqual(empty.body, {
+    ok: true,
+    enabled: false,
+    // 默认不要求激活码（产品定位：下载就能用）
+    required: false,
+    amount: '12.50',
+    asset: 'USDT',
+    chainKey: 'bsc',
+  });
   // 开关开着但没 key：不能撒谎说能买
   resetLicenseConfigCache();
   const half = await call(configStatus, get('/api/license/config-status'), makeEnv(fakeDb({ config: await seededConfig({ 'aipay.apiKey': '' }) })));
@@ -713,7 +721,17 @@ test('config-status：未配置 → enabled:false + 默认价目；配置好 →
 
   resetLicenseConfigCache();
   const ready = await call(configStatus, get('/api/license/config-status'), makeEnv(fakeDb({ config: await seededConfig() })));
-  assert.deepEqual(ready.body, { ok: true, enabled: true, amount: '12.50', asset: 'USDT', chainKey: 'bsc' });
+  assert.deepEqual(ready.body, { ok: true, enabled: true, required: false, amount: '12.50', asset: 'USDT', chainKey: 'bsc' });
+
+  // 总闸：license.required=1 时公开端点如实说「要激活码」（不销售也能要求）
+  resetLicenseConfigCache();
+  const gated = await call(
+    configStatus,
+    get('/api/license/config-status'),
+    makeEnv(fakeDb({ config: await seededConfig({ 'license.required': '1' }) })),
+  );
+  assert.equal(gated.body.required, true);
+  assert.equal(gated.body.enabled, true);
   // 公开端点绝不回凭据
   const text = JSON.stringify(ready.body);
   assert.equal(text.includes(API_KEY), false);

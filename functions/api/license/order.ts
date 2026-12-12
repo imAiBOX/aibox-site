@@ -15,6 +15,7 @@ import { isPurchasable, readLicenseConfig } from '../../_lib/license-config.ts';
 import { issuePaidCode, markOrderPaid, readOrder, setOrderStatus } from '../../_lib/license-orders-api.ts';
 import { orderLookupRejection, orderPublicBody, parseOrderQuery } from '../../_lib/license-orders.ts';
 import { JSON_HEADERS, activeBody, fail, json, readCodeRow, type Env } from '../../_lib/license-api.ts';
+import { isCodeExpired } from '../../_lib/license.ts';
 
 /**
  * `paid` 出参：码 + 令牌。
@@ -25,7 +26,14 @@ import { JSON_HEADERS, activeBody, fail, json, readCodeRow, type Env } from '../
  */
 async function paidBody(
   env: Env,
-  args: { code: string; deviceHash: string; activatedAt: number; nowMs: number; payload?: string },
+  args: {
+    code: string;
+    deviceHash: string;
+    activatedAt: number;
+    nowMs: number;
+    payload?: string;
+    codeExpiresAt?: number;
+  },
 ) {
   const withToken = await activeBody(env, { ...args });
   if (withToken) return { ...withToken, status: 'paid' as const };
@@ -53,11 +61,15 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (local.status === 'paid' && local.code) {
       // 运营可能在这单付款之后才补上附加文本（抽奖号是事后分配的）→ 查单时现读，别只用创建时的快照。
       const codeRow = await readCodeRow(db, local.code);
+      // 已付款但码已过期：不签票、也不假装能激活（用户会看到「已过期，请联系我们」）。
+      // 运营纪律：**不要给已售出的码设过期时间**，另发一个新码更省事（写在后台提示里）。
+      if (isCodeExpired(codeRow, now)) return fail('expired');
       return json(await paidBody(env, {
         code: local.code,
         deviceHash: row.device_hash,
         activatedAt: row.paid_at ?? now,
         nowMs: now,
+        codeExpiresAt: codeRow?.expires_at ?? 0,
         payload: codeRow?.payload ?? '',
       }));
     }
