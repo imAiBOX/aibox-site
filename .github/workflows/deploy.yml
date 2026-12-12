@@ -69,6 +69,10 @@ jobs:
       # 产物不进 git（.gitignore + prepush-scan 双保险）；失败只告警，不阻断部署。
       - name: Fetch release assets for the on-site mirror
         run: node scripts/fetch-release-assets.mjs
+        # 转私仓后这里要读私仓的包：加一个 aibox-app 只读 PAT 到 secrets.AIBOX_APP_READ_TOKEN。
+        # 现在是公开仓 → 空值也照常（匿名可用）；空值不会让这一步失败（脚本只在 --require 时硬失败）。
+        env:
+          GH_TOKEN: ${{ secrets.AIBOX_APP_READ_TOKEN }}
         continue-on-error: true
 
       - name: Build
@@ -84,7 +88,7 @@ jobs:
         run: node scripts/seo-audit.mjs
 
       - name: MCP endpoint unit tests (node --test)
-        run: node --test functions/index.test.mjs functions/mcp.test.mjs functions/_lib/stats.test.mjs functions/_lib/restore-events.test.mjs functions/_lib/telemetry.test.mjs functions/_lib/telemetry-summary.test.mjs functions/_lib/github-proxy.test.mjs functions/_lib/github-proxy-handler.test.mjs functions/_lib/board.test.mjs functions/api/board.test.mjs functions/_lib/license.test.mjs scripts/usage-check.test.mjs scripts/restore-check.test.mjs scripts/fetch-release-assets.test.mjs workers/dl/src/index.test.mjs src/data/release-choice.test.mjs src/data/home-sections.test.mjs src/lib/telemetry-format.test.mjs src/lib/langs.test.mjs src/lib/version-check.test.mjs src/i18n/dict.test.mjs
+        run: node --test functions/index.test.mjs functions/mcp.test.mjs functions/_lib/stats.test.mjs functions/_lib/restore-events.test.mjs functions/_lib/telemetry.test.mjs functions/_lib/telemetry-summary.test.mjs functions/_lib/github-proxy.test.mjs functions/_lib/github-proxy-handler.test.mjs functions/_lib/board.test.mjs functions/api/board.test.mjs functions/_lib/dl.test.mjs functions/dl/dl-route.test.mjs functions/api/release.test.mjs functions/_lib/license.test.mjs scripts/usage-check.test.mjs scripts/restore-check.test.mjs scripts/fetch-release-assets.test.mjs scripts/verify-release.test.mjs workers/dl/src/index.test.mjs src/data/release-choice.test.mjs src/data/home-sections.test.mjs src/lib/telemetry-format.test.mjs src/lib/langs.test.mjs src/lib/version-check.test.mjs src/i18n/dict.test.mjs
 
       - name: Lighthouse (desktop, assertions in lighthouserc.json)
         run: pnpm exec lhci autorun

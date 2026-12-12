@@ -18,3 +18,10 @@
 
 /api/*
   Cache-Control: no-store
+
+# 安装包 / 更新清单：对象名里带版本号（内容永不改变）→ 可长缓存。
+# 实际上 /dl/* 由 functions/dl/[[path]].ts 接管（自己实现 Range + ETag），
+# 这里保留一份是为了「函数被移除 / 路由表回退」时不至于把安装包也变成 no-store。
+/dl/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff

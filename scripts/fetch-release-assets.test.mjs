@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { MAX_ASSET_BYTES, assetPlan, sha256, verifyAsset } from './fetch-release-assets.mjs';
+import { MAX_ASSET_BYTES, assetPlan, sha256, staleFiles, verifyAsset } from './fetch-release-assets.mjs';
 
 const snapshot = JSON.parse(readFileSync('src/data/verified-release.json', 'utf8'));
 const digest = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -55,4 +55,20 @@ test('verifyAsset enforces size and SHA-256', () => {
 test('sha256 matches node:crypto for the mirror payload', () => {
   const buf = Buffer.from([0, 1, 2, 3, 255]);
   assert.equal(sha256(buf), digest(buf));
+});
+
+test('staleFiles: 只留本次快照的包，旧版本清掉', () => {
+  const existing = [
+    'AiBOX-v0.1.62-macos-universal.dmg',
+    'AiBOX-v0.1.61-macos-universal.dmg',
+    'AiBOX-v0.1.61-windows-x64.exe',
+    'notes.txt',
+  ];
+  assert.deepEqual(staleFiles(existing, ['AiBOX-v0.1.62-macos-universal.dmg']), [
+    'AiBOX-v0.1.61-macos-universal.dmg',
+    'AiBOX-v0.1.61-windows-x64.exe',
+    'notes.txt',
+  ]);
+  assert.deepEqual(staleFiles(existing, existing), []);
+  assert.deepEqual(staleFiles([], ['x']), []);
 });

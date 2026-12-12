@@ -1,18 +1,22 @@
 {
   "tag": "v0.1.62",
+  "version": "0.1.62",
   "publishedAt": "2026-12-12T14:03:46Z",
   "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.62",
+  "notes": "消息中心（✉ 公告 / 定点消息）、我的 ID、激活总闸、码有效期显示；过期码有专属错误码与人话。",
   "assets": [
     {
       "name": "AiBOX-v0.1.62-windows-x64.exe",
       "size": 21212672,
-      "url": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.62/AiBOX-v0.1.62-windows-x64.exe",
+      "url": "https://aibox.im/dl/AiBOX-v0.1.62-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.62/AiBOX-v0.1.62-windows-x64.exe",
       "sha256": "e2e9f4227e4201298dfa37ba5ed98707e2475ab1130342e6b8fbbd7abb0c178f"
     },
     {
       "name": "AiBOX-v0.1.62-macos-universal.dmg",
       "size": 16824966,
-      "url": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.62/AiBOX-v0.1.62-macos-universal.dmg",
+      "url": "https://aibox.im/dl/AiBOX-v0.1.62-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.62/AiBOX-v0.1.62-macos-universal.dmg",
       "sha256": "792282c3814a3784c6dee32a1c4436c0b28dc3fbffd4b98a9fcbaa97ef8e70c1"
     }
   ]

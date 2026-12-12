@@ -11,10 +11,12 @@
 // - 下载后必须校验 **size + SHA-256** 与快照一致，不一致直接丢弃该文件；
 // - 单文件超过 Pages 直传上限（25 MiB）则跳过并告警（Pages 会拒绝整次部署）；
 // - 任何失败默认**只告警不中断构建**（镜像缺了不影响站点）；`--require` 才硬失败。
+// - 目录里不属于本次快照的文件（上一个版本的包）会被清掉：留着只会让每次部署多传几十 MB，
+//   而且旧包会一直被人下到（`/dl/` 白名单只按文件名形状校验版本号，不校验「是不是当前版」）。
 //
 // 用法：node scripts/fetch-release-assets.mjs [--require] [--dry-run] [--force]
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const SNAPSHOT = 'src/data/verified-release.json';
@@ -24,24 +26,36 @@ export const MAX_ASSET_BYTES = 24 * 1024 * 1024;
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const TIMEOUT_MS = 180_000;
 
-/** 快照资产 → 下载计划（过滤掉不安全/超限的名字，纯函数便于离线单测）。 */
+/** 快照资产 → 下载计划（过滤掉不安全/超限的名字，纯函数便于离线单测）。
+ *
+ * 来源优先级：`githubUrl`（GitHub 资产地址）→ `url`（自有下载通道）。
+ * 为什么要 `githubUrl`：`url` 现在是 `https://aibox.im/dl/<name>`（客户端下载走自有域名），
+ * 而本脚本的职责恰恰是**填充** `public/dl/` —— 拿镜像当来源会变成自己拉自己（死循环）。
+ */
 export function assetPlan(assets, { maxBytes = MAX_ASSET_BYTES } = {}) {
   const plan = [];
   for (const a of Array.isArray(assets) ? assets : []) {
     if (!a || typeof a.name !== 'string' || !NAME_RE.test(a.name) || basename(a.name) !== a.name) continue;
-    if (typeof a.url !== 'string' || !/^https:\/\//.test(a.url)) continue;
+    const source = typeof a.githubUrl === 'string' && a.githubUrl ? a.githubUrl : a.url;
+    if (typeof source !== 'string' || !/^https:\/\//.test(source)) continue;
     if (!/^[0-9a-f]{64}$/i.test(String(a.sha256 ?? ''))) continue;
     if (typeof a.size !== 'number' || a.size <= 0) continue;
     if (a.size > maxBytes) {
-      plan.push({ ...a, skip: `larger than ${maxBytes} bytes (Pages upload limit)` });
+      plan.push({ ...a, source, skip: `larger than ${maxBytes} bytes (Pages upload limit)` });
       continue;
     }
-    plan.push({ ...a, skip: null });
+    plan.push({ ...a, source, skip: null });
   }
   return plan;
 }
 
 /** 计算 SHA-256（十六进制小写）。 */
+/** 目录里已有的文件 → 应当删掉的那些（不属于本次快照的文件名）。纯函数，便于单测。 */
+export function staleFiles(existing, keep) {
+  const wanted = new Set(keep);
+  return existing.filter((name) => !wanted.has(name));
+}
+
 export function sha256(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
@@ -55,9 +69,16 @@ export function verifyAsset(buf, asset) {
 }
 
 async function download(url) {
+  const headers = { accept: 'application/octet-stream', 'user-agent': 'aibox-site-mirror' };
+  // `aibox-app` 转私仓后，release 资产对匿名请求 404 → CI 里必须带 token（GH_TOKEN / GITHUB_TOKEN）。
+  // token 只在内存里拼请求头：不落盘、不打印。
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
+  if (token && /^https:\/\/(?:github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//.test(url)) {
+    headers.authorization = `Bearer ${token}`;
+  }
   const res = await fetch(url, {
     redirect: 'follow',
-    headers: { accept: 'application/octet-stream', 'user-agent': 'aibox-site-mirror' },
+    headers,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
@@ -104,7 +125,7 @@ async function main() {
       rmSync(target, { force: true });
     }
     try {
-      const buf = await download(a.url);
+      const buf = await download(a.source);
       const check = verifyAsset(buf, a);
       if (!check.ok) throw new Error(`校验失败：${check.reason}`);
       writeFileSync(target, buf);
@@ -114,6 +135,17 @@ async function main() {
       console.warn(`[mirror] ${a.name} 失败：${err instanceof Error ? err.message : String(err)}`);
       rmSync(target, { force: true });
     }
+  }
+
+  // 旧版本的包：清掉（清不掉不影响部署，只是多传一些字节）
+  try {
+    const keep = plan.filter((a) => !a.skip).map((a) => a.name);
+    for (const name of staleFiles(readdirSync(OUT_DIR), keep)) {
+      rmSync(join(OUT_DIR, name), { force: true });
+      console.log(`[mirror] 清掉旧文件：${name}`);
+    }
+  } catch (err) {
+    console.warn(`[mirror] 清理旧文件失败（不影响部署）：${err instanceof Error ? err.message : String(err)}`);
   }
 
   if (failed && require_) {

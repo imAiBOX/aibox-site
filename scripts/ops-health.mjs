@@ -10,9 +10,10 @@
 //   3. 统计接口是否活着（`/api/stats`，管理页和首页都用它）
 //   4. GitHub 最新 release 是什么、有几个资产
 //   5. **站点钉的版本 == GitHub 最新 release**（漂移 = 用户下载到旧包）
-//   6. 后台是否还在（302 → /login 属正常）
+//   6. **自有更新通道**（`/api/release` 活着、tag 不漂、清单里的包真能下且大小对得上）
+//   7. 后台是否还在（302 → /login 属正常）、后台配置是否齐全
 //
-// 判据口径：只有「站点/接口挂了」「版本漂移」算失败（exit 1）；其余是提示。
+// 判据口径：只有「站点/接口挂了」「版本漂移」「更新通道挂了」算失败（exit 1）；其余是提示。
 // 不猜、不重试掩盖：拿不到就报拿不到，把 curl / 浏览器留给人。
 //
 // 无第三方依赖；Node 18+（用全局 fetch）。放 cron 里每天跑一次即可。
@@ -79,6 +80,32 @@ async function httpGetOnce(url, { accept = "text/html", redirect = "follow" } = 
     });
     const body = await res.text();
     return { status: res.status, headers: res.headers, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** HEAD（只读头，不下 16MB 的包）；与 httpGet 同样的「网络失败重试一次」口径。 */
+async function httpHead(url) {
+  try {
+    return await httpHeadOnce(url);
+  } catch (error) {
+    retried += 1;
+    return await httpHeadOnce(url);
+  }
+}
+
+async function httpHeadOnce(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      method: "HEAD",
+      headers: { "user-agent": "aibox-ops-health/1" },
+      signal: controller.signal,
+    });
+    const length = Number(res.headers.get("content-length") ?? NaN);
+    return { status: res.status, length, ranges: res.headers.get("accept-ranges") };
   } finally {
     clearTimeout(timer);
   }
@@ -186,6 +213,63 @@ if (!releaseProbe.ok) {
         : `站点写了、release 里没有：${missing.join("，")}`,
     );
   }
+}
+
+// ── 7. 自有更新通道（`/api/release` + `/dl`）────────────────────────────────
+//
+// 转私仓后这是老用户拿到新版的**唯一**通道（GitHub 匿名 API 一律 404），
+// 所以「清单在不在、tag 忘没忘记改、清单里的包真能不能下」必须每天看一眼。
+const channelProbe = await timed(() => getJson(`${SITE}/api/release`));
+if (!channelProbe.ok) {
+  record(
+    "更新通道",
+    "fail",
+    `/api/release 不可用：${channelProbe.error.message}（客户端会回落 GitHub；转私仓后 = 谁都收不到更新）`,
+  );
+} else {
+  const manifest = channelProbe.value ?? {};
+  const assets = Array.isArray(manifest.assets) ? manifest.assets : [];
+  const problems = [];
+  if (!manifest.tag) problems.push("清单没有 tag（客户端会回落 GitHub）");
+  if (assets.length === 0) problems.push("清单没有资产（客户端会报 NO_ASSET）");
+  if (!sitePinned.error && manifest.tag && sitePinned.tag && manifest.tag !== sitePinned.tag) {
+    problems.push(`清单报 ${manifest.tag}，站点钉 ${sitePinned.tag}（部署没跟上？）`);
+  }
+  if (releaseProbe.ok && manifest.tag && manifest.tag !== releaseProbe.value.tag_name) {
+    problems.push(`清单报 ${manifest.tag}，GitHub 是 ${releaseProbe.value.tag_name}（用户会被告知没有新版）`);
+  }
+
+  // 抽最小的那个包 HEAD 一次：省流量，但足以发现「清单写了、/dl 上没有」
+  const probe = assets
+    .filter((a) => typeof a?.url === "string" && a.url)
+    .sort((a, b) => (a.size ?? 0) - (b.size ?? 0))[0];
+  let rangeWarn = "";
+  if (!probe) {
+    problems.push("清单里的资产都没有 url");
+  } else if (!/^https:\/\//.test(probe.url)) {
+    problems.push(`${probe.name}：url 不是 https`);
+  } else {
+    const head = await timed(() => httpHead(probe.url));
+    if (!head.ok) {
+      problems.push(`${probe.name} 打不开：${head.error.message}`);
+    } else if (head.value.status !== 200) {
+      problems.push(`${probe.name} → HTTP ${head.value.status}`);
+    } else {
+      if (Number.isFinite(head.value.length) && typeof probe.size === "number" && head.value.length !== probe.size) {
+        problems.push(`${probe.name}：线上 ${head.value.length}B ≠ 清单 ${probe.size}B`);
+      }
+      if (head.value.ranges !== "bytes") rangeWarn = `${probe.name} 不支持 Range（断点续传会退化为整包重下）`;
+    }
+  }
+
+  record(
+    "更新通道",
+    problems.length === 0 ? "ok" : "fail",
+    problems.length === 0
+      ? `/api/release ${manifest.tag} · ${assets.length} 个资产 · ${probe?.name ?? "—"} 可下`
+      : problems.join("；"),
+  );
+  if (rangeWarn) record("更新通道·续传", "warn", rangeWarn);
 }
 
 // ── 6. 后台 ───────────────────────────────────────────────────────────────────

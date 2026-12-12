@@ -7,13 +7,17 @@ const verified = JSON.parse(readFileSync(new URL('./verified-release.json', impo
 test('verified download snapshot contains both platform assets and checksums', () => {
   assert.match(verified.tag, /^v\d+\.\d+\.\d+$/);
   const releaseBase = 'https://github.com/imAiBOX/aibox-app/releases';
+  assert.equal(verified.tag, `v${verified.version}`, 'version 必须与 tag 对应（/api/release 契约）');
+  assert.equal(typeof verified.notes, 'string');
   assert.equal(verified.htmlUrl, `${releaseBase}/tag/${verified.tag}`);
   assert.equal(verified.assets.length, 2);
   for (const suffix of ['windows-x64.exe', 'macos-universal.dmg']) {
     const name = `AiBOX-${verified.tag}-${suffix}`;
     const asset = verified.assets.find((entry) => entry.name === name);
     assert.ok(asset);
-    assert.equal(asset.url, `${releaseBase}/download/${verified.tag}/${name}`);
+    // 下载走自有域名（GitHub 转私仓后匿名 404）；GitHub 地址只留给 CI 拉包
+    assert.equal(asset.url, `https://aibox.im/dl/${name}`);
+    assert.equal(asset.githubUrl, `${releaseBase}/download/${verified.tag}/${name}`);
     assert.match(asset.sha256, /^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(asset.size) && asset.size > 0);
   }

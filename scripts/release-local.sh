@@ -142,7 +142,7 @@ ssh_capture() { # ssh_capture <远端命令字符串> → stdout（dry-run 打�
 }
 
 # ── preflight ────────────────────────────────────────────────────────────────
-step "0/7 preflight（本地仓库状态，fail-closed）"
+step "0/8 preflight（本地仓库状态，fail-closed）"
 PF_FAIL=0
 pf_ok() { ok "$*"; }
 pf_bad() { # pf_bad <说明> —— 正式跑直接计数，dry-run 只警告
@@ -207,8 +207,8 @@ if [ "$DRY" = 1 ]; then
   note "dry-run：只打印计划，不 ssh / 不构建 / 不发布"
 fi
 
-# ── 1/7 连通性 ───────────────────────────────────────────────────────────────
-step "1/7 连通性（8 秒超时，连不上立刻失败）"
+# ── 1/8 连通性 ───────────────────────────────────────────────────────────────
+step "1/8 连通性（8 秒超时，连不上立刻失败）"
 STATE="什么都没变（还没开始传源码）"
 if [ "$DRY" = 1 ]; then
   ssh_run 'true'
@@ -224,8 +224,8 @@ else
   ok "ssh 通"
 fi
 
-# ── 2/7 源码传递 ─────────────────────────────────────────────────────────────
-step "2/7 源码传递（git archive HEAD → mac）"
+# ── 2/8 源码传递 ─────────────────────────────────────────────────────────────
+step "2/8 源码传递（git archive HEAD → mac）"
 STATE="只生成了本地 /tmp/aibox-src.tgz，mac 上没动任何东西"
 run git -C "$APP_REPO" archive --format=tar.gz -o /tmp/aibox-src.tgz HEAD
 # 保留 ~/aibox-build/src/target 增量缓存，其余全清（避免上一次构建的旧源文件混进来）
@@ -233,8 +233,8 @@ ssh_run "mkdir -p $B/src && cd $B/src && find . -maxdepth 1 -mindepth 1 ! -name 
 STATE="mac 上 ~/aibox-build/src 已解出新源码；线上未变"
 [ "$DRY" = 1 ] || ok "源码已解到 ~/aibox-build/src（保留 target 缓存）"
 
-# ── 3/7 远端工具链 ───────────────────────────────────────────────────────────
-step "3/7 mac 工具链自检"
+# ── 3/8 远端工具链 ───────────────────────────────────────────────────────────
+step "3/8 mac 工具链自检"
 STATE="mac 上有源码但还没构建；线上未变"
 if [ "$DRY" = 1 ]; then
   ssh_run "test -x $B/node/bin/node && $B/node/bin/node -v"
@@ -254,16 +254,16 @@ else
   ok "node $(printf '%s' "$TOOL_OUT" | tr -d '\r')"
 fi
 
-# ── 4/7 依赖 / 版本注入 / 目录快照 ───────────────────────────────────────────
-step "4/7 依赖 + 版本注入 + 内嵌目录快照"
+# ── 4/8 依赖 / 版本注入 / 目录快照 ───────────────────────────────────────────
+step "4/8 依赖 + 版本注入 + 内嵌目录快照"
 STATE="mac 上依赖装了一半/版本已改；线上未变"
 ssh_run "$REMOTE_ENV cd $B/src && pnpm install --frozen-lockfile" || die "pnpm install 失败（锁文件与 package.json 不一致？）"
 ssh_run "$REMOTE_ENV cd $B/src && node scripts/set-version.mjs $VER" || die "set-version 失败（版本号没注入，包会是旧版本）"
 ssh_run "$REMOTE_ENV cd $B/src && node scripts/gen-registry-snapshot.mjs" || warn "gen-registry-snapshot 失败（runbook §3：不阻断，内嵌目录用仓库里的旧快照）"
 STATE="mac 上版本已注入为 $VER；线上未变"
 
-# ── 5/7 构建 ─────────────────────────────────────────────────────────────────
-step "5/7 tauri build（universal，--bundles app；dmg 由 hdiutil 自己打）"
+# ── 5/8 构建 ─────────────────────────────────────────────────────────────────
+step "5/8 tauri build（universal，--bundles app；dmg 由 hdiutil 自己打）"
 STATE="mac 上可能已产出 .app；线上未变（不会有人看到半成品）"
 note "必须 --bundles app：bundle_dmg.sh 走 AppleScript 驱动 Finder，SSH 无 GUI 会话下必报 -1712"
 note "签名口径与 CI 一致：APPLE_SIGNING_IDENTITY=\"-\" → ad-hoc（spctl rejected 属预期，不是缺陷）"
@@ -272,8 +272,8 @@ ssh_run "$REMOTE_ENV cd $B/src && APPLE_SIGNING_IDENTITY=\"-\" pnpm exec tauri b
 STATE="mac 上有新 .app，但还没有 dmg；线上未变"
 [ "$DRY" = 1 ] || ok ".app 构建完成"
 
-# ── 6/7 dmg + 校验 + 回传 ───────────────────────────────────────────────────
-step "6/7 手工打 dmg + 版本/架构/sha 校验"
+# ── 6/8 dmg + 校验 + 回传 ───────────────────────────────────────────────────
+step "6/8 手工打 dmg + 版本/架构/sha 校验"
 STATE="mac 上有 .app、可能已有 dmg；线上未变"
 APP_PATH="$B/src/target/universal-apple-darwin/release/bundle/macos/AiBOX.app"
 ssh_run "set -e; B=$B; APP=$APP_PATH; rm -rf \"\$B/dmgstage\"; mkdir -p \"\$B/dmgstage\"; cp -R \"\$APP\" \"\$B/dmgstage/\"; ln -sfn /Applications \"\$B/dmgstage/Applications\"; hdiutil create -volname AiBOX -srcfolder \"\$B/dmgstage\" -ov -format UDZO \"\$B/$DMG\"" ||
@@ -299,7 +299,7 @@ else
 fi
 
 STEP6_STATE_START="$STATE"
-step "6b/7 回传（ssh 'cat …' > 本地文件，不用 scp）"
+step "6b/8 回传（ssh 'cat …' > 本地文件，不用 scp）"
 STATE="mac 上 dmg 已出，正在回传；线上未变"
 run mkdir -p "$OUT_DIR"
 if [ "$DRY" = 1 ]; then
@@ -322,8 +322,8 @@ else
 fi
 STATE="$STEP6_STATE_START（dmg 已回传并核对，未发布）"
 
-# ── 7/7 发布 + digest 交叉核对 ───────────────────────────────────────────────
-step "7/7 gh release create + GitHub digest 交叉核对"
+# ── 7/8 发布 + digest 交叉核对 ───────────────────────────────────────────────
+step "7/8 gh release create + GitHub digest 交叉核对"
 STATE="dmg 已回传并核对，但还没发布——GitHub / 站点都没变，可直接重跑本脚本"
 note "--target main：不能传 sha（v0.1.52 实测 422 target_commitish is invalid）"
 # --repo 绝对不能省：`gh release create` 不给 --repo 时按「当前目录所属仓库」解析，
@@ -336,7 +336,7 @@ if [ "$DRY" = 1 ]; then
   run gh api "/repos/$GH_REPO/releases/tags/$TAG" --jq '[.assets[]|{name,size,digest}]'
   note "（dry-run 不执行；正式跑会逐条比对 name/size/digest 与本地文件）"
 else
-  step "7b/7 GitHub 自己的 digest 交叉核对（只信 GitHub，不信本地 sha256）"
+  step "7b/8 GitHub 自己的 digest 交叉核对（只信 GitHub，不信本地 sha256）"
   ASSETS_JSON="$(gh api "/repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | "\(.name)\t\(.size)\t\(.digest)"')" ||
     die "拿不到 release 资产列表（发布成功但核对失败——先去网页确认资产是否在）"
   printf '%s\n' "$ASSETS_JSON" | sed 's/^/        /'
@@ -351,6 +351,26 @@ else
   STATE="release $TAG 已发布且 mac 资产核对通过；Windows exe 与站点钉版本仍待处理"
 fi
 
+# ── 8/8 自有更新通道（/api/release + /dl）─────────────────────────────────────
+step "8/8 自有更新通道核对（GitHub / 站点快照 / dl / api/release 四处）"
+STATE="release $TAG 已发布；自有通道尚未核对"
+note "客户端「有没有新版」读 https://aibox.im/api/release（数据源就是站点快照），包从 /dl/ 下"
+note "R2 未开通（需绑支付方式，code 10042）→ 包走 Pages 静态通道 public/dl/；开通后 functions/dl 自动优先用 R2"
+if [ "$DRY" = 1 ]; then
+  run node scripts/verify-release.mjs --tag "$TAG"
+  note "（dry-run 只打印；正式跑会真去 aibox.im 核对四处，全绿才继续）"
+else
+  PIN_TAG="$(node -e 'process.stdout.write(require("./src/data/verified-release.json").tag ?? "")' 2>/dev/null || echo "")"
+  if [ "$PIN_TAG" != "$TAG" ]; then
+    warn "站点快照还钉着「${PIN_TAG:-读不出来}」（不是 $TAG）→ /api/release 会报旧版、下载页给旧包"
+    note "改 src/data/verified-release.json：tag / publishedAt / 每个资产的 name·size·sha256·url(https://aibox.im/dl/<name>)"
+    note "然后 commit + push 触发部署，再重跑本步（脚本不替你改快照：sha256 写错比不写更糟）"
+  fi
+  run node scripts/verify-release.mjs --tag "$TAG" ||
+    die "自有通道核对失败（上面四条判据任一红：GitHub / 快照 / /dl / /api/release）"
+fi
+STATE="release $TAG 已发布；自有通道核对见上（四处全绿才算发完）"
+
 # ── 收尾 ─────────────────────────────────────────────────────────────────────
 step "收尾 · 还剩这些手工步骤（脚本不替你做）"
 cat <<EOF
@@ -364,10 +384,16 @@ cat <<EOF
        gh release upload $TAG $EXE --repo imAiBOX/aibox-app   # 同样必须带 --repo（脚本工作目录在站点仓）
      版本核对（PowerShell）：(Get-Item .\\AiBOX.exe).VersionInfo.ProductVersion
 
-  2) 站点钉版本（aibox-site）：
-       改 src/data/verified-release.json 的 tag / publishedAt / 两个资产的 name·size·url·sha256
-       然后 node scripts/verify-release.mjs --tag $TAG 应全绿，再 commit + push 触发部署
-       部署后确认 https://aibox.im/<lang>/download/ 显示 $TAG
+  2) 站点钉版本（aibox-site，决定下载页 + /api/release 两边一起变）：
+       改 src/data/verified-release.json 的 tag / publishedAt / 两个资产的 name·size·sha256·url(https://aibox.im/dl/<name>)
+       commit + push 触发部署（CI 会把两个包从 release 拉到 dist/dl/ 并校验 sha256）
+       部署后重跑：node scripts/verify-release.mjs --tag $TAG 应「四处一致 ✅」
+       再确认 https://aibox.im/<lang>/download/ 显示 $TAG、https://aibox.im/api/release 报 $TAG
+       自检（不依赖 GitHub，转私仓后照样要绿）：
+         curl -sI https://aibox.im/dl/$DMG | head -5        # 200 + content-length + accept-ranges: bytes
+         curl -s -r 0-1023 https://aibox.im/dl/$DMG | wc -c  # 1024（Range 生效）
+         curl -s https://aibox.im/api/release | head -c 200  # 含 "tag"
+
 
   3) 多出来的 tag CI（gh release create 会再触发一次，没有可用 macOS runner，会空转 24h）：
        gh run list --limit 5  → 找到这次 tag run → gh run cancel <id>
