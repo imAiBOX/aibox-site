@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+// 运营态健康检查（一键探活）—— `node scripts/ops-health.mjs [--json] [--quiet]`
+//
+// 为什么要有：进入永久运营后，问题不会以「报错」的形式出现，而是以
+// **「某天开始没人能激活」「站点钉的版本和 GitHub 最新 release 不一致」** 的形式出现。
+// 这份脚本把「上线后每天都在变的那些事实」变成一次可重跑的检查：
+//
+//   1. 站点首页 / 下载页 / faq 是否 200（部署挂了第一现场）
+//   2. 授权接口是否活着（`config-status` 必须回 ok:true；顺带报支付是否已启用）
+//   3. 统计接口是否活着（`/api/stats`，管理页和首页都用它）
+//   4. GitHub 最新 release 是什么、有几个资产
+//   5. **站点钉的版本 == GitHub 最新 release**（漂移 = 用户下载到旧包）
+//   6. 后台是否还在（302 → /login 属正常）
+//
+// 判据口径：只有「站点/接口挂了」「版本漂移」算失败（exit 1）；其余是提示。
+// 不猜、不重试掩盖：拿不到就报拿不到，把 curl / 浏览器留给人。
+//
+// 无第三方依赖；Node 18+（用全局 fetch）。放 cron 里每天跑一次即可。
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE_DIR = join(HERE, "..");
+const SITE = process.env.AIBOX_SITE ?? "https://aibox.im";
+// 后台域名**不写进这个仓**（公仓，pre-push 扫描会拒）：从环境变量读，没配就跳过这项。
+// 运维脚本在本机 cron 里跑，`AIBOX_ADMIN=https://<后台域名>` 写在自己的 crontab/`.envrc` 里。
+const ADMIN = process.env.AIBOX_ADMIN ?? "";
+const REPO = process.env.AIBOX_REPO ?? "imAiBOX/aibox-app";
+const TIMEOUT_MS = Number(process.env.OPS_TIMEOUT_MS ?? 12_000);
+
+const results = [];
+let failed = 0;
+let warned = 0;
+
+function record(name, level, detail) {
+  results.push({ name, level, detail });
+  if (level === "fail") failed += 1;
+  if (level === "warn") warned += 1;
+}
+
+async function timed(fn) {
+  const started = Date.now();
+  try {
+    return { ok: true, value: await fn(), ms: Date.now() - started };
+  } catch (error) {
+    return { ok: false, error, ms: Date.now() - started };
+  }
+}
+
+/** GET with hard timeout — 挂住的请求比失败的请求更糟（cron 会卡到下一轮）。 */
+let retried = 0;
+
+/**
+ * 一次重试。
+ *
+ * 本机网络（WSL + 代理）偶发 `fetch failed`，而同一时刻另一个请求就是通的——单次失败
+ * 会变成假故障，假故障会让告警失去意义。所以网络层失败重试一次；**HTTP 状态码不重试**
+ * （404/500 是站点在说话，不是网络抖动）。
+ */
+async function httpGet(url, options) {
+  try {
+    return await httpGetOnce(url, options);
+  } catch (error) {
+    retried += 1;
+    return await httpGetOnce(url, options);
+  }
+}
+
+async function httpGetOnce(url, { accept = "text/html", redirect = "follow" } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: { accept, "user-agent": "aibox-ops-health/1" },
+      redirect,
+      signal: controller.signal,
+    });
+    const body = await res.text();
+    return { status: res.status, headers: res.headers, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getJson(url) {
+  const res = await httpGet(url, { accept: "application/json" });
+  let parsed = null;
+  try {
+    parsed = JSON.parse(res.body);
+  } catch {
+    throw new Error(`不是 JSON（HTTP ${res.status}）：${res.body.slice(0, 80)}`);
+  }
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+  return parsed;
+}
+
+// ── 1. 站点页面 ───────────────────────────────────────────────────────────────
+// 路由真实形状：站点是 `/[lang]/<page>/`，只有 download/docs/feedback 有免语言短链（`download.astro` 等）。
+// 首页 `/` 是 302 → 语言首页，所以按 200/302 都算活。
+const PAGES = ["/en/", "/en/download/", "/en/faq/", "/en/apps/", "/download/", "/feedback/"];
+const pageProbe = await timed(async () => {
+  const out = [];
+  for (const path of PAGES) {
+    const res = await httpGet(SITE + path);
+    out.push({ path, status: res.status, bytes: res.body.length });
+  }
+  return out;
+});
+if (!pageProbe.ok) {
+  record("站点页面", "fail", `${SITE} 打不开：${pageProbe.error.message}`);
+} else {
+  const okStatus = (s) => s === 200 || s === 302;
+  const bad = pageProbe.value.filter((p) => !okStatus(p.status) || p.bytes < 500);
+  record(
+    "站点页面",
+    bad.length === 0 ? "ok" : "fail",
+    bad.length === 0
+      ? `${PAGES.length} 个页面可访问（${pageProbe.ms}ms）`
+      : bad.map((p) => `${p.path} → ${p.status} / ${p.bytes}B`).join("，"),
+  );
+}
+
+// ── 2. 授权接口 ───────────────────────────────────────────────────────────────
+const licenseProbe = await timed(() => getJson(`${SITE}/api/license/config-status`));
+if (!licenseProbe.ok) {
+  record("授权接口", "fail", `config-status 不可用：${licenseProbe.error.message}`);
+} else {
+  const cfg = licenseProbe.value;
+  if (cfg.ok !== true) {
+    record("授权接口", "fail", `config-status 返回 ok=${cfg.ok}（reason=${cfg.reason ?? "—"}）`);
+  } else {
+    record(
+      "授权接口",
+      "ok",
+      `config-status ok${cfg.enabled ? ` · 支付已启用（${cfg.amount} ${cfg.asset}/${cfg.chainKey}）` : " · 支付未启用（未填 aipay key）"}`,
+    );
+  }
+}
+
+// ── 3. 统计接口 ───────────────────────────────────────────────────────────────
+const statsProbe = await timed(() => getJson(`${SITE}/api/stats`));
+if (!statsProbe.ok) {
+  record("统计接口", "warn", `/api/stats 不可用：${statsProbe.error.message}（管理页会显示「暂无统计」）`);
+} else {
+  const s = statsProbe.value;
+  const apps = s.installs ?? s.counts ?? {};
+  record("统计接口", "ok", `${Object.keys(apps).length} 个应用有数据（管理页/首页都用它）`);
+}
+
+// ── 4/5. release 与站点钉版本 ─────────────────────────────────────────────────
+const releaseProbe = await timed(() => getJson(`https://api.github.com/repos/${REPO}/releases/latest`));
+const sitePinned = (() => {
+  try {
+    return JSON.parse(readFileSync(join(SITE_DIR, "src/data/verified-release.json"), "utf8"));
+  } catch (error) {
+    return { error: error.message };
+  }
+})();
+
+if (!releaseProbe.ok) {
+  record("GitHub release", "warn", `拿不到最新 release：${releaseProbe.error.message}`);
+} else {
+  const rel = releaseProbe.value;
+  const assets = Array.isArray(rel.assets) ? rel.assets : [];
+  record("GitHub release", "ok", `${rel.tag_name} · ${assets.length} 个资产 · ${rel.published_at ?? "—"}`);
+
+  if (sitePinned.error) {
+    record("站点钉版本", "fail", `verified-release.json 读不出来：${sitePinned.error}`);
+  } else if (sitePinned.tag !== rel.tag_name) {
+    record(
+      "站点钉版本",
+      "fail",
+      `漂移：站点钉 ${sitePinned.tag}，GitHub 最新 ${rel.tag_name}（用户会下载到旧包 / 升级提示对不上）`,
+    );
+  } else {
+    const pinnedNames = Object.values(sitePinned.assets ?? {}).map((a) => a?.name).filter(Boolean);
+    const liveNames = assets.map((a) => a.name);
+    const missing = pinnedNames.filter((n) => !liveNames.includes(n));
+    record(
+      "站点钉版本",
+      missing.length === 0 ? "ok" : "warn",
+      missing.length === 0
+        ? `${sitePinned.tag} 与站点一致（${pinnedNames.length} 个资产都在）`
+        : `站点写了、release 里没有：${missing.join("，")}`,
+    );
+  }
+}
+
+// ── 6. 后台 ───────────────────────────────────────────────────────────────────
+const adminProbe = ADMIN
+  ? await timed(() => httpGet(ADMIN + "/", { redirect: "manual" }))
+  : { ok: false, skipped: true, error: new Error("未设置 AIBOX_ADMIN") };
+if (adminProbe.skipped) {
+  record("管理后台", "skip", "未设置 AIBOX_ADMIN（公仓不写后台域名，本机 cron 里配）");
+} else if (!adminProbe.ok) {
+  record("管理后台", "warn", `打不开：${adminProbe.error.message}`);
+} else {
+  const { status } = adminProbe.value;
+  record(
+    "管理后台",
+    status === 200 || status === 302 || status === 301 ? "ok" : "fail",
+    status === 302 || status === 301 ? `HTTP ${status}（未登录应跳登录页）` : `HTTP ${status}`,
+  );
+}
+
+// ── 输出 ──────────────────────────────────────────────────────────────────────
+const ICON = { ok: "✅", warn: "⚠️ ", fail: "❌", skip: "· " };
+const jsonMode = process.argv.includes("--json");
+if (jsonMode) {
+  console.log(
+    JSON.stringify(
+      { generatedAt: new Date().toISOString(), site: SITE, admin: ADMIN, repo: REPO, failed, warned, results },
+      null,
+      2,
+    ),
+  );
+} else if (!process.argv.includes("--quiet") || failed > 0) {
+  console.log(`AiBOX 运营体检 · ${new Date().toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}\n`);
+  for (const r of results) console.log(`${ICON[r.level]} ${r.name}：${r.detail}`);
+  console.log(
+    `\n${failed === 0 ? "全部正常" : `${failed} 项失败`}${warned ? `，${warned} 项提示` : ""}${retried ? `（${retried} 次网络重试）` : ""}`,
+  );
+}
+
+process.exit(failed === 0 ? 0 : 1);
