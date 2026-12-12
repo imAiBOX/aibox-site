@@ -17,7 +17,7 @@ import part8 from './parts/collections.de.ts';
 const dict: PagesPartial = {
   download: {
     title: 'AiBOX herunterladen',
-    lede: 'Eine Datei. Doppelklick, und sie läuft – nichts zu installieren, keine Administratorrechte, keine Änderungen am System.',
+    lede: 'Eine Datei. Doppelklick, und sie läuft – nichts zu installieren, keine Administratorrechte, keine Änderungen am System. Für die erste Nutzung braucht es einen Einladungscode (ein Code pro Gerät, anforderbar über die Feedback-Seite).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 Bit · portabel',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Was kostet es?',
-        a: 'Nichts. AiBOX ist kostenlos und quelloffen. Sie zahlen nur den KI-Anbieter, dessen API-Schlüssel Sie ohnehin haben.',
+        a: 'Der Download ist kostenlos, aber zum Freischalten auf einem Rechner braucht es einen Einladungscode (ein Code pro Gerät — anforderbar über die Feedback-Seite). Kein Abo: Sie zahlen nur den Modellanbieter hinter Ihrem eigenen API-Schlüssel, und mit lokalem Ollama gar nichts. Der Quellcode ist öffentlich.',
       },
       {
         q: 'Etwas ist schiefgelaufen – was jetzt?',

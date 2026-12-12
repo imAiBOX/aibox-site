@@ -17,7 +17,7 @@ import part8 from './parts/collections.fr.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Télécharger AiBOX',
-    lede: 'Un seul fichier. Double-cliquez, ça démarre — rien à installer, pas de droits administrateur, aucune modification de votre système.',
+    lede: 'Un seul fichier. Double-cliquez, ça démarre — rien à installer, pas de droits administrateur, aucune modification de votre système. La première utilisation demande un code d’invitation (un code par appareil, à demander depuis la page de retour).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bits · portable',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Combien ça coûte ?',
-        a: 'Rien. AiBOX est gratuit et open source. Vous ne payez que le fournisseur d’IA dont vous avez déjà la clé API.',
+        a: 'Le téléchargement est gratuit, mais l’activation sur une machine demande un code d’invitation (un code par appareil — à demander depuis la page de retour). Pas d’abonnement : vous ne payez que le fournisseur du modèle derrière votre propre clé API, et rien du tout avec Ollama en local. Le code source est public.',
       },
       {
         q: 'Quelque chose a mal tourné — et maintenant ?',

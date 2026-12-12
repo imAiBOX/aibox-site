@@ -16,7 +16,7 @@ import part8 from './parts/collections.id.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Unduh AiBOX',
-    lede: 'Satu berkas. Klik dua kali dan langsung jalan — tidak perlu memasang, tanpa hak admin, dan tidak mengubah sistem Anda.',
+    lede: 'Satu berkas. Klik dua kali dan langsung jalan — tidak perlu memasang, tanpa hak admin, dan tidak mengubah sistem Anda. Pemakaian pertama perlu satu kode undangan (satu kode untuk satu perangkat, minta lewat halaman masukan).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64-bit · portabel',
@@ -110,7 +110,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Berapa biayanya?',
-        a: 'Gratis. AiBOX gratis dan bersumber terbuka. Anda hanya membayar penyedia AI yang API key-nya sudah Anda punya.',
+        a: 'Unduhannya gratis, tetapi untuk membukanya di satu komputer perlu satu kode undangan (satu kode untuk satu perangkat — minta lewat halaman masukan). Tanpa langganan: Anda hanya membayar penyedia model di balik API key Anda sendiri, dan nol jika memakai Ollama lokal. Kode sumbernya terbuka.',
       },
       {
         q: 'Ada yang tidak beres — sekarang bagaimana?',

@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'O OpenClaw é grátis?',
-          a: 'O aplicativo em si é grátis e de código aberto. Você só paga o provedor do modelo cuja chave usa — ou nada, no caminho do Ollama local.',
+          a: 'O OpenClaw em si é grátis e de código aberto — você também pode instalá-lo por conta própria. Instalar pelo AiBOX exige um código de convite do AiBOX, porque é o código que libera o instalador.',
         },
         {
           q: 'Onde fica guardada a minha chave API?',

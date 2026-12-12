@@ -17,7 +17,7 @@ import part8 from './parts/collections.zh-tw.ts';
 const dict: PagesPartial = {
   download: {
     title: '下載 AiBOX',
-    lede: '一個檔案，雙擊就能用——不用安裝、不需要系統管理員權限、不會更動你的系統。',
+    lede: '一個檔案，雙擊就能用——不用安裝、不需要系統管理員權限、不會更動你的系統。首次使用需要一組邀請碼（一組碼一台設備，可在回饋頁申請）。',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 位元 · 免安裝可攜版',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: '要收費嗎？',
-        a: '免費、開源。你只需要付給 AI 服務商 API key 的費用（那本來就是你自己的）。',
+        a: '下載免費，但要在一台機器上安裝使用需要一組邀請碼（一組碼解鎖一台設備，可透過回饋頁申請）。不收訂閱費：你只付自己那家模型服務商的 key 錢，走本機 Ollama 則一毛不花。原始碼公開。',
       },
       {
         q: '出問題了怎麼辦？',

@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'OpenClaw ücretsiz mi?',
-          a: 'Uygulamanın kendisi ücretsiz ve açık kaynak. Yalnızca anahtarını kullandığınız model sağlayıcısına ödeme yaparsınız — yerel Ollama yolunda ise hiç ödeme yapmazsınız.',
+          a: 'OpenClaw’un kendisi ücretsiz ve açık kaynak — kendiniz de kurabilirsiniz. AiBOX üzerinden kurmak ise bir AiBOX davet kodu gerektirir, çünkü kodu kurulum aracını açan şeydir.',
         },
         {
           q: 'API anahtarım nerede saklanıyor?',

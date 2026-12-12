@@ -17,7 +17,7 @@ import part8 from './parts/collections.es.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Descargar AiBOX',
-    lede: 'Un solo archivo. Haz doble clic y funciona: nada que instalar, sin permisos de administrador y sin tocar tu sistema.',
+    lede: 'Un solo archivo. Haz doble clic y funciona: nada que instalar, sin permisos de administrador y sin tocar tu sistema. El primer uso necesita un código de invitación (un código por dispositivo; se pide en la página de comentarios).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bits · portable',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: '¿Cuánto cuesta?',
-        a: 'Nada. AiBOX es gratis y de código abierto. Solo pagas al proveedor de IA cuya clave de API ya tienes.',
+        a: 'La descarga es gratis, pero para desbloquearlo en un equipo hace falta un código de invitación (un código por dispositivo — se pide desde la página de comentarios). Sin suscripción: solo pagas al proveedor del modelo de tu propia clave de API, y nada en absoluto con Ollama local. El código fuente es público.',
       },
       {
         q: 'Algo ha salido mal, ¿y ahora qué?',

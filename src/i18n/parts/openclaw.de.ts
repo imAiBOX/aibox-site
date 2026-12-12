@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'Ist OpenClaw kostenlos?',
-          a: 'Die App selbst ist kostenlos und quelloffen. Du zahlst nur den Modellanbieter, dessen Schlüssel du nutzt — oder gar nichts mit Ollama lokal.',
+          a: 'OpenClaw selbst ist kostenlos und quelloffen — du kannst es auch selbst installieren. Wer es über AiBOX installiert, braucht einen AiBOX-Einladungscode, denn der Code schaltet den Installer frei.',
         },
         {
           q: 'Wo liegt mein API-Schlüssel?',

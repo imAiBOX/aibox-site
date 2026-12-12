@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'Apakah OpenClaw gratis?',
-          a: 'Aplikasinya sendiri gratis dan terbuka. Anda hanya membayar penyedia model yang kuncinya Anda pakai — atau tidak membayar apa pun lewat Ollama lokal.',
+          a: 'OpenClaw sendiri gratis dan terbuka — Anda juga bisa memasangnya sendiri. Memasangnya lewat AiBOX tetap perlu kode undangan AiBOX, karena kode itulah yang membuka pemasangnya.',
         },
         {
           q: 'Di mana kunci API saya disimpan?',
