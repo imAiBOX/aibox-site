@@ -166,6 +166,6 @@ test('selectDeliverable：可见范围（全部 / 只激活 / 只未激活）', 
   ];
   assert.deepEqual(selectDeliverable(rows, NOW, '', '', 'active').map((i) => i.id).sort(), ['all', 'paid']);
   assert.deepEqual(selectDeliverable(rows, NOW, '', '', 'inactive').map((i) => i.id).sort(), ['all', 'free']);
-  // 没声明状态：只给通用的（避免把「只给未激活用户」的邀请码发给已经激活的人）
+  // 没声明状态：只给通用的（避免把「只给未激活用户」的激活码发给已经激活的人）
   assert.deepEqual(selectDeliverable(rows, NOW, '').map((i) => i.id), ['all']);
 });

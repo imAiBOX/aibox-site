@@ -16,7 +16,7 @@ import part8 from './parts/collections.pt.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Baixar o AiBOX',
-    lede: 'Um arquivo só. Clique duas vezes e ele roda — nada para instalar, sem direitos de administrador e sem mexer no seu sistema. O primeiro uso pede um código de convite (um código por dispositivo, peça na página de feedback).',
+    lede: 'Um arquivo só. Clique duas vezes e ele roda — nada para instalar, sem direitos de administrador e sem mexer no seu sistema. O primeiro uso pede um código de ativação (um código por dispositivo, peça na página de feedback).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bits · portátil',
@@ -110,7 +110,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Quanto custa?',
-        a: 'O download é grátis, mas para desbloquear num computador é preciso um código de convite (um código por dispositivo — peça na página de feedback). Sem assinatura: você só paga o provedor do modelo da sua própria API key, e nada no caminho com Ollama local. O código-fonte é público.',
+        a: 'O download é grátis, mas para desbloquear num computador é preciso um código de ativação (um código por dispositivo — peça na página de feedback). Sem assinatura: você só paga o provedor do modelo da sua própria API key, e nada no caminho com Ollama local. O código-fonte é público.',
       },
       {
         q: 'Deu algo errado — e agora?',

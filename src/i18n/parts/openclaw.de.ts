@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'Ist OpenClaw kostenlos?',
-          a: 'OpenClaw selbst ist kostenlos und quelloffen — du kannst es auch selbst installieren. Wer es über AiBOX installiert, braucht einen AiBOX-Einladungscode, denn der Code schaltet den Installer frei.',
+          a: 'OpenClaw selbst ist kostenlos und quelloffen — du kannst es auch selbst installieren. Wer es über AiBOX installiert, braucht einen AiBOX-Aktivierungscode, denn der Code schaltet den Installer frei.',
         },
         {
           q: 'Wo liegt mein API-Schlüssel?',

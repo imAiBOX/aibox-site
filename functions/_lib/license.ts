@@ -1,4 +1,4 @@
-// License helpers（离线 node --test 可测的纯逻辑层）——邀请码 / 激活码的格式、状态机与限速判定。
+// License helpers（离线 node --test 可测的纯逻辑层）——激活码 / 激活码的格式、状态机与限速判定。
 //
 // 职责边界：码归一化与校验 + 请求体校验 + 激活/恢复/校验三个状态机 + 限速桶键与 SQL。
 // Pages Function（`api/license/*.ts`）只做「读库 → 调这里判定 → 按判定写库 → 出 JSON」的薄胶水。

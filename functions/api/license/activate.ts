@@ -1,4 +1,4 @@
-// POST /api/license/activate —— 用邀请码激活这台设备（唯一会写绑定的接口）。
+// POST /api/license/activate —— 用激活码激活这台设备（唯一会写绑定的接口）。
 //
 // 入参：`{code, deviceHash, os, appVersion}`；出参见设计文档 §3。
 // 判定全在 `_lib/license.ts`（纯逻辑，可离线单测），落库在 `_lib/license-api.ts`。

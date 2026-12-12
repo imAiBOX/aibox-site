@@ -1,4 +1,4 @@
--- aibox-telemetry（D1）表结构 —— 邀请码 / 激活码（收费闸门）。
+-- aibox-telemetry（D1）表结构 —— 激活码 / 激活码（收费闸门）。
 --
 -- 应用方式（二选一，幂等，重复执行安全）：
 --   wrangler d1 execute aibox-telemetry --remote --file=scripts/license-schema.sql
@@ -22,7 +22,7 @@
 --   激活 ≈ 3~4 行写（2 个限速桶 + 码置 active + 设备行 upsert）；恢复/校验 ≈ 2 行写（只有限速桶）+ 1~2 行读。
 --   10 万码 ≈ 20 MB 存储（免费 5 GB）。
 
--- 邀请码：一行一个码。一码一台设备。
+-- 激活码：一行一个码。一码一台设备。
 CREATE TABLE IF NOT EXISTS license_codes (
   code         TEXT PRIMARY KEY,             -- 8 位，32 符号表（见下）
   batch        TEXT NOT NULL DEFAULT '',     -- 批次标签（如 tg-2026-12），用于按批次统计/导出
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS license_rate (
 -- 支付 key 泄漏 = 别人能替你建单，webhookSecret 泄漏 = 别人能伪造「已付款」。
 -- 解不开（换过 secret / 值被改）→ 一律当未配置（fail-closed），不会退化成「明文当密文用」。
 --
--- `aipay.plan` 是 JSON：{"amount":"12.50","asset":"USDT","chainKey":"bsc","description":"AiBOX 邀請碼"}
+-- `aipay.plan` 是 JSON：{"amount":"12.50","asset":"USDT","chainKey":"bsc","description":"AiBOX 激活碼"}
 -- `aipay.enabled` 只认字符串 "1" / "0"（不用 0/1 数字：D1 的 TEXT 列会把它变成字符串，
 -- 两边口径不一致就会出现「后台开着、线上下不了单」）。
 -- `aipay.baseUrl` 默认 https://api.aipay.im（配成密文或明文都能读，方便指向沙箱）。

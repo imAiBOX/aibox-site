@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'Apakah OpenClaw gratis?',
-          a: 'OpenClaw sendiri gratis dan terbuka — Anda juga bisa memasangnya sendiri. Memasangnya lewat AiBOX tetap perlu kode undangan AiBOX, karena kode itulah yang membuka pemasangnya.',
+          a: 'OpenClaw sendiri gratis dan terbuka — Anda juga bisa memasangnya sendiri. Memasangnya lewat AiBOX tetap perlu kode aktivasi AiBOX, karena kode itulah yang membuka pemasangnya.',
         },
         {
           q: 'Di mana kunci API saya disimpan?',

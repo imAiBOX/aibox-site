@@ -243,7 +243,7 @@ async function seededConfig(over = {}) {
     'aipay.merchantId': 'mch_test',
     'aipay.apiKey': await encryptConfigValue(API_KEY, ENC_KEY),
     'aipay.webhookSecret': await encryptConfigValue(SECRET, ENC_KEY),
-    'aipay.plan': JSON.stringify({ amount: '12.50', asset: 'USDT', chainKey: 'bsc', description: 'AiBOX 邀請碼' }),
+    'aipay.plan': JSON.stringify({ amount: '12.50', asset: 'USDT', chainKey: 'bsc', description: 'AiBOX 激活碼' }),
     'aipay.enabled': '1',
   };
   return { ...rows, ...over };
@@ -297,7 +297,7 @@ test('价目 JSON：缺字段 / 坏 JSON / 非正金额 一律丢弃（宁可不
     amount: '12.50',
     asset: 'USDT',
     chainKey: 'bsc',
-    description: 'AiBOX 邀請碼',
+    description: 'AiBOX 激活碼',
   });
   for (const bad of ['', 'not json', '{}', '{"amount":"12.50","asset":"USDT"}', '{"amount":"0","asset":"USDT","chainKey":"bsc"}', '{"amount":"-1","asset":"USDT","chainKey":"bsc"}', '{"amount":"1e3","asset":"USDT","chainKey":"bsc"}', '[]']) {
     assert.equal(parsePlan(bad), null, `应判非法：${bad}`);

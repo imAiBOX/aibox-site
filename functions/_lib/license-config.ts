@@ -33,7 +33,7 @@ export const DEFAULT_PLAN: AipayPlan = {
   amount: '12.50',
   asset: 'USDT',
   chainKey: 'bsc',
-  description: 'AiBOX 邀請碼',
+  description: 'AiBOX 激活碼',
 };
 
 /** 一单的价目（金额是**字符串**：加密货币金额不能过 float）。 */

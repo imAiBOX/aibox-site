@@ -22,7 +22,7 @@ export type Lang = string;
 const en = {
   download: {
     title: 'Download AiBOX',
-    lede: 'One file. Double-click and it runs — nothing to install, no administrator rights, no changes to your system. First use needs one invite code (one code per device, request it from the feedback page).',
+    lede: 'One file. Double-click and it runs — nothing to install, no administrator rights, no changes to your system. First use needs one activation code (one code per device, request it from the feedback page).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64-bit · portable',
@@ -116,7 +116,7 @@ const en = {
       },
       {
         q: 'How much does it cost?',
-        a: 'The download is free, but unlocking it on a machine takes one invite code (one code per device — request it from the feedback page). No subscription: you only pay the model provider behind your own API key, and nothing at all on the local Ollama path. The source is public.',
+        a: 'The download is free, but unlocking it on a machine takes one activation code (one code per device — request it from the feedback page). No subscription: you only pay the model provider behind your own API key, and nothing at all on the local Ollama path. The source is public.',
       },
       {
         q: 'Something went wrong — what now?',
@@ -469,7 +469,7 @@ const en = {
         },
         {
           q: 'Is OpenClaw free?',
-          a: 'OpenClaw itself is free and open source — you can also install it yourself. Installing it through AiBOX still needs an AiBOX invite code, because the code is what unlocks the installer.',
+          a: 'OpenClaw itself is free and open source — you can also install it yourself. Installing it through AiBOX still needs an AiBOX activation code, because the code is what unlocks the installer.',
         },
         {
           q: 'Where is my API key stored?',
@@ -811,7 +811,7 @@ export type PagesPartial = DeepPartial<PagesDict>;
 const zh: PagesDict = {
   download: {
     title: '下载 AiBOX',
-    lede: '一个文件，双击就用——不用安装、不要管理员权限、不改你的系统。首次使用需要一组邀请码（一组码一台设备，可在反馈页申请）。',
+    lede: '一个文件，双击就用——不用安装、不要管理员权限、不改你的系统。首次使用需要一组激活码（一组码一台设备，可在反馈页申请）。',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 位 · 绿色免安装',
@@ -905,7 +905,7 @@ const zh: PagesDict = {
       },
       {
         q: '收费吗？',
-        a: '下载免费，但要在一台机器上安装使用需要一组邀请码（一组码解锁一台设备，可通过反馈页申请）。不收订阅费：你只付自己那家模型服务商的 key 钱，走本地 Ollama 则一分不花。源代码公开。',
+        a: '下载免费，但要在一台机器上安装使用需要一组激活码（一组码解锁一台设备，可通过反馈页申请）。不收订阅费：你只付自己那家模型服务商的 key 钱，走本地 Ollama 则一分不花。源代码公开。',
       },
       {
         q: '出问题了怎么办？',
@@ -1248,7 +1248,7 @@ const zh: PagesDict = {
         },
         {
           q: 'OpenClaw 收费吗？',
-          a: 'OpenClaw 本身免费、开源——你也可以自己装。通过 AiBOX 安装它仍然需要一组 AiBOX 邀请码，因为邀请码解锁的是安装器。',
+          a: 'OpenClaw 本身免费、开源——你也可以自己装。通过 AiBOX 安装它仍然需要一组 AiBOX 激活码，因为激活码解锁的是安装器。',
         },
         {
           q: '我的 key 存在哪里？',

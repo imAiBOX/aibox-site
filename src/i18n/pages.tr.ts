@@ -17,7 +17,7 @@ import part8 from './parts/collections.tr.ts';
 const dict: PagesPartial = {
   download: {
     title: 'AiBOX’u indirin',
-    lede: 'Tek dosya. Çift tıklayın, çalışsın — kurulum yok, yönetici hakkı yok, sisteminizde hiçbir değişiklik yok. İlk kullanım için bir davet kodu gerekiyor (kod başına bir cihaz; geri bildirim sayfasından isteyin).',
+    lede: 'Tek dosya. Çift tıklayın, çalışsın — kurulum yok, yönetici hakkı yok, sisteminizde hiçbir değişiklik yok. İlk kullanım için bir etkinleştirme kodu gerekiyor (kod başına bir cihaz; geri bildirim sayfasından isteyin).',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bit · taşınabilir',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Ne kadar tutuyor?',
-        a: 'İndirme ücretsiz, ancak bir makinede açmak için bir davet kodu gerekiyor (kod başına bir cihaz — geri bildirim sayfasından isteyebilirsiniz). Abonelik yok: yalnızca kendi API anahtarınızın arkasındaki model sağlayıcısına ödeme yaparsınız, yerel Ollama yolunda hiçbir şey. Kaynak kodu herkese açık.',
+        a: 'İndirme ücretsiz, ancak bir makinede açmak için bir etkinleştirme kodu gerekiyor (kod başına bir cihaz — geri bildirim sayfasından isteyebilirsiniz). Abonelik yok: yalnızca kendi API anahtarınızın arkasındaki model sağlayıcısına ödeme yaparsınız, yerel Ollama yolunda hiçbir şey. Kaynak kodu herkese açık.',
       },
       {
         q: 'Bir şeyler ters gitti — şimdi ne olacak?',

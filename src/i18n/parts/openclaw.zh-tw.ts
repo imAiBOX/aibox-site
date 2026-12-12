@@ -135,7 +135,7 @@ const part: Pick<PagesPartial, 'openclaw'> = {
         },
         {
           q: 'OpenClaw 免費嗎？',
-          a: 'OpenClaw 本身免費、開源 — 你也可以自己裝。透過 AiBOX 安裝它仍然需要一組 AiBOX 邀請碼，因為邀請碼解鎖的是安裝器。',
+          a: 'OpenClaw 本身免費、開源 — 你也可以自己裝。透過 AiBOX 安裝它仍然需要一組 AiBOX 激活碼，因為激活碼解鎖的是安裝器。',
         },
         {
           q: '我的 API key 存在哪裡？',
