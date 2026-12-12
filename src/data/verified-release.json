@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.62",
-  "version": "0.1.62",
-  "publishedAt": "2026-12-12T14:03:46Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.62",
-  "notes": "消息中心（✉ 公告 / 定点消息）、我的 ID、激活总闸、码有效期显示；过期码有专属错误码与人话。",
+  "tag": "v0.1.63",
+  "version": "0.1.63",
+  "publishedAt": "2026-12-12T16:26:22Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.63",
+  "notes": "更新检查与下载改走自有通道 aibox.im（网络受限时更快更稳），GitHub 保留为备用来源；下载仍做 sha256 校验。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.62-windows-x64.exe",
-      "size": 21212672,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.62-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.62/AiBOX-v0.1.62-windows-x64.exe",
-      "sha256": "e2e9f4227e4201298dfa37ba5ed98707e2475ab1130342e6b8fbbd7abb0c178f"
+      "name": "AiBOX-v0.1.63-windows-x64.exe",
+      "size": 21222912,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.63-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.63/AiBOX-v0.1.63-windows-x64.exe",
+      "sha256": "c577638122862b00b03a8f97cabe83695e952a9d98cf79c3b2f08d45c9a7eba6"
     },
     {
-      "name": "AiBOX-v0.1.62-macos-universal.dmg",
-      "size": 16824966,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.62-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.62/AiBOX-v0.1.62-macos-universal.dmg",
-      "sha256": "792282c3814a3784c6dee32a1c4436c0b28dc3fbffd4b98a9fcbaa97ef8e70c1"
+      "name": "AiBOX-v0.1.63-macos-universal.dmg",
+      "size": 16829756,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.63-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.63/AiBOX-v0.1.63-macos-universal.dmg",
+      "sha256": "c12a1691082533d491839ae818673a34b856b549deb35b79d0d992ec32d9e5d5"
     }
   ]
 }
