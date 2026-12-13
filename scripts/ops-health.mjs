@@ -8,6 +8,7 @@
 //   1. 站点首页 / 下载页 / faq 是否 200（部署挂了第一现场）
 //   2. 授权接口是否活着（`config-status` 必须回 ok:true；顺带报支付是否已启用）
 //   3. 统计接口是否活着（`/api/stats`，管理页和首页都用它）
+//   3b. 积分网关渠道接口是否活着（`/api/relay/channel`，挂了客户端只显示「暂未开通」）
 //   4. GitHub 最新 release 是什么、有几个资产
 //   5. **站点钉的版本 == GitHub 最新 release**（漂移 = 用户下载到旧包）
 //   6. **自有更新通道**（`/api/release` 活着、tag 不漂、清单里的包真能下且大小对得上）
@@ -174,6 +175,24 @@ if (!statsProbe.ok) {
   const s = statsProbe.value;
   const apps = s.installs ?? s.counts ?? {};
   record("统计接口", "ok", `${Object.keys(apps).length} 个应用有数据（管理页/首页都用它）`);
+}
+
+// ── 3b. 积分网关渠道接口 ─────────────────────────────────────────────────────
+//
+// 为什么单列一项：这个接口挂掉不会报错，只会让客户端「积分」页一直显示「兑换暂未开通」，
+// 用户以为功能没上线。判据口径与站点一致：`ok:true` 就算活着，`enabled` 只用来报状态。
+const relayProbe = await timed(() => getJson(`${SITE}/api/relay/channel`));
+if (!relayProbe.ok) {
+  record("积分接口", "warn", `/api/relay/channel 不可用：${relayProbe.error.message}（客户端会显示「兑换暂未开通」）`);
+} else {
+  const r = relayProbe.value ?? {};
+  if (r.ok !== true) {
+    record("积分接口", "warn", `回了 ok:${JSON.stringify(r.ok)}（客户端按未开通处理）`);
+  } else if (r.enabled) {
+    record("积分接口", "ok", `已开通 · 码前缀 ${r.codePrefix ?? "?"} · 端口 ${r.port ?? "?"}`);
+  } else {
+    record("积分接口", "ok", "正常（开关是关的：客户端显示「兑换暂未开通」）");
+  }
 }
 
 // ── 4/5. release 与站点钉版本 ─────────────────────────────────────────────────

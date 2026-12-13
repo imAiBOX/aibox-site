@@ -1,0 +1,40 @@
+-- 积分网关（兑换码 → 积分 → 本地网关）服务端表 —— SSOT v6 §3。
+--
+-- 两条底线：
+-- 1. **没有明文设备号**：`device_hmac` = HMAC-SHA256(RELAY_ID_KEY, device.id) 前 32 hex。
+-- 2. **没有任何上游凭证**：`device_token` 只存在于用户机器的 OS 安全存储里，
+--    库结构里连字段都不留（避免以后有人「顺手」加一列）。
+--
+-- 执行：bash /tmp/cfd1.sh aibox-site/scripts/relay-schema.sql
+
+-- 设备台账：一行 = 一台激活过的设备（换机后旧行会被新行取代，旧行保留 90 天供客服核对）
+CREATE TABLE IF NOT EXISTS relay_devices (
+  device_hmac        TEXT PRIMARY KEY,          -- HMAC 前 32 hex（不是明文 device.id）
+  channel            TEXT NOT NULL DEFAULT 'aibox',
+  activated_at       INTEGER NOT NULL DEFAULT 0,-- 首次激活（epoch ms）
+  server_seen_at     INTEGER NOT NULL DEFAULT 0,-- 最近一次上报（epoch ms）
+  last_balance       INTEGER NOT NULL DEFAULT 0,-- 最近一次余额（积分）
+  last_balance_at    INTEGER NOT NULL DEFAULT 0,
+  credits_expires_at INTEGER NOT NULL DEFAULT 0,-- 积分到期（epoch 秒；0 = 未知）
+  client_version     TEXT NOT NULL DEFAULT '',
+  os                 TEXT NOT NULL DEFAULT '',
+  status             TEXT NOT NULL DEFAULT 'active', -- active | superseded（换机后旧设备）
+  migrated_at        INTEGER NOT NULL DEFAULT 0      -- 该设备作为「新设备」完成迁移的时间
+);
+
+CREATE INDEX IF NOT EXISTS idx_relay_devices_seen ON relay_devices (server_seen_at DESC);
+CREATE INDEX IF NOT EXISTS idx_relay_devices_balance ON relay_devices (last_balance DESC);
+
+-- 每日用量：**不由客户端上报**（客户端没有权威数据），由后台按上游
+-- `GET /p/v1/usage` 对账后写入（P4）。先建表，避免以后改表型。
+CREATE TABLE IF NOT EXISTS relay_usage_daily (
+  day          TEXT NOT NULL,                   -- 'YYYY-MM-DD'（Asia/Shanghai）
+  device_hmac  TEXT NOT NULL,
+  calls        INTEGER NOT NULL DEFAULT 0,
+  credits      INTEGER NOT NULL DEFAULT 0,
+  models       TEXT NOT NULL DEFAULT '{}',      -- {modelId: {calls, credits}}
+  updated_at   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, device_hmac)
+);
+
+CREATE INDEX IF NOT EXISTS idx_relay_usage_day ON relay_usage_daily (day DESC);
