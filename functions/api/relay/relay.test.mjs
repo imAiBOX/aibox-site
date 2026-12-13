@@ -65,7 +65,7 @@ test('channel：未配置 → 200 + enabled:false（不报错、不带地址）'
   assert.equal(body.baseUrl, undefined);
 });
 
-test('channel：配置齐全 → 公开字段齐全，但**没有上游地址**', async () => {
+test('channel：配置齐全 → 公开字段齐全，**带上上游地址**（客户端要直连）', async () => {
   resetRelayConfigCache();
   const { encryptConfigValue } = await import('../../_lib/license-config.ts');
   const enc = await encryptConfigValue('https://relay.upstream.example', ENC_KEY);
@@ -84,9 +84,9 @@ test('channel：配置齐全 → 公开字段齐全，但**没有上游地址**'
   assert.equal(body.port, 47821);
   assert.equal(body.creditsPerUsd, 1_000_000);
   assert.equal(body.budgetMs, 180_000);
-  const text = JSON.stringify(body);
-  assert.ok(!text.includes('upstream.example'), '绝不能把上游地址回给客户端');
-  assert.equal(body.baseUrl, undefined);
+  // 客户端必须能拿到地址才能激活与推理（我方不代理推理流量）；
+  // 「不暴露上游」约束的是 **UI/日志**，不是客户端进程内存 —— 见 §5 MUST-5。
+  assert.equal(body.baseUrl, 'https://relay.upstream.example');
 });
 
 test('channel：开关开着但密钥解不开 → fail-closed 成未开通', async () => {

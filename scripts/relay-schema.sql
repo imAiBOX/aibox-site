@@ -29,7 +29,7 @@ CREATE INDEX IF NOT EXISTS idx_relay_devices_balance ON relay_devices (last_bala
 -- P4 接上游 `GET /p/v1/usage` 后，同一行会被权威值覆盖。
 -- `day` 是 **UTC** 日期（`YYYY-MM-DD`）：快照的日界跟着上游走，本地时区会造成跨日错位。
 CREATE TABLE IF NOT EXISTS relay_usage_daily (
-  day          TEXT NOT NULL,                   -- 'YYYY-MM-DD'（Asia/Shanghai）
+  day          TEXT NOT NULL,                   -- 'YYYY-MM-DD'（UTC）
   device_hmac  TEXT NOT NULL,
   calls        INTEGER NOT NULL DEFAULT 0,
   credits      INTEGER NOT NULL DEFAULT 0,
@@ -39,3 +39,17 @@ CREATE TABLE IF NOT EXISTS relay_usage_daily (
 );
 
 CREATE INDEX IF NOT EXISTS idx_relay_usage_day ON relay_usage_daily (day DESC);
+
+-- 渠道级**权威**日用量：由运营在后台手动同步（`GET /p/v1/usage?since=…&group=day`，渠道签名）。
+--
+-- 为什么单独一张表：上游 `group=day` 只给「渠道级日合计」，不带设备明细；
+-- 硬塞进按设备的 `relay_usage_daily` 会让两边的数字都不可信。
+-- 这张表是**结算/对账口径**；`relay_usage_daily` 只是客户端自述的快照。
+CREATE TABLE IF NOT EXISTS relay_usage_channel_daily (
+  day        TEXT PRIMARY KEY,                  -- 'YYYY-MM-DD'（UTC）
+  calls      INTEGER NOT NULL DEFAULT 0,
+  credits    INTEGER NOT NULL DEFAULT 0,
+  synced_at  INTEGER NOT NULL DEFAULT 0         -- epoch ms
+);
+
+CREATE INDEX IF NOT EXISTS idx_relay_channel_usage_day ON relay_usage_channel_daily (day DESC);

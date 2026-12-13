@@ -2,8 +2,11 @@
 // `docs/internal/SSOT-REDEEM-RELAY-20261213.md` v6 §3/§13。
 //
 // 三个硬边界：
-// 1. **上游地址只在这里解密后使用**，客户端拿到的永远只有「我方站点」和「127.0.0.1」；
-//    上游域名不进公仓（配置在 D1，AES-GCM 加密）、不进 UI、不进日志。
+// 1. **上游地址由这里配置下发**（D1 里 AES-GCM 加密，不进公仓、不进 UI、不进日志）；
+//    客户端必须能拿到它才能直连上游（激活与推理都不经我方服务器），
+//    所以 `/api/relay/channel` 在**开通后**返回 `baseUrl` —— 这是上游契约 v1.4 §5 MUST-5
+//    「`BASE_URL` 从配置读取，不要硬编码进二进制」的直接要求。
+//    不可约的红线是「不上屏、不进日志、不进崩溃上报」，不是「客户端进程看不到」。
 // 2. **设备标识只以 HMAC 形式落库**（`RELAY_ID_KEY`），DB 里没有明文 `device.id`，
 //    也没有任何上游凭证（`device_token` 只存在于用户机器的 OS 安全存储里）。
 // 3. **fail-closed**：`relay.enabled` 不是 `'1'`、或 `baseUrl` 解密失败 → 一律当「未开通」，
@@ -34,7 +37,7 @@ export const RELAY_DEFAULTS = {
 export interface RelayConfig {
   /** 是否开通（`relay.enabled === '1'` 且 baseUrl 解得开）。 */
   enabled: boolean;
-  /** 上游基址（**只在服务端使用；不出现在任何响应体里**）。 */
+  /** 上游基址（服务端内部使用；开通后随 `/api/relay/channel` 下发，UI/日志一律不展示）。 */
   baseUrl: string;
   channelKey: string;
   codePrefix: string;
@@ -137,10 +140,16 @@ export async function readRelayConfig(
 // 设备标识：只落 HMAC
 // ---------------------------------------------------------------------------
 
-/** 公开响应里能说的配置（**没有 baseUrl**：上游地址对客户端是黑盒）。 */
+/**
+ * `/api/relay/channel` 的响应体。
+ *
+ * `baseUrl` **只在开通（`enabled`）时下发**：未开通时客户端没有理由知道它；
+ * 开通后客户端要靠它直连上游（激活 + 推理），我方服务器不代理推理流量。
+ */
 export interface PublicRelayConfig {
   ok: true;
   enabled: boolean;
+  baseUrl?: string;
   channelKey: string;
   codePrefix: string;
   port: number;
@@ -152,6 +161,7 @@ export function publicConfig(config: RelayConfig): PublicRelayConfig {
   return {
     ok: true,
     enabled: config.enabled,
+    ...(config.enabled && config.baseUrl ? { baseUrl: config.baseUrl } : {}),
     channelKey: config.channelKey,
     codePrefix: config.codePrefix,
     port: config.port,
