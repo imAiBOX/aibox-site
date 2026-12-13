@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.64",
-  "version": "0.1.64",
-  "publishedAt": "2026-12-13T03:42:12Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.64",
-  "notes": "下载默认优先走 aibox.im（连不上自动回落 GitHub）；一批失败提示改成「说清原因 + 该怎么办」，不再一律叫你先重试。",
+  "tag": "v0.1.65",
+  "version": "0.1.65",
+  "publishedAt": "2026-12-13T13:20:58Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.65",
+  "notes": "新增「设置 › 积分」：兑换码换积分、余额与用量、换机迁移码，以及只对本机开放的 OpenAI 兼容网关（默认端口 47821），并附三段可直接粘贴的接入片段。兑换功能与上游联调中，当前默认显示「暂未开通」。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.64-windows-x64.exe",
-      "size": 21227008,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.64-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.64/AiBOX-v0.1.64-windows-x64.exe",
-      "sha256": "b57d97f6f12269c9ace039ba246754f3e8cd75ba91895a9fc476f7bdece7b817"
+      "name": "AiBOX-v0.1.65-windows-x64.exe",
+      "size": 21686272,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.65-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.65/AiBOX-v0.1.65-windows-x64.exe",
+      "sha256": "8b73ed895cfbed25dd2bcd50d599df584810d7ecd46df37f65e3b0c1ce43479d"
     },
     {
-      "name": "AiBOX-v0.1.64-macos-universal.dmg",
-      "size": 16842924,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.64-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.64/AiBOX-v0.1.64-macos-universal.dmg",
-      "sha256": "de28c34185a4499a7183a3e53d0a80eaa74d5a30e826e02315bb66242f2468d0"
+      "name": "AiBOX-v0.1.65-macos-universal.dmg",
+      "size": 17095271,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.65-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.65/AiBOX-v0.1.65-macos-universal.dmg",
+      "sha256": "55156b9f309d24d1cbfddc872d28702e0940dbc3481fbf74e9dcbbaeff4b42c7"
     }
   ]
 }
