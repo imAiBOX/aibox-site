@@ -175,6 +175,40 @@ test('register：脏数据被夹到上限，不写进库', async () => {
   assert.equal(args[4], 0); // expiresAt 超上限 → 0
 });
 
+test('register：带 usage → 额外写一行日用量（HMAC 落 key，同一天取大值）', async () => {
+  const db = makeDb();
+  const res = await postRegister(db, {
+    deviceId: UUID,
+    credits: 3000000,
+    usage: { day: '2026-12-13', calls: 7, credits: 123456 },
+  });
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.equal(db.exec.length, 2);
+  const usage = db.exec[1];
+  assert.match(usage.sql, /INSERT INTO relay_usage_daily/);
+  assert.match(usage.sql, /MAX\(relay_usage_daily\.calls, \?3\)/, '同一天必须取大值，不能被小值覆盖');
+  assert.match(usage.sql, /ON CONFLICT\(day, device_hmac\)/);
+  assert.equal(usage.args[0], '2026-12-13');
+  assert.equal(usage.args[1], await deviceHmac(UUID, ID_KEY)); // key 仍是 HMAC
+  assert.equal(usage.args[2], 7);
+  assert.equal(usage.args[3], 123456);
+});
+
+test('register：usage 空/全零/坏日期 → 不写用量行', async () => {
+  for (const usage of [undefined, {}, { calls: 0, credits: 0 }, { day: 'yesterday', calls: 1, credits: 2 }]) {
+    const db = makeDb();
+    await postRegister(db, { deviceId: UUID, usage });
+    const only = db.exec.length;
+    assert.ok(only <= 2, '最多两行');
+    if (usage && usage.calls === 1) {
+      // 坏日期不是不写，而是兜底成服务器当天
+      assert.match(db.exec[1].args[0], /^\d{4}-\d{2}-\d{2}$/);
+    } else {
+      assert.equal(only, 1, `usage=${JSON.stringify(usage)} 不该写用量行`);
+    }
+  }
+});
+
 test('deviceHmac / isDeviceId / isAcceptableBaseUrl 的边界', async () => {
   assert.equal(await deviceHmac(UUID, ''), null);
   const upper = await deviceHmac(UUID.toUpperCase(), ID_KEY);

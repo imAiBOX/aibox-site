@@ -22,6 +22,43 @@ const HEADERS: Record<string, string> = {
 /** 单次上报允许的最大积分（超过就是脏数据：$10 万档不现实，宁可不写）。 */
 const MAX_CREDITS = 100_000_000_000;
 
+/** 用量快照按天聚合，日期必须是 `YYYY-MM-DD`（客户端给的不合法就用服务器当天兜底）。 */
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * 当日用量快照 upsert。
+ *
+ * 客户端上报的是**它从上游拿到的 `today` 快照**（不是它自己数出来的调用），
+ * 所以这里只做「同一天取较大值」——重复上报、乱序上报都不会把数字改小。
+ * P4 接上游 `GET /p/v1/usage` 对账后，同样的行会被权威值覆盖。
+ */
+const USAGE_UPSERT_SQL =
+  'INSERT INTO relay_usage_daily (day, device_hmac, calls, credits, models, updated_at) ' +
+  "VALUES (?1, ?2, ?3, ?4, '{}', ?5) " +
+  'ON CONFLICT(day, device_hmac) DO UPDATE SET ' +
+  'calls = MAX(relay_usage_daily.calls, ?3), ' +
+  'credits = MAX(relay_usage_daily.credits, ?4), ' +
+  'updated_at = ?5';
+
+interface UsageRow {
+  day: string;
+  calls: number;
+  credits: number;
+}
+
+/** `usage` 字段解析（宽松：缺字段就当没给，坏了也只丢这一行，不影响设备台账）。 */
+function parseUsage(raw: unknown, nowMs: number): UsageRow | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const day = typeof o.day === 'string' && DAY_RE.test(o.day.trim())
+    ? o.day.trim()
+    : new Date(nowMs).toISOString().slice(0, 10);
+  const calls = num(o.calls);
+  const credits = num(o.credits);
+  if (calls === 0 && credits === 0) return null; // 没用量就不写行（表里不留全零噪音）
+  return { day, calls, credits };
+}
+
 function str(v: unknown, max: number): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
 }
@@ -63,6 +100,7 @@ export const onRequest: PagesFunction<RegisterEnv> = async ({ request, env }) =>
   const clientVersion = str(o.clientVersion, 32);
   const os = str(o.os, 16);
   const migrated = o.migrated === true;
+  const usage = parseUsage(o.usage, nowMs);
 
   try {
     await db
@@ -92,6 +130,12 @@ export const onRequest: PagesFunction<RegisterEnv> = async ({ request, env }) =>
         migrated ? nowMs : 0,
       )
       .run();
+    if (usage) {
+      await db
+        .prepare(USAGE_UPSERT_SQL)
+        .bind(usage.day, hmac, usage.calls, usage.credits, nowMs)
+        .run();
+    }
   } catch {
     // 表还没建 / D1 抖了 → 静默（客户端会下次再报；用户无感）
     return json({ ok: false, dropped: true });

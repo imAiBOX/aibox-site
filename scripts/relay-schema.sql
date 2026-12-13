@@ -25,8 +25,9 @@ CREATE TABLE IF NOT EXISTS relay_devices (
 CREATE INDEX IF NOT EXISTS idx_relay_devices_seen ON relay_devices (server_seen_at DESC);
 CREATE INDEX IF NOT EXISTS idx_relay_devices_balance ON relay_devices (last_balance DESC);
 
--- 每日用量：**不由客户端上报**（客户端没有权威数据），由后台按上游
--- `GET /p/v1/usage` 对账后写入（P4）。先建表，避免以后改表型。
+-- 每日用量：客户端每天最多上报一次「它从上游拿到的今日快照」（非权威，只作对账基线）；
+-- P4 接上游 `GET /p/v1/usage` 后，同一行会被权威值覆盖。
+-- `day` 是 **UTC** 日期（`YYYY-MM-DD`）：快照的日界跟着上游走，本地时区会造成跨日错位。
 CREATE TABLE IF NOT EXISTS relay_usage_daily (
   day          TEXT NOT NULL,                   -- 'YYYY-MM-DD'（Asia/Shanghai）
   device_hmac  TEXT NOT NULL,
