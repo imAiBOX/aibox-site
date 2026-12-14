@@ -26,6 +26,13 @@ export const METRICS = Object.freeze([
   { key: 'workers-requests', label: 'Workers requests/day', limit: 100_000, threshold: 70_000 },
   { key: 'kv-reads', label: 'KV reads/day', limit: 100_000, threshold: 70_000 },
   { key: 'kv-writes', label: 'KV writes/day', limit: 1_000, threshold: 700 },
+  // D1 名额（免费层）：5,000,000 行读/日、100,000 行写/日。
+  // 为什么必须盯这两项：额度用尽后**不是限速，而是直接报错**（`D1_ERROR`），
+  // 客户端会看到「服务异常」而不是「稍后再试」；而且它由**一条查询的扫描量**决定，
+  // 一个 `COUNT(DISTINCT)` 全表扫描就可能把整天额度吃掉一半。
+  // 阈值取 70%：与 requests 同口径，留出盘中人工处理的时间。
+  { key: 'd1-rows-read', label: 'D1 rows read/day', limit: 5_000_000, threshold: 3_500_000 },
+  { key: 'd1-rows-written', label: 'D1 rows written/day', limit: 100_000, threshold: 70_000 },
 ]);
 
 /**
@@ -152,6 +159,9 @@ query ($acct: string!, $since: Time!, $until: Time!) {
         dimensions { actionType }
         sum { requests }
       }
+      d1: d1AnalyticsAdaptiveGroups(filter: { datetime_geq: $since, datetime_lt: $until }, limit: 1000) {
+        sum { rowsRead rowsWritten }
+      }
     }
   }
 }`;
@@ -165,14 +175,37 @@ function sumComplete(...values) {
   return values.every(Number.isFinite) ? values.reduce((sum, value) => sum + value, 0) : null;
 }
 
+/**
+ * Aggregate D1 groups: sums `rowsRead` / `rowsWritten`.
+ * Empty array = real zero; any malformed group = null (unknown), same rule as KV.
+ */
+export function d1Counts(groups) {
+  if (!Array.isArray(groups)) return { rowsRead: null, rowsWritten: null };
+  let rowsRead = 0;
+  let rowsWritten = 0;
+  for (const g of groups) {
+    const r = g?.sum?.rowsRead;
+    const w = g?.sum?.rowsWritten;
+    if (!Number.isFinite(r) || r < 0 || !Number.isFinite(w) || w < 0) {
+      return { rowsRead: null, rowsWritten: null };
+    }
+    rowsRead += r;
+    rowsWritten += w;
+  }
+  return { rowsRead, rowsWritten };
+}
+
 function usageFromAccount(data) {
   const acct = data?.viewer?.accounts?.[0];
   if (!acct) throw new Error('graphql: no account in response');
   const { reads, writes } = kvCounts(acct.kv);
+  const d1 = d1Counts(acct.d1);
   return {
     'workers-requests': sumComplete(sumRequests(acct.workers), sumRequests(acct.pages)),
     'kv-reads': reads,
     'kv-writes': writes,
+    'd1-rows-read': d1.rowsRead,
+    'd1-rows-written': d1.rowsWritten,
   };
 }
 
@@ -198,9 +231,15 @@ async function fetchGraphQLZone({ token, window, attempts }) {
     });
     const groups = (data?.viewer?.zones ?? []).flatMap((zone) => zone.workersZoneInvocationsAdaptiveGroups ?? []);
     return {
-      usage: { 'workers-requests': sumRequests(groups), 'kv-reads': null, 'kv-writes': null },
+      usage: {
+        'workers-requests': sumRequests(groups),
+        'kv-reads': null,
+        'kv-writes': null,
+        'd1-rows-read': null,
+        'd1-rows-written': null,
+      },
       source: 'graphql-zone',
-      notes: ['zone fallback: KV metrics unavailable'],
+      notes: ['zone fallback: KV/D1 metrics unavailable'],
     };
   } catch (e) {
     attempts.push(`graphql-zone: ${e.message}`);

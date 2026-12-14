@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   METRICS,
+  d1Counts,
   kvCounts,
   evaluateUsage,
   buildIssueTitle,
@@ -14,13 +15,33 @@ import {
 
 test('METRICS covers required free-tier limits', () => {
   const keys = METRICS.map((m) => m.key);
-  assert.deepEqual(keys, ['workers-requests', 'kv-reads', 'kv-writes']);
+  assert.deepEqual(keys, ['workers-requests', 'kv-reads', 'kv-writes', 'd1-rows-read', 'd1-rows-written']);
   const byKey = Object.fromEntries(METRICS.map((m) => [m.key, m]));
   assert.equal(byKey['workers-requests'].limit, 100_000);
   assert.equal(byKey['workers-requests'].threshold, 70_000);
   assert.equal(byKey['kv-reads'].threshold, 70_000);
   assert.equal(byKey['kv-writes'].limit, 1_000);
   assert.equal(byKey['kv-writes'].threshold, 700);
+  // D1：额度用尽 = 直接报错（不是限速），所以必须与 requests 同口径盯住。
+  assert.equal(byKey['d1-rows-read'].limit, 5_000_000);
+  assert.equal(byKey['d1-rows-read'].threshold, 3_500_000);
+  assert.equal(byKey['d1-rows-written'].limit, 100_000);
+  assert.equal(byKey['d1-rows-written'].threshold, 70_000);
+});
+
+test('d1Counts sums rows read/written; empty = 0, malformed = unknown', () => {
+  assert.deepEqual(
+    d1Counts([
+      { sum: { rowsRead: 100, rowsWritten: 2 } },
+      { sum: { rowsRead: 5, rowsWritten: 1 } },
+    ]),
+    { rowsRead: 105, rowsWritten: 3 },
+  );
+  assert.deepEqual(d1Counts([]), { rowsRead: 0, rowsWritten: 0 });
+  assert.deepEqual(d1Counts(undefined), { rowsRead: null, rowsWritten: null });
+  for (const group of [{ sum: { rowsRead: 1 } }, { sum: { rowsRead: -1, rowsWritten: 0 } }, { sum: {} }]) {
+    assert.deepEqual(d1Counts([group]), { rowsRead: null, rowsWritten: null });
+  }
 });
 
 test('evaluateUsage: below and at threshold do not alert, above does', () => {
@@ -110,7 +131,7 @@ test('fetchUsageWithFallback sends separate bounded GraphQL windows; empty group
     const request = JSON.parse(options.body);
     calls.push({ query: request.query, variables: request.variables });
     return { ok: true, async json() {
-      return { data: { viewer: { accounts: [{ workers: [], pages: [], kv: [] }] } } };
+      return { data: { viewer: { accounts: [{ workers: [], pages: [], kv: [], d1: [] }] } } };
     } };
   };
   try {
@@ -127,7 +148,13 @@ test('fetchUsageWithFallback sends separate bounded GraphQL windows; empty group
     assert.equal(calls.every(({ query }) => query.includes('datetime_lt: $until')), true);
     assert.equal(calls.every(({ query }) => !query.includes('r2')), true);
     // Successful query with empty groups = real zero usage, not missing data.
-    assert.deepEqual(result.yesterday.usage, { 'workers-requests': 0, 'kv-reads': 0, 'kv-writes': 0 });
+    assert.deepEqual(result.yesterday.usage, {
+      'workers-requests': 0,
+      'kv-reads': 0,
+      'kv-writes': 0,
+      'd1-rows-read': 0,
+      'd1-rows-written': 0,
+    });
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -144,7 +171,13 @@ test('fetchUsageWithFallback: absent metric fields stay null (zone fallback has 
       accountId: 'account',
       now: new Date('2026-11-15T23:00:00Z'),
     });
-    assert.deepEqual(result.yesterday.usage, { 'workers-requests': null, 'kv-reads': null, 'kv-writes': null });
+    assert.deepEqual(result.yesterday.usage, {
+      'workers-requests': null,
+      'kv-reads': null,
+      'kv-writes': null,
+      'd1-rows-read': null,
+      'd1-rows-written': null,
+    });
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -70,3 +70,32 @@ jobs:
         run: node scripts/restore-check.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 仓库红灯 / 定时任务静默停摆巡检。
+  # 起因：2026-12-13 上游告警邮件里同时出现「每次 push 都 All jobs have failed in 2 seconds」
+  # 和「免费额度用尽」——前者本身不影响服务，但会制造邮件噪音，把真事故埋掉。
+  # 这里只读公开 API（无需额外 secret）：main 最新一次已完成运行是红 → 开 issue；
+  # 本工作流自己超过 36 小时没跑（GitHub 60 天无活动会禁用 schedule）→ 也开 issue。
+  ci-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests (offline pure functions)
+        run: node --test scripts/ci-health.test.mjs
+
+      - name: Report failing repos and stale schedules
+        run: node scripts/ci-health.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 可选：要覆盖私有仓就配这两个 secret。
+          # 公仓的静态扫描禁止出现私有仓名字，所以清单只能从这里来（逗号分隔）。
+          CI_HEALTH_REPOS: ${{ secrets.CI_HEALTH_REPOS }}
+          GH_READ_TOKEN: ${{ secrets.AIBOX_READ_TOKEN }}

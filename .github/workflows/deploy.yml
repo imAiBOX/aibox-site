@@ -20,7 +20,11 @@ permissions:
 
 concurrency:
   group: pages-deploy
-  cancel-in-progress: false
+  # 必须 cancel-in-progress：2026-12-14 真实事故——4ac3822 的那次运行在队列里排了 5 小时，
+  # 等它跑完时 main 已经是 397fcf6，于是它把**旧版本内容**重新推成了生产部署，
+  # aibox.im 的 /api/release 从 v0.1.66 退回 v0.1.65（下载页也指着旧包）。
+  # 队列里排队的旧提交永远应该被后来的提交取代，不能让它在后面"补刀"。
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -30,7 +34,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # 双保险（与 cancel-in-progress 一起用）：如果本运行的提交已经不是 main 最新，
+      # 说明后面还有更新的提交/手工部署，这次就把生产让出去，别用旧内容覆盖。
+      - name: Skip when this commit is no longer the tip of main
+        id: guard
+        run: |
+          set -euo pipefail
+          tip=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          echo "run sha=${{ github.sha }} tip=$tip"
+          if [ "$tip" != "${{ github.sha }}" ]; then
+            echo "::notice::main 已经前进到 $tip，跳过这次过期部署"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Retrieve tested site output
+        if: steps.guard.outputs.skip != '1'
         uses: actions/download-artifact@v4
         with:
           name: tested-site
@@ -38,10 +59,28 @@ jobs:
 
       # 直传 dist（不绑域名，只用 pages.dev；域名后续接管）
       - name: Deploy to Cloudflare Pages
+        if: steps.guard.outputs.skip != '1'
         run: npx --yes wrangler@4.62.0 pages deploy dist --project-name=aibox-site --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+
+      # 部署后核对：线上清单的 tag 必须等于仓库里钉住的版本。
+      # 上面那次事故里，如果当时有这么一步，CI 会立刻变红，而不是五小时后靠人工体检发现。
+      - name: Verify production serves the pinned release
+        if: steps.guard.outputs.skip != '1'
+        run: |
+          set -euo pipefail
+          want=$(node -p "require('./src/data/verified-release.json').tag")
+          echo "pinned=$want"
+          for i in $(seq 1 12); do
+            got=$(curl -s --max-time 15 https://aibox.im/api/release | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).tag||""))}catch{process.stdout.write("")}})')
+            echo "attempt $i: live=$got"
+            if [ "$got" = "$want" ]; then echo "::notice::线上清单与钉住版本一致"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::线上清单没有变成 $want（实际 ${got:-空}）——生产可能被旧部署覆盖了"
+          exit 1
 
   # 质量门禁：双语缺页扫描 + Lighthouse 桌面性能/无障碍/SEO 断言
   quality:
@@ -88,7 +127,7 @@ jobs:
         run: node scripts/seo-audit.mjs
 
       - name: MCP endpoint unit tests (node --test)
-        run: node --test functions/index.test.mjs functions/mcp.test.mjs functions/_lib/stats.test.mjs functions/_lib/restore-events.test.mjs functions/_lib/telemetry.test.mjs functions/_lib/telemetry-summary.test.mjs functions/_lib/github-proxy.test.mjs functions/_lib/github-proxy-handler.test.mjs functions/_lib/board.test.mjs functions/api/board.test.mjs functions/_lib/dl.test.mjs functions/dl/dl-route.test.mjs functions/api/release.test.mjs functions/_lib/license.test.mjs scripts/usage-check.test.mjs scripts/restore-check.test.mjs scripts/fetch-release-assets.test.mjs scripts/verify-release.test.mjs workers/dl/src/index.test.mjs src/data/release-choice.test.mjs src/data/home-sections.test.mjs src/lib/telemetry-format.test.mjs src/lib/langs.test.mjs src/lib/version-check.test.mjs src/i18n/dict.test.mjs
+        run: node --test scripts/ci-health.test.mjs scripts/ops-health.test.mjs functions/index.test.mjs functions/mcp.test.mjs functions/_lib/stats.test.mjs functions/_lib/restore-events.test.mjs functions/_lib/telemetry.test.mjs functions/_lib/telemetry-summary.test.mjs functions/_lib/github-proxy.test.mjs functions/_lib/github-proxy-handler.test.mjs functions/_lib/board.test.mjs functions/api/board.test.mjs functions/_lib/dl.test.mjs functions/dl/dl-route.test.mjs functions/api/release.test.mjs functions/_lib/license.test.mjs scripts/usage-check.test.mjs scripts/restore-check.test.mjs scripts/fetch-release-assets.test.mjs scripts/verify-release.test.mjs workers/dl/src/index.test.mjs src/data/release-choice.test.mjs src/data/home-sections.test.mjs src/lib/telemetry-format.test.mjs src/lib/langs.test.mjs src/lib/version-check.test.mjs src/i18n/dict.test.mjs
 
       - name: Lighthouse (desktop, assertions in lighthouserc.json)
         run: pnpm exec lhci autorun

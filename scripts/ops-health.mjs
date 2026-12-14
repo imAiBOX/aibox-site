@@ -291,6 +291,45 @@ if (!channelProbe.ok) {
   if (rangeWarn) record("更新通道·续传", "warn", rangeWarn);
 }
 
+// ── 7b. 容量水位（免费额度会不会先被打满）───────────────────────────────────────
+//
+// 起因（2026-12-13 上游告警邮件）：他们用免费层，D1 每日「行读」超额后**不是限速而是直接报错**，
+// 用户看到的是「服务异常」。我们的额度大得多，但同样是免费层，同理会在某天突然变成报错。
+//
+// 三个额度里最先被日常使用打满的是 **Workers 请求**：客户端「消息中心」在窗口可见时每 5 分钟
+// 轮询一次 → 每台活跃设备约 100~110 请求/日（含遥测、看板、更新检查）。
+// 免费层 10 万请求/日、告警阈值 7 万 → **约 600~700 台日活就要降频**。
+// 这里只做「提前说一声」，不自动改客户端（改轮询频率要发版本，需人拍板）。
+const CAPACITY_POLL_PER_DEVICE_DAY = 110;
+const WORKERS_ALERT = 70_000;
+const WORKERS_LIMIT = 100_000;
+const summaryProbe = await timed(() => getJson(`${SITE}/api/telemetry/summary`));
+if (!summaryProbe.ok) {
+  record("容量水位", "skip", `取不到 /api/telemetry/summary：${summaryProbe.error.message}`);
+} else {
+  const monthActive = Number(summaryProbe.value?.monthActive);
+  const todayActive = Number(summaryProbe.value?.todayActive);
+  if (!Number.isFinite(monthActive) || !Number.isFinite(todayActive)) {
+    record("容量水位", "skip", "summary 里没有活跃数（字段改名了？）");
+  } else {
+    const warnAt = Math.floor(WORKERS_ALERT / CAPACITY_POLL_PER_DEVICE_DAY);
+    const capAt = Math.floor(WORKERS_LIMIT / CAPACITY_POLL_PER_DEVICE_DAY);
+    const headroom = Math.max(0, capAt - monthActive);
+    const level = monthActive >= capAt ? "fail" : monthActive >= warnAt ? "warn" : "ok";
+    const advice =
+      level === "fail"
+        ? "已超过免费层承载：先把消息中心轮询放宽（NOTICE_VISIBLE_MS），否则会开始 429/超限"
+        : level === "warn"
+          ? "接近免费层上限：准备把轮询从 5 分钟放宽到 10 分钟"
+          : `还能再多约 ${headroom} 台设备`;
+    record(
+      "容量水位",
+      level,
+      `近 30 天活跃 ${monthActive} 台（今日 ${todayActive}）· 估算 ~${monthActive * CAPACITY_POLL_PER_DEVICE_DAY} 请求/日 · 降频线 ${warnAt} 台、上限 ~${capAt} 台 · ${advice}`,
+    );
+  }
+}
+
 // ── 6. 后台 ───────────────────────────────────────────────────────────────────
 const adminProbe = ADMIN
   ? await timed(() => httpGet(ADMIN + "/", { redirect: "manual" }))
