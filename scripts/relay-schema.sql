@@ -53,3 +53,19 @@ CREATE TABLE IF NOT EXISTS relay_usage_channel_daily (
 );
 
 CREATE INDEX IF NOT EXISTS idx_relay_channel_usage_day ON relay_usage_channel_daily (day DESC);
+
+-- 兑换码 → 授权：一台兑换设备能领到的**唯一**一张授权（2026-12-14 起）。
+--
+-- 客户端拿兑换码在「激活」入口一步完成「积分到账 + 本机启用」：先走上游 `activate`
+-- 拿到 `device.id`，再调 `POST /api/license/from-relay` 换 8 位激活码签出的授权令牌。
+-- `device_hmac` = `HMAC(RELAY_ID_KEY, device.id)` 前 32 hex（与 `relay_devices` 同一把钥匙，
+-- 库里没有明文设备号）；`code` 是那次领取铸出的码（batch='relay'），`device_hash` 是绑定的
+-- 硬件指纹 —— 三列合起来就是「谁、哪台机器、拿了哪张票」。
+--
+-- 主键 = `device_hmac`：同一台兑换设备重复领取一律幂等回同一张码；换指纹（换机/伪造）拒绝。
+CREATE TABLE IF NOT EXISTS relay_license_claims (
+  device_hmac TEXT PRIMARY KEY,
+  device_hash TEXT NOT NULL DEFAULT '',
+  code        TEXT NOT NULL DEFAULT '',
+  issued_at   INTEGER NOT NULL DEFAULT 0      -- epoch ms
+) WITHOUT ROWID;

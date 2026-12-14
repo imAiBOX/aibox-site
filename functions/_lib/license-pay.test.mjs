@@ -420,13 +420,31 @@ test('purchase：设备已激活 → already-active；码被吊销则不算激�
   assert.equal(res2.body.ok, true, '码被吊销的设备仍然可以重新购买');
 });
 
-test('purchase：未配置 / 开关关闭 / 缺 key / 价目不合法 → unavailable（不碰 aipay）', async () => {
+test('purchase：未配置 / 开关关闭 → payment-disabled（运营选择不卖，不是故障）', async () => {
   const cases = [
-    { name: '空配置', config: {} },
-    { name: '开关关闭', config: await seededConfig({ 'aipay.enabled': '0' }) },
-    { name: '缺 apiKey', config: await seededConfig({ 'aipay.apiKey': '' }) },
-    { name: '价目坏', config: await seededConfig({ 'aipay.plan': '{"amount":"0","asset":"USDT","chainKey":"bsc"}' }) },
-    { name: '没有加密密钥', config: await seededConfig() },
+    { name: '空配置（总开关缺省 = 关）', config: {} },
+    { name: '新总开关显式关闭', config: await seededConfig({ 'payments.enabled': '0' }) },
+    // 迁移期：后台写入新键后，遗留的 aipay.enabled=1 不得把开关顶回来
+    { name: '新总开关关、老键还开着', config: await seededConfig({ 'payments.enabled': '0', 'aipay.enabled': '1' }) },
+  ];
+  for (const c of cases) {
+    resetLicenseConfigCache();
+    const db = fakeDb({ config: c.config });
+    const aipay = aipayOk();
+    const res = await call(purchase, post('/api/license/purchase', { deviceHash: HASH }), makeEnv(db, { fetch: aipay.impl }));
+    assert.equal(res.status, 200, c.name);
+    assert.equal(res.body.ok, false, c.name);
+    assert.equal(res.body.reason, 'payment-disabled', c.name);
+    assert.equal(aipay.calls.length, 0, `${c.name}：不该调 aipay`);
+    assert.equal(db.orderRows.size, 0, `${c.name}：不该落单`);
+  }
+});
+
+test('purchase：开关开着但缺 key / 价目坏 / 没加密密钥 → unavailable（配置事故 ≠ 不卖）', async () => {
+  const cases = [
+    { name: '缺 apiKey', config: await seededConfig({ 'aipay.apiKey': '', 'payments.enabled': '1' }) },
+    { name: '价目坏', config: await seededConfig({ 'aipay.plan': '{"amount":"0","asset":"USDT","chainKey":"bsc"}', 'payments.enabled': '1' }) },
+    { name: '没有加密密钥', config: await seededConfig({ 'payments.enabled': '1' }) },
   ];
   for (const c of cases) {
     resetLicenseConfigCache();
@@ -569,6 +587,31 @@ test('order：配置没了（未配置）→ 不查 aipay，如实回 pending', 
   const res = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${HASH}`), makeEnv(db, { fetch: aipay.impl }));
   assert.deepEqual(res.body, { ok: true, status: 'pending' });
   assert.equal(aipay.calls.length, 0);
+});
+
+test('order：支付总开关关着 → 没单回 payment-disabled；已下的单照旧（关开关不能把人踢下车）', async () => {
+  const off = await seededConfig({ 'payments.enabled': '0' });
+
+  // 1) 根本没有这张单：告诉用户「支付没开通」，而不是含糊的 bad-request
+  resetLicenseConfigCache();
+  const empty = fakeDb({ config: off });
+  const miss = await call(order, get(`/api/license/order?reference=ap_missing&deviceHash=${HASH}`), makeEnv(empty));
+  assert.equal(miss.body.reason, 'payment-disabled');
+
+  // 2) 已在付款的单：不查 aipay，但仍如实 pending（付款确认靠 webhook 落 paid）
+  resetLicenseConfigCache();
+  const pend = fakeDb({ config: off, orders: [pendingOrder()] });
+  const aipay = aipayOk();
+  const res = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${HASH}`), makeEnv(pend, { fetch: aipay.impl }));
+  assert.deepEqual(res.body, { ok: true, status: 'pending' });
+  assert.equal(aipay.calls.length, 0, '关着开关就不该再打 aipay');
+
+  // 3) 已经 paid 的单：照样给他码和令牌（钱已经付了）
+  resetLicenseConfigCache();
+  const paid = fakeDb({ config: off, orders: [pendingOrder({ status: 'paid', code: CODE, paid_at: 1 })] });
+  const got = await call(order, get(`/api/license/order?reference=ap_test_1&deviceHash=${HASH}`), makeEnv(paid));
+  assert.equal(got.body.status, 'paid');
+  assert.equal(got.body.code, CODE);
 });
 
 // ---------------------------------------------------------------- webhook

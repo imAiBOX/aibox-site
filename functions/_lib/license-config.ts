@@ -19,9 +19,13 @@ export const CONFIG_KEYS = [
   'aipay.apiKey',
   'aipay.webhookSecret',
   'aipay.plan',
+  // **支付总开关**（新键，明文 `'1'`/`'0'`）。后台 `/payments` 顶部的那个开关写的就是它。
+  // 缺省（没有这一行）= 关闭：宁可不卖，也不能因为一次没写完的配置让客户端冒出购买入口。
+  'payments.enabled',
+  // 旧键，只作迁移期回落：`payments.enabled` 存在时**一律以新键为准**，老键不再生效。
   'aipay.enabled',
   // 产品总闸：'1' = 必须有激活码才能装机/升级（默认 0 = 不需要）。
-  // 与 aipay.enabled 无关：可以不卖码但仍然要求码（内测发码），也可以卖码但不强制。
+  // 与支付开关无关：可以不卖码但仍然要求码（内测发码），也可以卖码但不强制。
   'license.required',
 ] as const;
 
@@ -45,7 +49,11 @@ export interface AipayPlan {
 }
 
 export interface LicenseConfig {
-  /** `aipay.enabled === "1"`。开关是「运营意图」，不是「能否真下单」——后者还要求 key 与价目齐全。 */
+  /**
+   * **支付总开关**（`payments.enabled === "1"`，缺省关闭；老键 `aipay.enabled` 仅在
+   * `payments.enabled` 不存在时回落）。开关是「运营意图」，不是「能否真下单」——
+   * 后者还要求 baseUrl / key / 价目齐全（见 `isPurchasable`）。
+   */
   enabled: boolean;
   baseUrl: string;
   merchantId: string;
@@ -256,8 +264,15 @@ export async function readLicenseConfig(db: LicenseDb, env: ConfigEnv | undefine
   const baseUrlRaw = raw.get('aipay.baseUrl') ?? '';
   const baseUrlPlain = baseUrlRaw ? await decryptConfigValue(baseUrlRaw, encKey) : null;
 
+  // 总开关：新键存在就以新键为准（哪怕它是 '0'）；只在完全没有新键时才看老键，
+  // 这样「后台点关闭」不会被一行遗留的 aipay.enabled=1 顶回来。
+  const masterRaw = raw.get('payments.enabled');
+  const enabled = masterRaw === undefined
+    ? (raw.get('aipay.enabled') ?? '').trim() === '1'
+    : masterRaw.trim() === '1';
+
   const value: LicenseConfig = {
-    enabled: (raw.get('aipay.enabled') ?? '').trim() === '1',
+    enabled,
     baseUrl: (baseUrlPlain || DEFAULT_BASE_URL).replace(/\/+$/, '') || DEFAULT_BASE_URL,
     merchantId: (raw.get('aipay.merchantId') ?? '').trim(),
     apiKey: (apiKey ?? '').trim(),

@@ -44,6 +44,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (await deviceHasActiveCode(db, deviceHash)) return fail('already-active');
 
     const config = await readLicenseConfig(db, env, now);
+    // 两种失败要分开：
+    // - 总开关关着 = 运营明确不卖 → `payment-disabled`（客户端据此不渲染购买入口）；
+    // - 开关开着但 key/价目没配齐 = 配置事故 → `unavailable`（别让用户以为是我们关了支付）
+    if (!config.enabled) return fail('payment-disabled');
     if (!isPurchasable(config) || !config.plan) return fail('unavailable');
 
     const created = await createAipayOrder({

@@ -55,7 +55,16 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   try {
     const row = await readOrder(db, reference);
     const rejection = orderLookupRejection(row, deviceHash);
-    if (rejection || !row) return fail(rejection ?? 'bad-request');
+    if (rejection || !row) {
+      // 一条单据都没有时，如果支付总开关是关的，就直说「支付未开通」（比 bad-request 有用：
+      // 用户隔着屏分不清「单号打错」和「我们不卖了」）。已有单据的走下面的正常路径，
+      // 关开关**不能**把正在付款的人搞成查不到单。
+      if (!row) {
+        const gate = await readLicenseConfig(db, env, now);
+        if (!gate.enabled) return fail('payment-disabled');
+      }
+      return fail(rejection ?? 'bad-request');
+    }
 
     const local = orderPublicBody(row);
     if (local.status === 'paid' && local.code) {
@@ -76,6 +85,9 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (local.status !== 'pending') return json({ ok: true, ...local });
 
     const config = await readLicenseConfig(db, env, now);
+    // 总开关关着：**不去**问 aipay（省一次外呼，也不给「还在卖」的错觉）。
+    // 仍然回 pending 而不是错误——已经付了钱的单靠 webhook 落 paid，下一次轮询就能拿到码。
+    if (!config.enabled) return json({ ok: true, status: 'pending' });
     if (!isPurchasable(config)) return json({ ok: true, status: 'pending' });
 
     const snapshot = await fetchAipayOrder({

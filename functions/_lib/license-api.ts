@@ -231,7 +231,7 @@ SET status = 'unused', device_hash = '', activated_at = 0, updated_at = ?
 WHERE code = ? AND device_hash = ?`;
 
 /** D1 `run()` 的受影响行数（workerd 返回 `{meta:{changes}}`；假对象同样）。 */
-function changesOf(result: unknown): number {
+export function changesOf(result: unknown): number {
   const meta = (result as { meta?: { changes?: unknown } } | null)?.meta;
   const n = Number(meta?.changes ?? 0);
   return Number.isFinite(n) ? n : 0;
