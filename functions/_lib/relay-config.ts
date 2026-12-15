@@ -29,7 +29,7 @@ export const RELAY_CONFIG_KEYS = [
 export const RELAY_DEFAULTS = {
   channelKey: 'aibox',
   codePrefix: 'ABX',
-  port: 47821,
+  port: 19266,
   creditsPerUsd: 1_000_000,
   budgetMs: 180_000,
 } as const;

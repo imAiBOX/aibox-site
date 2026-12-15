@@ -81,7 +81,7 @@ test('channel：配置齐全 → 公开字段齐全，**带上上游地址**（�
   assert.equal(body.enabled, true);
   assert.equal(body.channelKey, 'aibox');
   assert.equal(body.codePrefix, 'ABX');
-  assert.equal(body.port, 47821);
+  assert.equal(body.port, 19266);
   // 汇率参数不下发：前端只显示积分（用户 2026-12-15 要求去掉货币口径）
   assert.equal(body.creditsPerUsd, undefined);
   assert.equal(body.budgetMs, 180_000);
@@ -240,7 +240,7 @@ test('publicConfig：下发的 baseUrl 是根（客户端直接拼 /p/v1/… 与
     baseUrl: 'https://api.tokenshubs.com',
     channelKey: 'aibox',
     codePrefix: 'ABX',
-    port: 47821,
+    port: 19266,
     creditsPerUsd: 1_000_000,
     budgetMs: 180_000,
   });
