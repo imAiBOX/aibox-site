@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.66",
-  "version": "0.1.66",
-  "publishedAt": "2026-12-13T17:39:16Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.66",
-  "notes": "对齐兑换码上游契约：网关转发路径与服务地址下发修正、请求体上限 256KB、凭证到期前自动续期、凭证失效时不再残留旧余额；未兑换时兑换框整块禁用、首次进「积分」页即生成本机 ID。兑换功能仍与上游联调中，默认显示「暂未开通」。",
+  "tag": "v0.1.67",
+  "version": "0.1.67",
+  "publishedAt": "2026-12-15T04:00:24Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.67",
+  "notes": "装好/升级后新增欢迎层（打开软件 / 打开安装位置 / 返回）；更新页不再出现「vv」双前缀、不再提示重装同版本、同版本残留自动清理；兑换码一步激活（保留分隔符）、服务地址归一、网关默认端口 47821 → 19266；积分页只显示积分。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.66-windows-x64.exe",
-      "size": 21693952,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.66-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.66/AiBOX-v0.1.66-windows-x64.exe",
-      "sha256": "8faf4e53a9d4140bae26ad4a3696f88bcdf5ffa6e5081daaffe250c0112914d9"
+      "name": "AiBOX-v0.1.67-windows-x64.exe",
+      "size": 21903872,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.67-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.67/AiBOX-v0.1.67-windows-x64.exe",
+      "sha256": "32b88d8010b35bb8e49bfe85874d1dd0050bdffa39617741d7d08a05453d76c3"
     },
     {
-      "name": "AiBOX-v0.1.66-macos-universal.dmg",
-      "size": 17102450,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.66-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.66/AiBOX-v0.1.66-macos-universal.dmg",
-      "sha256": "76f3e5c4d2f185f88779966b9f8c5326726aad9d807b8312445611dca72beb2c"
+      "name": "AiBOX-v0.1.67-macos-universal.dmg",
+      "size": 17207052,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.67-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.67/AiBOX-v0.1.67-macos-universal.dmg",
+      "sha256": "3727b12ce263d6de78b34da8ea4012f007f8ff25383cf366ef8f64cfd48c6323"
     }
   ]
 }
