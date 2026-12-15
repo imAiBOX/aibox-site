@@ -1,7 +1,7 @@
 {
   "tag": "v0.1.68",
   "version": "0.1.68",
-  "publishedAt": "2026-12-15T05:50:00Z",
+  "publishedAt": "2026-12-15T05:47:56Z",
   "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.68",
   "notes": "新增「一键上报」：报错界面直接上报，发之前能看到要发的全部内容（脱敏后），平时不上报也不自动上报；本地网关的渠道配置改成 24 小时自动保鲜，不再卡在旧端口。",
   "assets": [
