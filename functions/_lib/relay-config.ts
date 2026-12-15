@@ -77,6 +77,19 @@ function asInt(raw: string, fallback: number): number {
 }
 
 /** 上游地址只接受 https（`http://` 只允许回环，便于本地联调）。 */
+/**
+ * 地址归一：去掉尾部 `/` 与尾部 `/v1`。
+ *
+ * 消费方拼的路径不同却都以「根」为准：控制面 `{base}/p/v1/…`、本机网关 `{base}/v1/chat/completions`。
+ * 配置里多写一个 `/v1`（后台手填极易发生）就会拼出 `/v1/p/v1/activate` → 404，
+ * 而那一步的报错对用户毫无意义（「服务返回了异常结果」）。所以两边都归一。
+ */
+export function normalizeBaseUrl(raw: string): string {
+  const s = raw.trim().replace(/\/+$/, '');
+  const t = s.endsWith('/v1') ? s.slice(0, -3) : s;
+  return t.replace(/\/+$/, '');
+}
+
 export function isAcceptableBaseUrl(url: string): boolean {
   const s = url.trim();
   if (!s) return false;
@@ -117,7 +130,7 @@ export async function readRelayConfig(
 
   const encKey = typeof env?.CFG_ENC_KEY === 'string' ? env.CFG_ENC_KEY : '';
   const baseUrlRaw = raw.get('relay.baseUrl') ?? '';
-  const baseUrl = baseUrlRaw ? ((await decryptConfigValue(baseUrlRaw, encKey)) ?? '').replace(/\/+$/, '') : '';
+  const baseUrl = baseUrlRaw ? normalizeBaseUrl((await decryptConfigValue(baseUrlRaw, encKey)) ?? '') : '';
   const channelKey = raw.get('relay.channelKey') || RELAY_DEFAULTS.channelKey;
   const enabled =
     raw.get('relay.enabled') === '1' && isAcceptableBaseUrl(baseUrl) && channelKey.length > 0;
@@ -153,7 +166,6 @@ export interface PublicRelayConfig {
   channelKey: string;
   codePrefix: string;
   port: number;
-  creditsPerUsd: number;
   budgetMs: number;
 }
 
@@ -165,7 +177,7 @@ export function publicConfig(config: RelayConfig): PublicRelayConfig {
     channelKey: config.channelKey,
     codePrefix: config.codePrefix,
     port: config.port,
-    creditsPerUsd: config.creditsPerUsd,
+    // 不下发汇率参数：客户端只显示「积分」，`CREDITS_PER_USD` 是编译期常量（契约钉死 1 USD = 1e6）。
     budgetMs: config.budgetMs,
   };
 }

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 import { onRequest as channel } from './channel.ts';
 import { onRequest as register } from './register.ts';
-import { deviceHmac, isAcceptableBaseUrl, isDeviceId, resetRelayConfigCache } from '../../_lib/relay-config.ts';
+import { deviceHmac, isAcceptableBaseUrl, isDeviceId, normalizeBaseUrl, publicConfig, resetRelayConfigCache } from '../../_lib/relay-config.ts';
 
 const UUID = 'b1f0c2d4-5e6a-4b8c-9d0e-1f2a3b4c5d6e';
 
@@ -82,7 +82,8 @@ test('channel：配置齐全 → 公开字段齐全，**带上上游地址**（�
   assert.equal(body.channelKey, 'aibox');
   assert.equal(body.codePrefix, 'ABX');
   assert.equal(body.port, 47821);
-  assert.equal(body.creditsPerUsd, 1_000_000);
+  // 汇率参数不下发：前端只显示积分（用户 2026-12-15 要求去掉货币口径）
+  assert.equal(body.creditsPerUsd, undefined);
   assert.equal(body.budgetMs, 180_000);
   // 客户端必须能拿到地址才能激活与推理（我方不代理推理流量）；
   // 「不暴露上游」约束的是 **UI/日志**，不是客户端进程内存 —— 见 §5 MUST-5。
@@ -220,4 +221,28 @@ test('deviceHmac / isDeviceId / isAcceptableBaseUrl 的边界', async () => {
   assert.ok(isAcceptableBaseUrl('http://127.0.0.1:9000'));
   assert.ok(!isAcceptableBaseUrl('http://relay.example'));
   assert.ok(!isAcceptableBaseUrl(''));
+});
+
+// ── 地址归一：多写一个 /v1 会让客户端拼出 /v1/p/v1/activate → 404（真实事故）──────────
+
+test('normalizeBaseUrl：尾部 / 与 /v1 都剥掉，只剥一层', () => {
+  assert.equal(normalizeBaseUrl('https://api.tokenshubs.com'), 'https://api.tokenshubs.com');
+  assert.equal(normalizeBaseUrl('https://api.tokenshubs.com/'), 'https://api.tokenshubs.com');
+  assert.equal(normalizeBaseUrl('https://api.tokenshubs.com/v1'), 'https://api.tokenshubs.com');
+  assert.equal(normalizeBaseUrl('https://api.tokenshubs.com/v1/'), 'https://api.tokenshubs.com');
+  assert.equal(normalizeBaseUrl('https://h/v1/v1'), 'https://h/v1');
+  assert.equal(normalizeBaseUrl(''), '');
+});
+
+test('publicConfig：下发的 baseUrl 是根（客户端直接拼 /p/v1/… 与 /v1/chat/…）', () => {
+  const cfg = publicConfig({
+    enabled: true,
+    baseUrl: 'https://api.tokenshubs.com',
+    channelKey: 'aibox',
+    codePrefix: 'ABX',
+    port: 47821,
+    creditsPerUsd: 1_000_000,
+    budgetMs: 180_000,
+  });
+  assert.equal(cfg.baseUrl, 'https://api.tokenshubs.com');
 });
