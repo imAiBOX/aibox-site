@@ -216,10 +216,10 @@ test('majorOf: 补丁版本归并到大版本', () => {
   assert.equal(majorOf('1'), '1');
 });
 
-test('fingerprintOf: 同故障不同补丁版本 → 同指纹；不同步骤 → 不同指纹', () => {
-  const a = fingerprintOf({ errorCode: 'E', step: 'download', appId: 'pi', appVersion: '0.1.68', os: 'macos' });
-  const b = fingerprintOf({ errorCode: 'E', step: 'download', appId: 'pi', appVersion: '0.1.69', os: 'macos' });
-  const c = fingerprintOf({ errorCode: 'E', step: 'verify', appId: 'pi', appVersion: '0.1.68', os: 'macos' });
+test('fingerprintOf: 同故障不同补丁版本 → 同指纹；不同步骤 → 不同指纹', async () => {
+  const a = await fingerprintOf({ errorCode: 'E', step: 'download', appId: 'pi', appVersion: '0.1.68', os: 'macos' });
+  const b = await fingerprintOf({ errorCode: 'E', step: 'download', appId: 'pi', appVersion: '0.1.69', os: 'macos' });
+  const c = await fingerprintOf({ errorCode: 'E', step: 'verify', appId: 'pi', appVersion: '0.1.68', os: 'macos' });
   assert.equal(a, b);
   assert.notEqual(a, c);
   assert.match(a, /^[0-9a-f]{64}$/);
@@ -278,7 +278,7 @@ test('POST: 首次上报写聚合 + 明细（devices=1）', async () => {
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, version: 1 });
   assert.equal(db.events.length, 1);
-  const fp = fingerprintOf(parseReport(base()).report);
+  const fp = await fingerprintOf(parseReport(base()).report);
   const agg = db.reports.get(fp);
   assert.equal(agg.count, 1);
   assert.equal(agg.devices, 1);
@@ -293,7 +293,7 @@ test('POST: 同机同指纹 24h 内重复 → 只 count+1，不加明细行、de
   const res = await post(base(), db);
   assert.deepEqual(await res.json(), { ok: true, deduped: true, reason: 'duplicate' });
   assert.equal(db.events.length, 1);
-  const fp = fingerprintOf(parseReport(base()).report);
+  const fp = await fingerprintOf(parseReport(base()).report);
   const agg = db.reports.get(fp);
   assert.equal(agg.count, 2);
   assert.equal(agg.devices, 1);
@@ -303,7 +303,7 @@ test('POST: 另一台机器报同一指纹 → devices+1，明细 +1', async () 
   const db = fakeDb();
   await post(base(), db);
   await post(base({ installHash: HASH_B }), db);
-  const fp = fingerprintOf(parseReport(base()).report);
+  const fp = await fingerprintOf(parseReport(base()).report);
   const agg = db.reports.get(fp);
   assert.equal(agg.count, 2);
   assert.equal(agg.devices, 2);
@@ -312,7 +312,7 @@ test('POST: 另一台机器报同一指纹 → devices+1，明细 +1', async () 
 
 test('POST: 同机 24h 超过 10 份 → deduped rate，且不再写库', async () => {
   const now = Date.now();
-  const fp = fingerprintOf(parseReport(base()).report);
+  const fp = await fingerprintOf(parseReport(base()).report);
   const events = Array.from({ length: REPORT_DEVICE_DAILY_LIMIT }, (_, i) => ({
     id: i + 1,
     fingerprint: `${i}`.padStart(64, '0'),

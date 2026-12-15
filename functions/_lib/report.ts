@@ -11,7 +11,6 @@
 // 隐私：持久层**没有** IP / UA / referer / 主机名 / 用户名 / 文件路径原文列。
 // 请求体里能带的只有：脱敏后的诊断文本、步骤时间线、版本/系统/架构/语言、不可逆的 install_hash、可选昵称。
 // 服务端**再脱敏一遍**（客户端已脱敏，这里是不信任客户端的第二道）。
-import { createHash, randomInt } from 'node:crypto';
 
 /** 协议版本（客户端带 `v`；将来换形状时按版本分流）。 */
 export const REPORT_VERSION = 1;
@@ -246,9 +245,12 @@ export function majorOf(version: string): string {
  * 指纹：`sha256(error_code|step|app_id|大版本|os)`。
  * 只做精确归并 —— 不做模糊聚类（把两个不同故障并在一起比不归类更糟）。
  */
-export function fingerprintOf(report: Pick<ReportPayload, 'errorCode' | 'step' | 'appId' | 'appVersion' | 'os'>): string {
+export async function fingerprintOf(
+  report: Pick<ReportPayload, 'errorCode' | 'step' | 'appId' | 'appVersion' | 'os'>,
+): Promise<string> {
   const key = [report.errorCode, report.step, report.appId, majorOf(report.appVersion), report.os].join('|');
-  return createHash('sha256').update(key).digest('hex');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** 敏感模式（与客户端 Rust `redact.rs` 同规则，服务端第二道）。 */
@@ -299,8 +301,8 @@ export function mergeVersions(existing: string | null | undefined, version: stri
 }
 
 /** 是否该做一次保留期清理（约每 100 次上报一次）。 */
-export function shouldCleanup(roll = randomInt(CLEANUP_EVERY)): boolean {
-  return roll === 0;
+export function shouldCleanup(roll = Math.random() * CLEANUP_EVERY): boolean {
+  return roll < 1;
 }
 
 // ── SQL ─────────────────────────────────────────────────────────────────────

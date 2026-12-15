@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.67",
-  "version": "0.1.67",
-  "publishedAt": "2026-12-15T04:00:24Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.67",
-  "notes": "装好/升级后新增欢迎层（打开软件 / 打开安装位置 / 返回）；更新页不再出现「vv」双前缀、不再提示重装同版本、同版本残留自动清理；兑换码一步激活（保留分隔符）、服务地址归一、网关默认端口 47821 → 19266；积分页只显示积分。",
+  "tag": "v0.1.68",
+  "version": "0.1.68",
+  "publishedAt": "2026-12-15T05:50:00Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.68",
+  "notes": "新增「一键上报」：报错界面直接上报，发之前能看到要发的全部内容（脱敏后），平时不上报也不自动上报；本地网关的渠道配置改成 24 小时自动保鲜，不再卡在旧端口。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.67-windows-x64.exe",
-      "size": 21903872,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.67-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.67/AiBOX-v0.1.67-windows-x64.exe",
-      "sha256": "32b88d8010b35bb8e49bfe85874d1dd0050bdffa39617741d7d08a05453d76c3"
+      "name": "AiBOX-v0.1.68-windows-x64.exe",
+      "size": 22039552,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.68-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.68/AiBOX-v0.1.68-windows-x64.exe",
+      "sha256": "b5c3710ad58e1630a885d8ec8fa16f4a66f14839fd27b9c20ebf4e84e2395869"
     },
     {
-      "name": "AiBOX-v0.1.67-macos-universal.dmg",
-      "size": 17207052,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.67-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.67/AiBOX-v0.1.67-macos-universal.dmg",
-      "sha256": "3727b12ce263d6de78b34da8ea4012f007f8ff25383cf366ef8f64cfd48c6323"
+      "name": "AiBOX-v0.1.68-macos-universal.dmg",
+      "size": 17286205,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.68-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.68/AiBOX-v0.1.68-macos-universal.dmg",
+      "sha256": "68c7eb58035d66cdc0d33fa25cc308e92a870fc24635a4969df3fa48400b69c6"
     }
   ]
 }

@@ -89,7 +89,7 @@ export const onRequest = async (ctx: Ctx): Promise<Response> => {
 
   // 服务端第二道脱敏（客户端已脱敏过；这里是不信任客户端的兜底）
   const report = redactReport(parsed.report);
-  const fingerprint = fingerprintOf(report);
+  const fingerprint = await fingerprintOf(report);
   const now = Date.now();
   const windowStart = now - DEDUPE_WINDOW_MS;
 
