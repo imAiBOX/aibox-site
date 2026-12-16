@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.71",
-  "version": "0.1.71",
-  "publishedAt": "2026-12-16T14:38:10Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.71",
-  "notes": "网络与安全 › 解析域名：DNS 修复成功后不再显示会把 DNS 改回坏值的「还原」按钮（只有修之前是你自己设的正常地址时才保留）。其余同 v0.1.70。",
+  "tag": "v0.1.72",
+  "version": "0.1.72",
+  "publishedAt": "2026-12-16T16:29:51Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.72",
+  "notes": "诊断报告改为预填邮件发往 hi@aibox.im；设置 › 更新只保留内置下载通道（aibox.im）；校验说明改指下载页。其余同 v0.1.71。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.71-windows-x64.exe",
-      "size": 22558720,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.71-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.71/AiBOX-v0.1.71-windows-x64.exe",
-      "sha256": "b4109b2e5e7c52d7d56a7b3bec9448a8a2de356334bea692e73278269750f0e9"
+      "name": "AiBOX-v0.1.72-windows-x64.exe",
+      "size": 22557184,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.72-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-windows-x64.exe",
+      "sha256": "6404f9e574338366f7f97da62be1c86df12f84567af8090eda942cd31b645281"
     },
     {
-      "name": "AiBOX-v0.1.71-macos-universal.dmg",
-      "size": 17586246,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.71-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.71/AiBOX-v0.1.71-macos-universal.dmg",
-      "sha256": "cddf80adc1fb0f8e1c5f9826ac6ba6fa923e317b8edbc57dd426e5fb48c8ede2"
+      "name": "AiBOX-v0.1.72-macos-universal.dmg",
+      "size": 17584092,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.72-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-macos-universal.dmg",
+      "sha256": "6b0cd40e336401d976578b430d5061e78b01332a673dba0649e7f8eee179f9f4"
     }
   ]
 }
