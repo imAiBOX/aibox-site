@@ -26,6 +26,11 @@ const winAsset = snapshot.assets.find((a) => /\.exe$/i.test(a.name));
 const macAsset = snapshot.assets.find((a) => /\.dmg$/i.test(a.name));
 const winHref = winAsset?.url ?? RELEASE_URL;
 const macHref = macAsset?.url ?? RELEASE_URL;
+// githubUrl 只给 CI 拉包用，不进页面岛（私仓地址不外发）。
+const publicSnapshot = {
+  ...snapshot,
+  assets: snapshot.assets.map(({ name, size, sha256, url }) => ({ name, size, sha256, url })),
+};
 
 ---
 
@@ -67,7 +72,7 @@ const macHref = macAsset?.url ?? RELEASE_URL;
 
     <!-- 下载按钮与校验值来自同一份已核验发布快照。 -->
     <div class="mt-8 max-w-3xl">
-      <ReleaseInfo client:load snapshot={snapshot} labels={c.release} />
+      <ReleaseInfo client:load snapshot={publicSnapshot} labels={c.release} />
     </div>
   </section>
 
