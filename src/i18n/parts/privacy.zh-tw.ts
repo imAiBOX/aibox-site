@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: '這個網站',
-        p: '網頁由 Cloudflare 提供。我們不設追蹤 cookie，也不設長期的訪客識別碼。下載按鈕直接連到 GitHub，由它依自己的隱私政策提供檔案；下載頁上可選的「本站代管」版本由 Cloudflare Pages 直接從 aibox.im 提供——兩條路都不會經過可能記錄你的轉址。Cloudflare 可能為了營運與安全，處理一般的要求紀錄。',
+        p: '網頁由 Cloudflare 提供。我們不設追蹤 cookie，也不設長期的訪客識別碼。下載按鈕直接連到由 Cloudflare Pages 從 aibox.im 提供的檔案——不經過第三方轉址，也就沒人能藉轉址記錄你。Cloudflare 可能為了營運與安全，處理一般的要求紀錄。',
       },
       {
         h: '你的 API key',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: '下載頁',
-        p: '下載頁顯示的版本與校驗碼，由我們一個小小的中轉服務向 GitHub 的公開 API 取回，快取幾分鐘；它不記錄誰問過。GitHub 那邊看到的只是一次普通的公開請求，我們這邊也不留訪客紀錄。',
+        p: '下載頁顯示的版本與校驗碼來自發布時燒進頁面的快照，每次部署前由我們的 CI 重新核對——你的瀏覽器不會為此去請求 GitHub。應用程式頁可能透過我們一個小中轉，到公開的 aibox-registry 複查有沒有更新的版本；快取幾分鐘，不記錄誰問過。',
       },
       {
         h: '紀錄與診斷',

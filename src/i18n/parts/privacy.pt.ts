@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Este site',
-        p: 'As páginas são servidas pela Cloudflare. Não definimos cookies de rastreamento nem identificadores persistentes de visitante. Os botões de download levam direto ao GitHub, que entrega esses arquivos conforme a própria política de privacidade; a cópia opcional "hospedada aqui" da página de download é servida pela Cloudflare Pages direto do aibox.im — nenhum dos dois caminhos passa por um redirecionamento que possa registrar você. A Cloudflare pode tratar registros padrão de requisições para operação e segurança.',
+        p: 'As páginas são servidas pela Cloudflare. Não definimos cookies de rastreamento nem identificadores persistentes de visitante. Os botões de download apontam direto para os arquivos que a Cloudflare Pages serve a partir do aibox.im — sem passar por um redirecionamento de terceiros que possa registrar você. A Cloudflare pode tratar registros padrão de requisições para operação e segurança.',
       },
       {
         h: 'Sua chave de API',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'A página de download',
-        p: 'A versão e o checksum que aparecem na página de download são buscados na API pública do GitHub por meio de um pequeno intermediário nosso, que guarda esses dados em cache por alguns minutos e não registra quem perguntou. O GitHub vê uma requisição pública comum; nós também não guardamos registro de visitante.',
+        p: 'A versão e o checksum que aparecem na página de download vêm de um registro do lançamento gerado no build, reconferido pelo nosso CI antes de cada deploy — seu navegador não faz nenhuma requisição ao GitHub para obtê-los. As páginas de apps podem reconferir uma versão mais nova no aibox-registry público por meio de um pequeno intermediário nosso, que guarda a resposta em cache por alguns minutos e não registra quem perguntou.',
       },
       {
         h: 'Registros e diagnóstico',

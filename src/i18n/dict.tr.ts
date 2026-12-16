@@ -176,11 +176,11 @@ const dictTr = {
     },
     about: {
       title: 'AiBOX hakkında - bağımsız bir topluluk projesi | aibox.im',
-      desc: 'AiBOX nedir, ne değildir: bağımsız bir topluluk projesi; taşınabilir, kaynak kodu herkese açık ve masaüstü AI araçlarını gerçekten çalıştırıyor.',
+      desc: 'AiBOX nedir, ne değildir: bağımsız bir topluluk projesi; taşınabilir ve masaüstü AI araçlarını gerçekten çalıştırır — her sürüm için SHA-256 sağlama değerleri yayınlanır.',
     },
     feedback: {
-      title: 'Geri bildirim - GitHub sorunları ve e-posta | aibox.im',
-      desc: 'Bir hata mı buldunuz, bitmeyen bir kurulum mu? GitHub\'da sorun açın ya da hi@aibox.im adresine yazın — kişisel verilerden arındırılmış tanılama en çok yardımcı olanı.',
+      title: 'Geri bildirim - e-posta ve uygulama içi sorun bildirimi | aibox.im',
+      desc: 'Bir hata mı buldunuz, bitmeyen bir kurulum mu? Uygulamada tek tıkla sorun bildirimi kullanın ya da hi@aibox.im adresine yazın — kişisel verilerden arındırılmış tanılama en çok yardımcı olanı.',
     },
     privacy: {
       title: 'Gizlilik - çerez yok, hesap yok, anahtarınız bizden geçmez | aibox.im',

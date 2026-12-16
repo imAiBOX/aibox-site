@@ -173,7 +173,7 @@ const faqLd = {
   })),
 };
 
-const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
+const feedbackUrl = `/${lang}/feedback/`;
 ---
 
 <BaseLayout lang={lang} title={title} description={description} jsonLd={[softwareLd, faqLd]}>
@@ -504,7 +504,7 @@ const feedbackUrl = 'https://github.com/imAiBOX/aibox-app/issues';
         <p class="m-0 text-sm text-aibox-text2">{c.feedback.body}</p>
       </div>
       <div class="flex flex-wrap gap-4">
-        <a class="btn-cta no-underline" href={feedbackUrl} rel="noopener noreferrer" target="_blank">
+        <a class="btn-cta no-underline" href={feedbackUrl}>
           <span>{c.feedback.cta}</span>
           <span class="mono" aria-hidden="true">↗</span>
         </a>

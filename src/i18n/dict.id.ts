@@ -176,11 +176,11 @@ const dictId = {
     },
     about: {
       title: 'Tentang AiBOX - proyek komunitas independen | aibox.im',
-      desc: 'Apa itu AiBOX dan apa yang bukan: proyek komunitas independen, portabel, dengan kode sumber yang bisa dibaca siapa saja — dan alat AI desktop benar-benar berjalan.',
+      desc: 'Apa itu AiBOX dan apa yang bukan: proyek komunitas independen, portabel, yang membuat alat AI desktop benar-benar berjalan — dengan checksum yang dipublikasikan untuk setiap rilis.',
     },
     feedback: {
-      title: 'Masukan - issue GitHub dan email | aibox.im',
-      desc: 'Menemukan bug atau pemasangan yang tidak pernah selesai? Buka issue di GitHub atau kirim email ke hi@aibox.im — diagnostik yang sudah disensor paling membantu.',
+      title: 'Masukan - email dan laporan di dalam aplikasi | aibox.im',
+      desc: 'Menemukan bug atau pemasangan yang tidak pernah selesai? Pakai laporan sekali klik di dalam aplikasi atau kirim email ke hi@aibox.im — diagnostik yang sudah disensor paling membantu.',
     },
     privacy: {
       title: 'Privasi - tanpa cookie, tanpa akun, kunci Anda tidak melewati kami | aibox.im',

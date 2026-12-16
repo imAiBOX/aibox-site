@@ -54,7 +54,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'Comment savoir si le fichier est authentique',
-      body: 'Chaque fichier de version a une somme SHA-256 publique, affichée ci-dessus et sur la page GitHub Releases. AiBOX vérifie aussi automatiquement chaque téléchargement avant de lancer l’installation.',
+      body: 'Chaque fichier de version a une somme SHA-256 publique, affichée ci-dessus. AiBOX contrôle aussi chaque téléchargement par rapport au manifeste intégré avant de lancer l’installation.',
     },
     mirror: {
       label: 'GitHub ne charge pas ? Utilisez la copie hébergée ici :',
@@ -74,7 +74,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Est-ce sûr ? Est-ce que ça vole ma clé API ?',
-        a: 'Votre clé est écrite directement dans le fichier de configuration de l’application, sur votre propre ordinateur, et c’est ensuite l’application qui parle directement à votre fournisseur. AiBOX ne l’envoie jamais et aucun serveur d’AiBOX n’en a besoin — nous ne pourrions pas la lire même si nous le voulions. Le code source est public, donc chacun peut vérifier.',
+        a: 'Votre clé est écrite directement dans le fichier de configuration de l’application, sur votre propre ordinateur, et c’est ensuite l’application qui parle directement à votre fournisseur. AiBOX ne l’envoie jamais et aucun serveur d’AiBOX n’en a besoin — nous ne pourrions pas la lire même si nous le voulions. Le téléchargement lui-même est vérifiable : chaque version publie sa somme SHA-256, et AiBOX la contrôle avant d’installer quoi que ce soit.',
       },
       {
         q: 'Faut-il des droits administrateur ?',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Combien ça coûte ?',
-        a: 'Le téléchargement est gratuit, mais l’activation sur une machine demande un code d’activation (un code par appareil — à demander depuis la page de retour). Sans abonnement et rien à renouveler : vous ne payez que le fournisseur du modèle derrière votre propre clé API, et rien du tout avec Ollama en local. Le code source est public.',
+        a: 'Le téléchargement est gratuit, mais l’activation sur une machine demande un code d’activation (un code par appareil — à demander depuis la page de retour). Sans abonnement et rien à renouveler : vous ne payez que le fournisseur du modèle derrière votre propre clé API, et rien du tout avec Ollama en local.',
       },
       {
         q: 'Puis-je utiliser le même code sur un deuxième ordinateur ?',
@@ -124,7 +124,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Quelque chose a mal tourné — et maintenant ?',
-        a: 'Quand AiBOX affiche une erreur, appuyez sur « Envoyer le rapport » dans cet écran : vous voyez d’abord ce qui sera envoyé, et les secrets en sont déjà retirés. Vous pouvez aussi exporter le fichier de diagnostic et ouvrir un ticket, ou simplement nous écrire un e-mail. Une personne lit vraiment ces messages.',
+        a: 'Quand AiBOX affiche une erreur, appuyez sur « Envoyer le rapport » dans cet écran : vous voyez d’abord ce qui sera envoyé, et les secrets en sont déjà retirés. Vous pouvez aussi exporter le fichier de diagnostic et nous l’envoyer par e-mail. Une personne lit vraiment ces messages.',
         link: { href: '/feedback/', label: 'Comment signaler un problème' },
       },
     ],
@@ -274,8 +274,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: 'Une question, un souci ?',
-      body: 'Une étape fausse, une erreur incompréhensible, une faute de frappe — ouvrez un ticket et quelqu’un regardera.',
-      cta: 'Ouvrir les tickets GitHub',
+      body: 'Une étape fausse, une erreur incompréhensible, une faute de frappe — passez par la page de retour ou écrivez un e-mail, et quelqu’un regardera.',
+      cta: 'Ouvrir la page de retour',
     },
   },
 

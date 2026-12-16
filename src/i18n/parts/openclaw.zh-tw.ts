@@ -168,8 +168,8 @@ const part: Pick<PagesPartial, 'openclaw'> = {
     },
     feedback: {
       heading: '有地方不對嗎？',
-      body: '步驟壞了、出現錯誤訊息、有錯字 — 開一個 Issue，會有真人來看。',
-      cta: '開 GitHub Issue',
+      body: '步驟壞了、出現錯誤訊息、有錯字——去回饋頁或寄信，會有真人來看。',
+      cta: '開啟回饋頁',
     },
   },
 };

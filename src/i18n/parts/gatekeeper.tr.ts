@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'Dosyanın gerçek olduğunu nasıl anlarım',
     shaBody:
-      'Yayınlanan her dosyanın bir SHA-256 sağlama değeri vardır; indirme sayfasında ve GitHub Releases sayfasında yazar. İndirdiğiniz dosyayla karşılaştırın — farklıysa çalıştırmayın.',
+      'Yayınlanan her dosyanın bir SHA-256 sağlama değeri vardır; indirme sayfasında yazar. İndirdiğiniz dosyayla karşılaştırın — farklıysa çalıştırmayın.',
     shaCta: 'İndirme sayfasını aç',
     noteH: 'Bu neden oluyor?',
     noteBody:

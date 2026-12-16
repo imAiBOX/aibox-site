@@ -53,7 +53,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'Como saber se o arquivo é verdadeiro',
-      body: 'Cada arquivo publicado tem um checksum SHA-256 público, mostrado aqui em cima e na página de Releases do GitHub. O AiBOX também confere cada download automaticamente antes de instalar.',
+      body: 'Cada arquivo publicado tem um checksum SHA-256 público, mostrado aqui em cima. O AiBOX também confere cada download contra o manifesto integrado no app antes de instalar.',
     },
     mirror: {
       label: 'O GitHub não abre? Use a cópia hospedada aqui:',
@@ -73,7 +73,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'É seguro? Vai roubar minha API key?',
-        a: 'Sua chave é gravada direto no arquivo de configuração do próprio app, no seu computador, e é o app que fala com o seu provedor. O AiBOX nunca envia essa chave, e nenhum servidor do AiBOX precisa dela — não teríamos como lê-la nem se quiséssemos. O código-fonte é público, então qualquer pessoa pode conferir isso.',
+        a: 'Sua chave é gravada direto no arquivo de configuração do próprio app, no seu computador, e é o app que fala com o seu provedor. O AiBOX nunca envia essa chave, e nenhum servidor do AiBOX precisa dela — não teríamos como lê-la nem se quiséssemos. O próprio download é verificável: cada versão publica seu checksum SHA-256, e o AiBOX o confere antes de instalar qualquer coisa.',
       },
       {
         q: 'Precisa de direitos de administrador?',
@@ -110,7 +110,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Quanto custa?',
-        a: 'O download é grátis, mas para liberar num computador é preciso um código de ativação (um código por dispositivo — peça na página de feedback). Sem assinatura e nada para renovar: você só paga o provedor do modelo por trás da sua própria API key, e nada no caminho com o Ollama local. O código-fonte é público.',
+        a: 'O download é grátis, mas para liberar num computador é preciso um código de ativação (um código por dispositivo — peça na página de feedback). Sem assinatura e nada para renovar: você só paga o provedor do modelo por trás da sua própria API key, e nada no caminho com o Ollama local.',
       },
       {
         q: 'Posso usar o mesmo código num segundo computador?',
@@ -123,7 +123,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Deu algo errado — e agora?',
-        a: 'Quando o AiBOX mostra um erro, pressione “enviar relato” naquela tela: você vê antes o que vai ser enviado, e os dados sensíveis já foram apagados. Você também pode exportar o arquivo de diagnóstico e abrir uma issue, ou simplesmente mandar um e-mail. Uma pessoa lê essas mensagens.',
+        a: 'Quando o AiBOX mostra um erro, pressione “enviar relato” naquela tela: você vê antes o que vai ser enviado, e os dados sensíveis já foram apagados. Você também pode exportar o arquivo de diagnóstico e mandá-lo por e-mail para nós. Uma pessoa lê essas mensagens.',
         link: { href: '/feedback/', label: 'Como relatar um problema' },
       },
     ],
@@ -273,8 +273,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: 'Dúvidas ou problemas?',
-      body: 'Um passo errado, um erro confuso, um erro de digitação — abra uma issue e alguém vai olhar.',
-      cta: 'Abrir issues no GitHub',
+      body: 'Um passo errado, um erro confuso, um erro de digitação — use a página de comentários ou mande um e-mail e alguém vai olhar.',
+      cta: 'Abrir a página de comentários',
     },
   },
 

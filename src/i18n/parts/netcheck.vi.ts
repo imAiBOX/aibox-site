@@ -18,9 +18,9 @@ const part: Pick<PagesPartial, 'netcheck'> = {
           'Mở một trang web bất kỳ trong trình duyệt. Nếu không mở được gì, hãy sửa chỗ đó trước — danh sách này không giúp được khi mạng đã đứt.',
       },
       {
-        t: 'Bạn vào được GitHub không?',
+        t: 'Bạn mở được địa chỉ tải về không?',
         d:
-          'Mở github.com trong trình duyệt. AiBOX tải tệp từ GitHub, nên nếu trang này không mở được thì câu trả lời nằm ở đó.',
+          'Bản thân AiBOX được phục vụ từ aibox.im; gói ứng dụng đến từ các nguồn ghi trong danh mục, nhiều nguồn nằm trên GitHub. Nếu aibox.im hoặc github.com không mở được thì không tải về được.',
       },
       {
         t: 'Thử mạng khác',
@@ -35,7 +35,7 @@ const part: Pick<PagesPartial, 'netcheck'> = {
       {
         t: 'Vẫn kẹt? Xuất bản chẩn đoán',
         d:
-          'AiBOX có thể ghi một báo cáo đã xóa thông tin nhạy cảm về những gì máy bạn gặp. Gửi kèm vào issue, chúng tôi xem số liệu thật thay vì đoán.',
+          'AiBOX có thể ghi một báo cáo đã xóa thông tin nhạy cảm về những gì máy bạn gặp. Gửi nó kèm báo lỗi một cú nhấp trong ứng dụng hoặc gửi email tới hi@aibox.im — chúng tôi xem số liệu thật thay vì đoán.',
       },
     ],
     faqLinkH: 'Câu hỏi khác',

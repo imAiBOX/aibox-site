@@ -13,20 +13,20 @@ const part: Pick<PagesPartial, 'feedback'> = {
       {
         h: 'Problèmes d\'installation',
         p:
-          'Plantage, message d\'erreur incompréhensible, application qui refuse de s\'installer : ouvrez un ticket dans le dépôt aibox-app. Dites ce que vous faisiez et ce que vous avez vu — le texte exact du message d\'erreur aide beaucoup.',
-        cta: 'Ouvrir les tickets aibox-app',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+          'Plantage, message d\'erreur incompréhensible, application qui refuse de s\'installer : sur l\'écran d\'erreur, utilisez le rapport en un clic (vous voyez exactement ce qui sera envoyé, les secrets sont déjà effacés), ou écrivez à hi@aibox.im en disant ce que vous faisiez et ce que vous avez vu.',
+        cta: 'Écrire à hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Ce site',
-        p: 'Liens cassés, consignes fausses, fautes de frappe : c\'est le dépôt aibox-site qui s\'en occupe.',
-        cta: 'Ouvrir les tickets aibox-site',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Liens cassés, consignes fausses, fautes de frappe : écrivez à hi@aibox.im en précisant la page.',
+        cta: 'Écrire à hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'E-mail',
         p:
-          'Tout ce qui ne rentre pas dans un ticket — questions, partenariats, presse — arrive dans notre boîte, et un humain la lit.',
+          'Tout le reste — questions, partenariats, presse — arrive dans notre boîte, et un humain la lit.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },

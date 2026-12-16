@@ -32,7 +32,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'So prüfen Sie, ob die Datei echt ist',
     shaBody:
-      'Jede veröffentlichte Datei hat eine SHA-256-Prüfsumme, die auf der Download-Seite und auf der GitHub-Releases-Seite steht. Vergleichen Sie sie mit Ihrer heruntergeladenen Datei – weicht sie ab, starten Sie die Datei nicht. AiBOX prüft außerdem jeden Download vor der Installation automatisch.',
+      'Jede veröffentlichte Datei hat eine SHA-256-Prüfsumme, die auf der Download-Seite steht. Vergleichen Sie sie mit Ihrer heruntergeladenen Datei – weicht sie ab, starten Sie die Datei nicht. AiBOX prüft außerdem jeden Download vor der Installation automatisch.',
     shaCta: 'Download-Seite öffnen',
     noteH: 'Warum erscheint das überhaupt?',
     noteBody:

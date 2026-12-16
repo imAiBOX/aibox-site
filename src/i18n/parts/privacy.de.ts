@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Diese Website',
-        p: 'Die Seiten liefert Cloudflare aus. Wir setzen keine Tracking-Cookies und keine dauerhaften Besucherkennungen. Die Download-Buttons führen direkt zu GitHub, das diese Dateien nach seiner eigenen Datenschutzerklärung ausliefert; die optionale Kopie „hier gehostet“ auf der Download-Seite liefert Cloudflare Pages direkt von aibox.im aus — keiner der beiden Wege führt über eine Weiterleitung, die Sie protokollieren könnte. Cloudflare kann für Betrieb und Sicherheit übliche Anfrage-Logs verarbeiten.',
+        p: 'Die Seiten liefert Cloudflare aus. Wir setzen keine Tracking-Cookies und keine dauerhaften Besucherkennungen. Die Download-Buttons führen direkt zu Dateien, die Cloudflare Pages von aibox.im ausliefert — keine Weiterleitung über einen Dritten, die Sie protokollieren könnte. Cloudflare kann für Betrieb und Sicherheit übliche Anfrage-Logs verarbeiten.',
       },
       {
         h: 'Ihr API-Schlüssel',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Die Download-Seite',
-        p: 'Version und Prüfsumme auf der Download-Seite holt ein kleiner Zwischendienst von uns über die öffentliche API von GitHub; er hält sie einige Minuten im Cache und notiert nicht, wer danach gefragt hat. GitHub sieht eine gewöhnliche öffentliche Anfrage; auch wir führen keinerlei Besucherprotokoll.',
+        p: 'Version und Prüfsumme auf der Download-Seite stammen aus einem beim Build eingefrorenen Stand der Veröffentlichung, der von unserer CI vor jedem Deployment erneut überprüft wird — Ihr Browser stellt dafür keine Anfrage an GitHub. App-Seiten können über einen kleinen Zwischendienst von uns die neueste Version aus dem öffentlichen aibox-registry erneut prüfen; er hält die Antwort einige Minuten im Cache und notiert nicht, wer danach gefragt hat.',
       },
       {
         h: 'Protokolle und Diagnose',

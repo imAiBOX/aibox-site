@@ -18,9 +18,9 @@ const part: Pick<PagesPartial, 'netcheck'> = {
           'Ouvrez n’importe quel site dans le navigateur. Si rien ne s’affiche, réglez ça d’abord : cette liste ne peut rien pour une connexion coupée.',
       },
       {
-        t: 'GitHub est-il accessible ?',
+        t: 'Les adresses de téléchargement sont-elles accessibles ?',
         d:
-          'Ouvrez github.com dans le navigateur. AiBOX télécharge ses fichiers depuis GitHub : si cette page ne s’ouvre pas, la réponse est là.',
+          'AiBOX lui-même est servi depuis aibox.im ; les paquets des applications viennent des sources indiquées dans le catalogue, souvent sur GitHub. Si aibox.im ou github.com ne s’ouvre pas, les téléchargements ne passent pas.',
       },
       {
         t: 'Essayez un autre réseau',
@@ -35,7 +35,7 @@ const part: Pick<PagesPartial, 'netcheck'> = {
       {
         t: 'Toujours bloqué ? Exportez un diagnostic',
         d:
-          'AiBOX peut écrire un rapport nettoyé de ce que votre machine a vu. Joignez-le à un ticket : nous regarderons les chiffres réels au lieu de deviner.',
+          'AiBOX peut écrire un rapport nettoyé de ce que votre machine a vu. Envoyez-le avec le rapport en un clic de l’application ou par e-mail à hi@aibox.im : nous regarderons les chiffres réels au lieu de deviner.',
       },
     ],
     faqLinkH: 'D’autres questions',

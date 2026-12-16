@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Ce site',
-        p: 'Les pages sont servies par Cloudflare. Nous ne posons pas de cookies de suivi ni d’identifiants de visiteur persistants. Les boutons de téléchargement mènent directement à GitHub, qui fournit ces fichiers selon sa propre politique de confidentialité ; la copie facultative « hébergée ici » de la page de téléchargement est servie par Cloudflare Pages directement depuis aibox.im — aucune des deux voies ne passe par une redirection qui pourrait vous enregistrer. Cloudflare peut traiter des journaux de requêtes standards pour son exploitation et sa sécurité.',
+        p: 'Les pages sont servies par Cloudflare. Nous ne posons pas de cookies de suivi ni d’identifiants de visiteur persistants. Les boutons de téléchargement pointent directement vers des fichiers servis par Cloudflare Pages depuis aibox.im — aucune redirection via un tiers qui pourrait vous enregistrer. Cloudflare peut traiter des journaux de requêtes standards pour son exploitation et sa sécurité.',
       },
       {
         h: 'Votre clé API',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'La page de téléchargement',
-        p: 'La version et l’empreinte affichées sur la page de téléchargement sont récupérées auprès de l’API publique de GitHub par un petit relais maison, qui les garde quelques minutes en cache et ne note pas qui les a demandées. GitHub voit une requête publique ordinaire ; de notre côté, nous ne gardons aucun registre des visiteurs.',
+        p: 'La version et l’empreinte affichées sur la page de téléchargement proviennent d’un instantané de la publication figé à la compilation, revérifié par notre CI avant chaque déploiement — votre navigateur n’adresse aucune requête à GitHub pour les obtenir. Les pages d’application peuvent revérifier une version plus récente dans le registry public aibox-registry via un petit relais maison, qui garde la réponse quelques minutes en cache et ne note pas qui a demandé.',
       },
       {
         h: 'Journaux et diagnostics',

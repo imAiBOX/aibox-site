@@ -30,7 +30,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'Cara memastikan berkasnya asli',
     shaBody:
-      'Setiap berkas rilis punya checksum SHA-256 yang ditulis di halaman unduhan dan di halaman GitHub Releases. Bandingkan dengan berkas yang Anda unduh — kalau berbeda, jangan dijalankan. AiBOX juga memeriksa setiap unduhan secara otomatis sebelum memasang.',
+      'Setiap berkas rilis punya checksum SHA-256 yang ditulis di halaman unduhan. Bandingkan dengan berkas yang Anda unduh — kalau berbeda, jangan dijalankan. AiBOX juga memeriksa setiap unduhan secara otomatis sebelum memasang.',
     shaCta: 'Buka halaman unduhan',
     noteH: 'Kenapa peringatan ini ada?',
     noteBody:

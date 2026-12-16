@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'Cách kiểm tra tệp là hàng thật',
     shaBody:
-      'Mỗi tệp phát hành đều có mã kiểm tra SHA-256, ghi trên trang tải về và trên trang GitHub Releases. Hãy so với tệp bạn đã tải — nếu khác nhau thì đừng chạy. AiBOX cũng tự kiểm tra mỗi lần tải trước khi cài.',
+      'Mỗi tệp phát hành đều có mã kiểm tra SHA-256, ghi trên trang tải về. Hãy so với tệp bạn đã tải — nếu khác nhau thì đừng chạy. AiBOX cũng tự kiểm tra mỗi lần tải trước khi cài.',
     shaCta: 'Mở trang tải về',
     noteH: 'Vì sao lại có cảnh báo này?',
     noteBody:

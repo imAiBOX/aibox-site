@@ -14,9 +14,9 @@ import worker from './index.js';
 test('redirects remain functional without counter storage', async () => {
   const ctx = { waitUntil() { assert.fail('redirect scheduled background writes'); } };
   const cases = [
-    ['/latest', 'https://github.com/imAiBOX/aibox-app/releases/latest'],
-    ['/v0.1.3', 'https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.3'],
-    ['/v0.1.3/win', 'https://github.com/imAiBOX/aibox-app/releases/download/v0.1.3/AiBOX-v0.1.3-windows-x64.exe'],
+    ['/latest', 'https://aibox.im/en/download/'],
+    ['/v0.1.3', 'https://aibox.im/en/download/'],
+    ['/v0.1.3/win', 'https://aibox.im/dl/AiBOX-v0.1.3-windows-x64.exe'],
   ];
   for (const [path, location] of cases) {
     const response = await worker.fetch(new Request(`https://dl.aibox.im${path}`), {}, ctx);
@@ -46,14 +46,14 @@ test('short link resolves to same-domain mirror when object exists in R2', () =>
   );
 });
 
-test('short link falls back to GitHub release asset when not mirrored', () => {
+test('short link falls back to the own-site mirror when not mirrored in R2', () => {
   assert.equal(
     assetRedirect('v0.1.3', 'win', false),
-    'https://github.com/imAiBOX/aibox-app/releases/download/v0.1.3/AiBOX-v0.1.3-windows-x64.exe',
+    'https://aibox.im/dl/AiBOX-v0.1.3-windows-x64.exe',
   );
   assert.equal(
     assetRedirect('v0.1.3', 'mac', false),
-    'https://github.com/imAiBOX/aibox-app/releases/download/v0.1.3/AiBOX-v0.1.3-macos-universal.dmg',
+    'https://aibox.im/dl/AiBOX-v0.1.3-macos-universal.dmg',
   );
   assert.equal(assetRedirect('v0.1.3', 'linux', false), null);
 });

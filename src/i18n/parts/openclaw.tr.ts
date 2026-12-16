@@ -168,8 +168,8 @@ const part: Pick<PagesPartial, 'openclaw'> = {
     },
     feedback: {
       heading: 'Bir sorun mu var?',
-      body: 'Bozuk bir adım, bir hata mesajı, bir yazım hatası — issue açın, bir insan okuyor.',
-      cta: 'GitHub issue’larını aç',
+      body: 'Bozuk bir adım, bir hata mesajı, bir yazım hatası — geri bildirim sayfasına gidin ya da e-posta yazın, bir insan okuyor.',
+      cta: 'Geri bildirim sayfasını açın',
     },
   },
 };

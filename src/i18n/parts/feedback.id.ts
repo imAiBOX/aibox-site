@@ -13,20 +13,20 @@ const part: Pick<PagesPartial, 'feedback'> = {
       {
         h: 'Masalah installer',
         p:
-          'Aplikasi tertutup sendiri, pesan galat yang tidak jelas, atau aplikasi yang tidak mau dipasang: buka issue di repositori aibox-app. Tulis apa yang sedang Anda lakukan dan apa yang Anda lihat — teks galat persisnya sangat membantu.',
-        cta: 'Buka issue aibox-app',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+          'Aplikasi tertutup sendiri, pesan galat yang keliru, atau aplikasi yang tidak mau dipasang: pakai laporan sekali klik di layar galat (Anda melihat persis apa yang akan dikirim, data rahasia sudah dihapus), atau kirim email ke hi@aibox.im berisi apa yang sedang Anda lakukan dan apa yang Anda lihat.',
+        cta: 'Kirim email ke hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Situs web ini',
-        p: 'Tautan rusak, panduan keliru, salah ketik: itu urusan repositori aibox-site.',
-        cta: 'Buka issue aibox-site',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Tautan rusak, panduan keliru, salah ketik: kirim email ke hi@aibox.im dan sebutkan halaman mana.',
+        cta: 'Kirim email ke hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Email',
         p:
-          'Hal yang tidak cocok jadi issue — pertanyaan, kerja sama, pers — kirim ke kotak masuk kami, dan dibaca oleh manusia.',
+          'Hal lainnya — pertanyaan, kerja sama, pers — kirim ke kotak masuk kami, dan dibaca oleh manusia.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },

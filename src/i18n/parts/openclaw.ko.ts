@@ -168,8 +168,8 @@ const part: Pick<PagesPartial, 'openclaw'> = {
     },
     feedback: {
       heading: '뭔가 잘못되었나요?',
-      body: '틀린 단계, 오류 메시지, 오타 — 이슈를 남겨 주세요. 사람이 읽고 답합니다.',
-      cta: 'GitHub 이슈 열기',
+      body: '틀린 단계, 오류 메시지, 오타 — 피드백 페이지를 보거나 메일을 보내 주세요. 사람이 읽고 답합니다.',
+      cta: '피드백 페이지 열기',
     },
   },
 };

@@ -27,12 +27,12 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'AiBOX es un proyecto comunitario independiente y no tiene relación con las apps oficiales del catálogo. Sus nombres y marcas pertenecen a sus dueños. Nosotros solo las instalamos.',
       },
       {
-        h: 'El código es público',
-        p: 'El instalador, este sitio y los datos del catálogo están en repositorios públicos de GitHub de la organización imAiBOX. Lee el código, comprueba las sumas de control, envía una pull request.',
+        h: 'Código y verificación',
+        p: 'El código fuente del instalador de AiBOX ya no es público. Siguen siendo públicos los datos que necesitas para verificarlo: los datos del catálogo de aplicaciones y el código de este sitio (aibox-registry, aibox-site), además de la suma de comprobación SHA-256 de cada versión, visible en la página de descarga y comprobada automáticamente antes de que la aplicación instale nada.',
       },
     ],
     contactH: 'Contacto',
-    contact: 'Preguntas, colaboraciones o prensa: hi@aibox.im. Para avisar de un error, lo más rápido son las Issues de GitHub.',
+    contact: 'Preguntas, colaboraciones o prensa: hi@aibox.im. Para avisar de un error, lo más rápido es el botón «Enviar el informe» con un clic dentro de la app; el correo llega a la misma bandeja.',
     github: 'Organización de GitHub',
   },
 };

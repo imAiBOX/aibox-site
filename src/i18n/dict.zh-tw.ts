@@ -168,11 +168,11 @@ const dictZhTw = {
     },
     about: {
       title: '關於 AiBOX - 獨立的社群專案 | aibox.im',
-      desc: 'AiBOX 是什麼、不是什麼：獨立社群專案、原始碼公開、免安裝，幫新手把桌面 AI 工具真的裝到能用。',
+      desc: 'AiBOX 是什麼、不是什麼：獨立社群專案、免安裝，幫新手把桌面 AI 工具真的裝到能用——每個發布包都公布 SHA-256 校驗值。',
     },
     feedback: {
-      title: '意見回饋 - GitHub Issues 與電子郵件 | aibox.im',
-      desc: '遇到 bug，或安裝卡住不結束？開一個 GitHub Issue，或寄信到 hi@aibox.im——附上去識別化的診斷資訊最有幫助。',
+      title: '意見回饋 - 電子郵件與用戶端一鍵回報 | aibox.im',
+      desc: '遇到 bug，或安裝卡住不結束？用用戶端的一鍵回報，或寄信到 hi@aibox.im——附上去識別化的診斷資訊最有幫助。',
     },
     privacy: {
       title: '隱私權 - 沒有 Cookie、不需要帳號、你的 key 不經過我們 | aibox.im',

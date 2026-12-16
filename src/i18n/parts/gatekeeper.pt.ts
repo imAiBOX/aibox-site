@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'Como saber se o arquivo é legítimo',
     shaBody:
-      'Todo arquivo publicado tem um checksum SHA-256, mostrado na página de download e na página de GitHub Releases. Compare com o arquivo que você baixou: se forem diferentes, não execute.',
+      'Todo arquivo publicado tem um checksum SHA-256, mostrado na página de download. Compare com o arquivo que você baixou: se forem diferentes, não execute.',
     shaCta: 'Abrir a página de download',
     noteH: 'Por que isso acontece?',
     noteBody:

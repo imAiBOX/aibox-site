@@ -28,7 +28,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'Cómo comprobar que el archivo es auténtico',
     shaBody:
-      'Cada archivo publicado tiene una suma de comprobación SHA-256, que aparece en la página de descarga y en la página de GitHub Releases. Compárala con tu archivo descargado: si no coinciden, no lo ejecutes. AiBOX también comprueba cada descarga automáticamente antes de instalar.',
+      'Cada archivo publicado tiene una suma de comprobación SHA-256, que aparece en la página de descarga. Compárala con tu archivo descargado: si no coinciden, no lo ejecutes. AiBOX también comprueba cada descarga automáticamente antes de instalar.',
     shaCta: 'Abrir la página de descarga',
     noteH: '¿Por qué aparece esto?',
     noteBody:

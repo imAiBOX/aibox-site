@@ -13,20 +13,20 @@ const part: Pick<PagesPartial, 'feedback'> = {
       {
         h: 'Problemas no instalador',
         p:
-          'Fechou sozinho, mensagem de erro incompreensível, um app que não instala de jeito nenhum: abra uma issue no repositório aibox-app. Conte o que você estava fazendo e o que viu — o texto exato do erro ajuda muito.',
-        cta: 'Abrir issues do aibox-app',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+          'Fechou sozinho, mensagem de erro incompreensível, um app que não instala de jeito nenhum: use o relato com um clique na tela de erro (você vê exatamente o que será enviado, e os dados sensíveis já foram apagados) ou escreva para hi@aibox.im contando o que você estava fazendo e o que viu.',
+        cta: 'Escrever para hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Este site',
-        p: 'Links quebrados, instruções erradas, erros de digitação: isso fica com o repositório aibox-site.',
-        cta: 'Abrir issues do aibox-site',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Links quebrados, instruções erradas, erros de digitação: escreva para hi@aibox.im e diga qual é a página.',
+        cta: 'Escrever para hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'E-mail',
         p:
-          'O que não cabe em uma issue — dúvidas, parcerias, imprensa — vai para a nossa caixa de entrada, e uma pessoa lê.',
+          'Qualquer outra coisa — dúvidas, parcerias, imprensa — vai para a nossa caixa de entrada, e uma pessoa lê.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },

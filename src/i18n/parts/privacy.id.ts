@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Situs ini',
-        p: 'Halaman disajikan oleh Cloudflare. Kami tidak memasang cookie pelacak atau pengenal pengunjung yang menetap. Tombol unduh langsung membuka GitHub, yang menyajikan berkas itu sesuai kebijakan privasinya sendiri; salinan opsional "dihosting di sini" pada halaman unduh disajikan Cloudflare Pages langsung dari aibox.im — kedua jalur tidak melewati pengalihan yang bisa mencatat Anda. Cloudflare dapat memproses log permintaan standar untuk operasional dan keamanan.',
+        p: 'Halaman disajikan oleh Cloudflare. Kami tidak memasang cookie pelacak atau pengenal pengunjung yang menetap. Tombol unduh langsung menunjuk ke berkas yang disajikan dari aibox.im oleh Cloudflare Pages — tanpa pengalihan lewat pihak ketiga yang bisa mencatat Anda. Cloudflare dapat memproses log permintaan standar untuk operasional dan keamanan.',
       },
       {
         h: 'Kunci API Anda',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Halaman unduh',
-        p: 'Nomor versi dan checksum yang tampil di halaman unduh diambil dari API publik GitHub lewat perantara kecil milik kami, yang menyimpannya di cache selama beberapa menit dan tidak mencatat siapa yang bertanya. GitHub hanya melihat permintaan publik biasa; kami juga tidak menyimpan catatan pengunjung.',
+        p: 'Nomor versi dan checksum di halaman unduh berasal dari cuplikan rilis saat build, diperiksa ulang oleh CI kami sebelum setiap deploy — browser Anda tidak membuat permintaan ke GitHub untuk itu. Halaman aplikasi mungkin memeriksa ulang versi yang lebih baru dari aibox-registry publik lewat perantara kecil milik kami, yang menyimpan jawabannya di cache selama beberapa menit dan tidak mencatat siapa yang bertanya.',
       },
       {
         h: 'Log dan diagnostik',

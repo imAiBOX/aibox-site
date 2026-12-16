@@ -1,7 +1,9 @@
 // download short links: R2 mirror first (streamed by this Worker — zero egress),
-// GitHub Releases fallback. Redirects remain available; remote counting is disabled.
-const REPO = 'imAiBOX/aibox-app';
-const RELEASES = `https://github.com/${REPO}/releases`;
+// own-site mirror (`https://aibox.im/dl/<name>`) fallback. The GitHub repository
+// is private, so anonymous GitHub release URLs are deliberately not used.
+// Redirects remain available; remote counting is disabled.
+const SITE_DOWNLOAD = 'https://aibox.im/en/download/';
+const SITE_DL = 'https://aibox.im/dl/';
 const VERSION_RE = /^v?\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.-]+)?$/;
 // object names: one safe path segment (no traversal / no leading dot), bounded
 const OBJECT_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -22,11 +24,11 @@ function assetName(tag, platform) {
 }
 
 // pure: where a platform short link points — same-domain /file/ when the object
-// is mirrored in R2, otherwise the GitHub release asset URL (fallback)
+// is mirrored in R2, otherwise the own-site mirror `https://aibox.im/dl/<name>`
 function assetRedirect(tag, platform, mirrored) {
   const name = assetName(tag, platform);
   if (!name) return null;
-  return mirrored ? `${FILE_ROUTE}${name}` : `${RELEASES}/download/${tag}/${name}`;
+  return mirrored ? `${FILE_ROUTE}${name}` : `${SITE_DL}${name}`;
 }
 
 function isValidObjectName(name) {
@@ -56,15 +58,16 @@ function indexPage() {
 <style>body{font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#0A0A0A;color:#FBF6E2;margin:0;padding:2rem}a{color:#B6FB50}pre{white-space:pre-wrap}</style>
 </head><body>
 <h1>AiBOX download short links</h1>
-<pre>GET /latest          → latest release page (pick your platform)
-GET /v0.1.3          → release page for tag v0.1.3
+<pre>GET /latest          → download page (pick your platform)
+GET /v0.1.3          → download page
 GET /v0.1.3/win      → Windows installer (.exe) direct download
 GET /v0.1.3/mac      → macOS disk image (.dmg) direct download
 GET /file/&lt;name&gt;    → 200 direct download of a mirrored release asset
 GET /count           → counters disabled (JSON)</pre>
 <p>Mirrored assets stream from R2 through this Worker (no third-party
-redirect); links fall back to <a href="${RELEASES}">${REPO}</a> when a
-release is not mirrored yet.</p>
+redirect); links fall back to the own-site mirror at
+<a href="https://aibox.im/dl/">aibox.im/dl/</a> when a release is not
+mirrored in R2 yet.</p>
 </body></html>`;
   return new Response(html, {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
@@ -140,14 +143,14 @@ export default {
     }
 
     if (path === '/latest') {
-      return redirect(`${RELEASES}/latest`);
+      return redirect(SITE_DOWNLOAD);
     }
 
     const seg = path.slice(1).split('/'); // strip leading '/'
     if (seg.length === 1) {
       const tag = normalizeVersion(seg[0]);
       if (tag) {
-        return redirect(`${RELEASES}/tag/${tag}`);
+        return redirect(SITE_DOWNLOAD);
       }
     } else if (seg.length === 2) {
       const tag = normalizeVersion(seg[0]);

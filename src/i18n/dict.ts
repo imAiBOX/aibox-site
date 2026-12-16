@@ -209,11 +209,11 @@ const en = {
     },
     about: {
       title: 'About AiBOX - an independent community project | aibox.im',
-      desc: 'What AiBOX is and is not: an independent, community-built portable installer — with public source — that gets desktop AI tools actually working.',
+      desc: 'What AiBOX is and is not: an independent, community-built portable installer that gets desktop AI tools actually working, with published checksums for every release.',
     },
     feedback: {
-      title: 'Feedback - GitHub issues and email | aibox.im',
-      desc: 'Hit a bug or an install that will not finish? Open a GitHub issue or email hi@aibox.im — scrubbed diagnostics help most.',
+      title: 'Feedback - email and in-app report | aibox.im',
+      desc: 'Hit a bug or an install that will not finish? Use the in-app one-click report or email hi@aibox.im — scrubbed diagnostics help most.',
     },
     privacy: {
       title: 'Privacy - no cookies, no account, your key never passes through us | aibox.im',
@@ -430,11 +430,11 @@ const zh: DeepPartial<Dict> = {
     },
     about: {
       title: '关于 AiBOX - 独立社区项目 | aibox.im',
-      desc: 'AiBOX（智能盒子）是什么、不是什么：独立社区项目、源代码公开、免安装，帮小白把桌面 AI 工具真正装好。',
+      desc: 'AiBOX（智能盒子）是什么、不是什么：独立社区项目、免安装，帮小白把桌面 AI 工具真正装好——每个发布包都公布 SHA-256 校验值。',
     },
     feedback: {
-      title: '反馈 - GitHub Issues 与邮箱 | aibox.im',
-      desc: '遇到 bug 或装不上？开 GitHub Issues 或发邮件 hi@aibox.im，附上脱敏诊断更快。',
+      title: '反馈 - 邮件与客户端一键上报 | aibox.im',
+      desc: '遇到 bug 或装不上？用客户端一键上报或发邮件到 hi@aibox.im，附上脱敏诊断更快。',
     },
     privacy: {
       title: '隐私说明 - 零 Cookie、不需要账号、key 不经过我们 | aibox.im',

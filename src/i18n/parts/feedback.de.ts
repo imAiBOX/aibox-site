@@ -14,20 +14,20 @@ const part: Pick<PagesPartial, 'feedback'> = {
       {
         h: 'Probleme mit dem Installer',
         p:
-          'Abstürze, unverständliche Fehlermeldungen, eine App, die sich partout nicht installieren lässt: Öffnen Sie ein Issue im Repository aibox-app. Schreiben Sie dazu, was Sie getan haben und was Sie gesehen haben – der genaue Wortlaut einer Fehlermeldung hilft sehr.',
-        cta: 'Issues von aibox-app öffnen',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+          'Abstürze, unverständliche Fehlermeldungen, eine App, die sich partout nicht installieren lässt: Nutzen Sie im Fehlerbildschirm den Ein-Klick-Bericht (Sie sehen genau, was gesendet wird, Geheimnisse sind bereits entfernt) oder schreiben Sie an hi@aibox.im, was Sie getan haben und was Sie gesehen haben.',
+        cta: 'E-Mail an hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Diese Website',
-        p: 'Kaputte Links, falsche Anleitungen, Tippfehler: dafür ist das Repository aibox-site zuständig.',
-        cta: 'Issues von aibox-site öffnen',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Kaputte Links, falsche Anleitungen, Tippfehler: Schreiben Sie an hi@aibox.im und nennen Sie uns die Seite.',
+        cta: 'E-Mail an hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'E-Mail',
         p:
-          'Alles, was nicht in ein Issue passt – Fragen, Partnerschaften, Presse – geht an unser Postfach, und ein Mensch liest es.',
+          'Alles andere – Fragen, Partnerschaften, Presse – geht an unser Postfach, und ein Mensch liest es.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },

@@ -13,27 +13,27 @@ const part: Pick<PagesPartial, 'feedback'> = {
       {
         h: 'Kurulum sorunları',
         p:
-          'Kapanma, anlaşılmayan hata mesajları, bir türlü kurulmayan bir uygulama: aibox-app deposunda issue açın. Ne yaparken ne gördüğünüzü yazın — hata mesajının tam metni çok yardımcı olur.',
-        cta: 'aibox-app issue\'larını aç',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+          'Kapanma, anlaşılmayan hata mesajları, bir türlü kurulmayan bir uygulama: hata ekranında “tek tıkla sorun bildir” düğmesini kullanın (neyin gönderileceğini önce görürsünüz, hassas bilgiler önceden ayıklanmıştır) ya da hi@aibox.im adresine e-posta yazıp ne yaparken ne gördüğünüzü anlatın.',
+        cta: 'hi@aibox.im adresine e-posta yazın',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Bu web sitesi',
-        p: 'Bozuk bağlantılar, yanlış anlatımlar, yazım hataları: bunlarla aibox-site deposu ilgilenir.',
-        cta: 'aibox-site issue\'larını aç',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Bozuk bağlantılar, yanlış anlatımlar, yazım hataları: hangi sayfa olduğunu belirtip hi@aibox.im adresine e-posta yazın.',
+        cta: 'hi@aibox.im adresine e-posta yazın',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'E-posta',
         p:
-          'Issue\'ya sığmayan her şey — sorular, iş birlikleri, basın — posta kutumuza gelir ve bir insan okur.',
+          'Bunların dışındaki her şey — sorular, iş birlikleri, basın — posta kutumuza gelir ve bir insan okur.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },
     ],
     diagH: 'İpucu: gönderme işini AiBOX’a bırakın',
     diag:
-      'AiBOX bir hata gösterdiğinde, o ekranda artık “tek tıkla sorun bildir” düğmesi var. Makinenizden bir şey çıkmadan önce gönderilecek metnin tamamını görürsünüz, hassas bilgiler önceden ayıklanmıştır ve hiçbir şey kendiliğinden gönderilmez. Tanılama dosyasını kendiniz dışa aktarıp elle eklemek de hâlâ mümkün.',
+      'AiBOX bir hata gösterdiğinde, o ekranda artık “tek tıkla sorun bildir” düğmesi var. Makinenizden bir şey çıkmadan önce gönderilecek metnin tamamını görürsünüz, hassas bilgiler önceden ayıklanmıştır ve hiçbir şey kendiliğinden gönderilmez. Tanılama dosyasını kendiniz dışa aktarıp e-posta ile göndermek de hâlâ mümkün.',
   },
 };
 export default part;

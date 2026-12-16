@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'Cómo comprobar que el archivo es auténtico',
     shaBody:
-      'Cada archivo publicado tiene una suma de comprobación SHA-256, que aparece en la página de descarga y en la página de GitHub Releases. Compárala con el archivo que descargaste: si no coinciden, no lo ejecutes.',
+      'Cada archivo publicado tiene una suma de comprobación SHA-256, que aparece en la página de descarga. Compárala con el archivo que descargaste: si no coinciden, no lo ejecutes.',
     shaCta: 'Abrir la página de descarga',
     noteH: '¿Por qué pasa esto?',
     noteBody:

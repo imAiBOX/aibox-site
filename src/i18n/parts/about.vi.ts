@@ -27,12 +27,12 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'AiBOX là dự án cộng đồng độc lập, không liên kết với các app chính thức trong danh mục. Tên và nhãn hiệu của họ thuộc về chủ sở hữu. Chúng tôi chỉ cài đặt giúp.',
       },
       {
-        h: 'Mã nguồn công khai',
-        p: 'Trình cài đặt, trang web này và dữ liệu danh mục đều nằm trong các kho GitHub công khai của tổ chức imAiBOX. Đọc mã, đối chiếu checksum, gửi pull request.',
+        h: 'Mã nguồn và xác minh',
+        p: 'Mã nguồn của trình cài đặt AiBOX không còn công khai. Những gì vẫn công khai là những thứ bạn cần để xác minh nó: dữ liệu danh mục ứng dụng và mã nguồn trang web này (aibox-registry, aibox-site), cùng mã kiểm tra SHA-256 của từng bản phát hành — hiển thị trên trang tải về và được kiểm tra tự động trước khi ứng dụng cài bất cứ thứ gì.',
       },
     ],
     contactH: 'Liên hệ',
-    contact: 'Câu hỏi, hợp tác hoặc báo chí: hi@aibox.im. Báo lỗi nhanh nhất là qua Issue trên GitHub.',
+    contact: 'Câu hỏi, hợp tác hoặc báo chí: hi@aibox.im. Báo lỗi nhanh nhất là báo cáo một cú nhấp trong ứng dụng; email cũng đến cùng hộp thư đó.',
     github: 'Tổ chức GitHub',
   },
 };

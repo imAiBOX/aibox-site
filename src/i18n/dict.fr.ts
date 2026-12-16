@@ -177,11 +177,11 @@ const dictFr = {
     },
     about: {
       title: 'À propos d’AiBOX - un projet communautaire indépendant | aibox.im',
-      desc: 'Ce qu’AiBOX est et n’est pas : un projet communautaire indépendant, portable, dont le code source est public — et qui fait vraiment fonctionner les outils d’IA de bureau.',
+      desc: 'Ce qu’AiBOX est et n’est pas : un projet communautaire indépendant, portable, qui fait vraiment fonctionner les outils d’IA de bureau — avec les sommes de contrôle publiées pour chaque version.',
     },
     feedback: {
-      title: 'Votre avis - tickets GitHub et e-mail | aibox.im',
-      desc: 'Un bug, ou une installation qui ne se termine pas ? Ouvrez un ticket GitHub ou écrivez à hi@aibox.im — des diagnostics expurgés aident beaucoup.',
+      title: 'Votre avis - e-mail et rapport dans l’app | aibox.im',
+      desc: 'Un bug, ou une installation qui ne se termine pas ? Utilisez le rapport en un clic dans l’app ou écrivez à hi@aibox.im — des diagnostics expurgés aident beaucoup.',
     },
     privacy: {
       title: 'Confidentialité - sans cookies, sans compte, votre clé ne passe jamais par nous | aibox.im',

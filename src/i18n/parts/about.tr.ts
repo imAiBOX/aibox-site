@@ -27,12 +27,12 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'AiBOX bağımsız bir topluluk projesidir ve katalogdaki resmî uygulamalarla bağlantısı yoktur. Onların adları ve markaları kendi sahiplerine aittir. Biz yalnızca kurarız.',
       },
       {
-        h: 'Kaynak kodu herkese açık',
-        p: 'Kurucu, bu site ve katalog verileri imAiBOX kuruluşunun herkese açık GitHub depolarındadır. Kodu okuyun, sağlama toplamlarını doğrulayın, pull request gönderin.',
+        h: 'Kaynak ve doğrulama',
+        p: 'AiBOX kurucusunun kaynak kodu artık herkese açık değil. Herkese açık kalan şey, onu doğrulamak için gerekenler: uygulama kataloğu verisi ve site kaynak kodu (aibox-registry, aibox-site) ile her sürümün SHA-256 sağlama değeri — indirme sayfasında görünür ve uygulama kurmadan önce onu kendi kendine denetler.',
       },
     ],
     contactH: 'İletişim',
-    contact: 'Sorular, iş birlikleri veya basın: hi@aibox.im. Hata bildirmenin en hızlı yolu GitHub Issue’larıdır.',
+    contact: 'Sorular, iş birlikleri veya basın: hi@aibox.im. Hata bildirmenin en hızlı yolu uygulamadaki “tek tıkla sorun bildir” düğmesidir; e-posta da aynı posta kutusuna ulaşır.',
     github: 'GitHub kuruluşu',
   },
 };

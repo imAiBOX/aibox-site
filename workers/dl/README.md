@@ -1,18 +1,20 @@
 # aibox-dl — download short links (Cloudflare Worker)
 
 Tiny Worker behind **`https://dl.aibox.im`** that serves release downloads with
-an **R2 mirror first** (streamed by the Worker, zero egress) and a GitHub
-Releases fallback. Remote click counting is disabled; redirects do not access KV.
+an **R2 mirror first** (streamed by the Worker, zero egress) and an own-site
+mirror fallback (`https://aibox.im/dl/<name>`). The GitHub repository is
+private, so anonymous GitHub release URLs are not used. Remote click counting
+is disabled; redirects do not access KV.
 
 ## Routes
 
 | Request | Response |
 |---|---|
 | `GET /` | 200 — minimal HTML index listing the routes below |
-| `GET /latest` | 302 → `…/releases/latest` (release page; visitor picks a platform) |
-| `GET /vX.Y.Z` (also `X.Y.Z`, optional pre-release suffix) | 302 → `…/releases/tag/vX.Y.Z` |
-| `GET /vX.Y.Z/win` | 302 → **`/file/AiBOX-vX.Y.Z-windows-x64.exe`** when mirrored, else GitHub asset |
-| `GET /vX.Y.Z/mac` | 302 → **`/file/AiBOX-vX.Y.Z-macos-universal.dmg`** when mirrored, else GitHub asset |
+| `GET /latest` | 302 → `https://aibox.im/en/download/` (download page) |
+| `GET /vX.Y.Z` (also `X.Y.Z`, optional pre-release suffix) | 302 → `https://aibox.im/en/download/` |
+| `GET /vX.Y.Z/win` | 302 → **`/file/AiBOX-vX.Y.Z-windows-x64.exe`** when mirrored, else `https://aibox.im/dl/AiBOX-vX.Y.Z-windows-x64.exe` |
+| `GET /vX.Y.Z/mac` | 302 → **`/file/AiBOX-vX.Y.Z-macos-universal.dmg`** when mirrored, else `https://aibox.im/dl/AiBOX-vX.Y.Z-macos-universal.dmg` |
 | `GET /file/<name>` | 200 — release asset streamed from R2 (404 if not mirrored) |
 | `GET /count` | 200 JSON — `{ enabled: false }` (counter disabled) |
 | anything else | 404 plain text |
@@ -38,7 +40,8 @@ tier: **10 GB storage**, 1M Class A / 10M Class B ops per month, **$0 egress**).
 - **Mirror-first short links**: `/vX.Y.Z/<platform>` does one cheap R2 HEAD;
   on a hit it 302s to the same-domain `/file/…` (browser stays on
   `dl.aibox.im`, download is streamed from R2); on a miss it falls back to the
-  existing GitHub release-asset 302. `/latest` still points at the release page.
+  own-site mirror `https://aibox.im/dl/<name>` (served by the site's `/dl`
+  Pages Function). `/latest` and `/vX.Y.Z` point at the download page.
 - **Mirror population**: release CI (`aibox-app`) uploads each asset to
   `aibox-releases/<asset-name>` right after the GitHub Release upload
   (best-effort — a failed mirror sync never breaks a release).
@@ -95,9 +98,9 @@ TXT) are untouched.
 ```bash
 node --test workers/dl/src/index.test.mjs   # pure-logic routing tests
 
-curl -I https://dl.aibox.im/latest        # 302 → …/releases/latest
-curl -I https://dl.aibox.im/v0.1.3        # 302 → …/releases/tag/v0.1.3
-curl -I https://dl.aibox.im/v0.1.3/win    # 302 → /file/… (mirrored) or GitHub asset
+curl -I https://dl.aibox.im/latest        # 302 → https://aibox.im/en/download/
+curl -I https://dl.aibox.im/v0.1.3        # 302 → https://aibox.im/en/download/
+curl -I https://dl.aibox.im/v0.1.3/win    # 302 → /file/… (mirrored) or https://aibox.im/dl/…
 curl -I https://dl.aibox.im/file/AiBOX-v0.1.3-windows-x64.exe
                                           # 200 + long cache + exact Content-Length
                                           # (404 when that release is not mirrored)

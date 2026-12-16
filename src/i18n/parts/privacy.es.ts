@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Este sitio web',
-        p: 'Las páginas las sirve Cloudflare. No ponemos cookies de rastreo ni identificadores persistentes de visitante. Los botones de descarga llevan directo a GitHub, que entrega esos archivos según su propia política de privacidad; la copia opcional «alojada aquí» de la página de descarga la sirve Cloudflare Pages directamente desde aibox.im — ninguna de las dos rutas pasa por una redirección que pueda registrarte. Cloudflare puede tratar registros estándar de peticiones para su operación y seguridad.',
+        p: 'Las páginas las sirve Cloudflare. No ponemos cookies de rastreo ni identificadores persistentes de visitante. Los botones de descarga llevan directo a los archivos que Cloudflare Pages sirve desde aibox.im — sin pasar por una redirección de terceros que pueda registrarte. Cloudflare puede tratar registros estándar de peticiones para su operación y seguridad.',
       },
       {
         h: 'Tu clave API',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'La página de descarga',
-        p: 'La versión y la suma de comprobación que se ven en la página de descarga las pide un pequeño servicio intermediario nuestro a la API pública de GitHub; las guarda unos minutos en caché y no anota quién las ha pedido. GitHub ve una petición pública normal y nosotros tampoco llevamos ningún registro de visitantes.',
+        p: 'La versión y la suma de comprobación que se ven en la página de descarga salen de una instantánea de la versión generada en el build, que nuestro CI vuelve a comprobar antes de cada despliegue: tu navegador no hace ninguna petición a GitHub para obtenerlas. Las páginas de aplicaciones pueden volver a consultar si hay una versión más reciente en el aibox-registry público mediante un pequeño servicio intermediario nuestro, que guarda la respuesta unos minutos en caché y no anota quién la pidió.',
       },
       {
         h: 'Registros y diagnóstico',

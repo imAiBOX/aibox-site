@@ -19,7 +19,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
       { t: '進去了', d: 'AiBOX 打開。這個應用程式 macOS 不會再問第二次。' },
     ],
     shaH: '怎麼確認檔案是真的',
-    shaBody: '每個發布檔案都有 SHA-256 校驗值，寫在下載頁和 GitHub Releases 頁面上。和你下載的檔案比對——不一致就別執行。',
+    shaBody: '每個發布檔案都有 SHA-256 校驗值，寫在下載頁上。和你下載的檔案比對——不一致就別執行。',
     shaCta: '開啟下載頁',
     noteH: '為什麼會有這個提示？',
     noteBody:

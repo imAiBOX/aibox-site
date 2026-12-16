@@ -29,7 +29,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'Dosyanın gerçek olduğunu nasıl anlarım',
     shaBody:
-      'Yayınlanan her dosyanın bir SHA-256 sağlama değeri vardır; indirme sayfasında ve GitHub Releases sayfasında yazar. İndirdiğiniz dosyayla karşılaştırın — farklıysa dosyayı çalıştırmayın. AiBOX ayrıca her indirmeyi kurmadan önce kendi kendine doğrular.',
+      'Yayınlanan her dosyanın bir SHA-256 sağlama değeri vardır; indirme sayfasında yazar. İndirdiğiniz dosyayla karşılaştırın — farklıysa dosyayı çalıştırmayın. AiBOX ayrıca her indirmeyi kurmadan önce kendi kendine doğrular.',
     shaCta: 'İndirme sayfasını aç',
     noteH: 'Bu uyarı neden çıkıyor?',
     noteBody:

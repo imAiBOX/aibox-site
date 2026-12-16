@@ -18,9 +18,9 @@ const part: Pick<PagesPartial, 'netcheck'> = {
           'Buka situs apa saja di browser. Kalau tidak ada yang terbuka, beresi itu dulu — daftar ini tidak bisa menolong kalau koneksinya mati.',
       },
       {
-        t: 'GitHub bisa dibuka?',
+        t: 'Alamat unduhan bisa dibuka?',
         d:
-          'Buka github.com di browser. AiBOX mengunduh berkasnya dari GitHub, jadi kalau halaman ini tidak terbuka, jawabannya sudah ketemu.',
+          'AiBOX sendiri disajikan dari aibox.im; paket aplikasi berasal dari sumber yang tercantum di katalog, banyak di antaranya di GitHub. Kalau aibox.im atau github.com tidak mau terbuka, unduhan tidak akan lolos.',
       },
       {
         t: 'Coba jaringan lain',
@@ -35,7 +35,7 @@ const part: Pick<PagesPartial, 'netcheck'> = {
       {
         t: 'Masih macet? Ekspor diagnostik',
         d:
-          'AiBOX bisa menulis laporan yang sudah dibersihkan dari data rahasia tentang apa yang terjadi di komputer Anda. Lampirkan ke issue, dan kami lihat angka sebenarnya, bukan menebak.',
+          'AiBOX bisa menulis laporan yang sudah dibersihkan dari data rahasia tentang apa yang terjadi di komputer Anda. Kirim bersama laporan sekali klik di dalam aplikasi atau ke hi@aibox.im — kami lihat angka sebenarnya, bukan menebak.',
       },
     ],
     faqLinkH: 'Pertanyaan lain',

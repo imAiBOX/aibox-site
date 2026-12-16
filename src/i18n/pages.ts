@@ -59,7 +59,7 @@ const en = {
     },
     integrity: {
       heading: 'How to know the file is real',
-      body: 'Every release file has a public SHA-256 checksum, shown above and on the GitHub Releases page. AiBOX also verifies every download automatically before installing it.',
+      body: 'Every release file has a public SHA-256 checksum, shown above. AiBOX also checks every download against the in-app manifest before installing it.',
     },
     mirror: {
       label: 'GitHub not loading? Use the copy hosted here:',
@@ -79,7 +79,7 @@ const en = {
       },
       {
         q: 'Is it safe? Will it steal my API key?',
-        a: 'Your key is written straight into the app’s own config file on your own computer, and the app then talks to your provider directly. AiBOX never uploads it and no AiBOX server needs it — we could not read it even if we wanted to. The source is public, so anyone can check that claim.',
+        a: 'Your key is written straight into the app’s own config file on your own computer, and the app then talks to your provider directly. AiBOX never uploads it and no AiBOX server needs it — we could not read it even if we wanted to. The download itself is verifiable: every release publishes its SHA-256 checksum, and AiBOX checks it before installing anything.',
       },
       {
         q: 'Does it need administrator rights?',
@@ -116,7 +116,7 @@ const en = {
       },
       {
         q: 'How much does it cost?',
-        a: 'The download is free, but unlocking it on a machine takes one activation code (one code per device — request it from the feedback page). No subscription and nothing to renew: you only pay the model provider behind your own API key, and nothing at all on the local Ollama path. The source is public.',
+        a: 'The download is free, but unlocking it on a machine takes one activation code (one code per device — request it from the feedback page). No subscription and nothing to renew: you only pay the model provider behind your own API key, and nothing at all on the local Ollama path. ',
       },
       {
         q: 'Can I use the same code on a second computer?',
@@ -129,7 +129,7 @@ const en = {
       },
       {
         q: 'Something went wrong — what now?',
-        a: 'When AiBOX shows an error, press “send report” on that screen: you see what will be sent first, and it is already scrubbed of secrets. You can also export the diagnostics file and open an issue, or just email us. A human reads these.',
+        a: 'When AiBOX shows an error, press “send report” on that screen: you see what will be sent first, and it is already scrubbed of secrets. You can also export the diagnostics file and email it to us. A human reads these.',
         link: { href: '/feedback/', label: 'How to report a problem' },
       },
     ],
@@ -156,12 +156,12 @@ const en = {
         p: 'Aibox is an independent community project and is not affiliated with the official apps listed in the catalog. Their names and trademarks belong to their respective owners. We just install them.',
       },
       {
-        h: 'Source is public',
-        p: 'The installer, this website and the app catalog data all live in public GitHub repositories under the imAiBOX organization. Read the code, audit the checksums, open a pull request.',
+        h: 'Source and verification',
+        p: 'The AiBOX installer’s source code is no longer public. What remains public is what you need to verify it: the app catalog data and the website source (aibox-registry, aibox-site), plus the SHA-256 checksum of every release, shown on the download page and checked automatically before the app installs anything.',
       },
     ],
     contactH: 'Contact',
-    contact: 'Questions, partnerships or press: hi@aibox.im. Bug reports are fastest through GitHub Issues.',
+    contact: 'Questions, partnerships or press: hi@aibox.im. The fastest bug report is the in-app one-click report; email reaches the same inbox.',
     github: 'GitHub organization',
   },
 
@@ -171,7 +171,7 @@ const en = {
     blocks: [
       {
         h: 'This website',
-        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. Download buttons open GitHub, which serves those files under its own privacy policy; the optional “hosted here” copy on the download page is served by Cloudflare Pages straight from aibox.im, so neither path goes through a redirect that could log you. Cloudflare may process standard request logs for operations and security.',
+        p: 'Pages are served by Cloudflare. We do not set tracking cookies or persistent visitor identifiers. Download buttons point straight at files served from aibox.im by Cloudflare Pages — no redirect through a third party that could log you. Cloudflare may process standard request logs for operations and security.',
       },
       {
         h: 'Your API key',
@@ -180,7 +180,7 @@ const en = {
       },
       {
         h: 'The download page',
-        p: 'The version and checksum on the download page are fetched from GitHub’s public API through a small proxy of ours, which caches them for a few minutes and keeps no record of who asked. GitHub sees an ordinary public API request; we keep no per-visitor record either way.',
+        p: 'The version and checksum on the download page come from a build-time snapshot of the release, re-verified by our CI before each deploy — your browser makes no request to GitHub for them. App pages may re-check a newer version from the public aibox-registry through a small proxy of ours, which caches the answer for a few minutes and keeps no record of who asked.',
       },
       {
         h: 'Logs and diagnostics',
@@ -221,19 +221,19 @@ const en = {
     channels: [
       {
         h: 'Installer problems',
-        p: 'Crashes, wrong error messages, an app that refuses to install: open an issue in the aibox-app repository. Include what you were doing and what you saw — the exact wording of any error helps a lot.',
-        cta: 'Open aibox-app issues',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+        p: 'Crashes, wrong error messages, an app that refuses to install: use the in-app one-click report on the error screen (you see exactly what will be sent, secrets already scrubbed), or email hi@aibox.im with what you were doing and what you saw.',
+        cta: 'Email hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'This website',
-        p: 'Broken links, wrong instructions, typos: the aibox-site repository takes those.',
-        cta: 'Open aibox-site issues',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Broken links, wrong instructions, typos: email hi@aibox.im and mention which page.',
+        cta: 'Email hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Email',
-        p: 'Anything that does not fit an issue — questions, partnerships, press — goes to our inbox and a human reads it.',
+        p: 'Anything else — questions, partnerships, press — goes to our inbox and a human reads it.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },
@@ -257,7 +257,7 @@ const en = {
     ],
     shaH: 'How to check the file is genuine',
     shaBody:
-      'Every release file has a SHA-256 checksum, published on the download page and on the GitHub Releases page. Compare it with your downloaded file — if they differ, do not run the file. AiBOX also verifies every download automatically before installing.',
+      'Every release file has a SHA-256 checksum, published on the download page. Compare it with your downloaded file — if they differ, do not run the file. AiBOX also verifies every download automatically before installing.',
     shaCta: 'Open the download page',
     noteH: 'Why does this happen at all?',
     noteBody:
@@ -291,7 +291,7 @@ const en = {
     ],
     shaH: 'How to check the file is genuine',
     shaBody:
-      'Every release file has a SHA-256 checksum, shown on the download page and on the GitHub Releases page. Compare it with the file you downloaded — if they differ, do not run it.',
+      'Every release file has a SHA-256 checksum, shown on the download page. Compare it with the file you downloaded — if they differ, do not run it.',
     shaCta: 'Open the download page',
     noteH: 'Why does this happen?',
     noteBody:
@@ -307,10 +307,10 @@ const en = {
     stepsH: 'Work down the list',
     steps: [
       { t: 'Is the internet working at all?', d: 'Open any website in your browser. If nothing loads, fix that first — this guide cannot help with a dead connection.' },
-      { t: 'Can you reach GitHub?', d: 'Open github.com in the browser. AiBOX downloads its files from GitHub, so if this page will not open, that is your answer.' },
+      { t: 'Can you reach the download hosts?', d: 'AiBOX itself is served from aibox.im; app packages come from sources listed in the catalog, many on GitHub. If aibox.im or github.com will not open, downloads cannot get through.' },
       { t: 'Try a different network', d: 'Switch to your phone’s hotspot for a minute. If it works there, your usual network (or its proxy/VPN settings) is the problem.' },
       { t: 'Let AiBOX switch sources', d: 'AiBOX tries several download mirrors in turn and tells you when it switches. If one source fails, it moves to the next by itself — just let it finish.' },
-      { t: 'Still stuck? Export diagnostics', d: 'AiBOX can write a scrubbed report of what your machine saw. Attach it to an issue and we will look at the actual numbers instead of guessing.' },
+      { t: 'Still stuck? Export diagnostics', d: 'AiBOX can write a scrubbed report of what your machine saw. Send it with the in-app one-click report or email hi@aibox.im — we will look at the actual numbers instead of guessing.' },
     ],
     faqLinkH: 'More questions',
     faqLink: 'The FAQ covers keys, uninstalling and SmartScreen.',
@@ -516,8 +516,8 @@ const en = {
     },
     feedback: {
       heading: 'Something wrong?',
-      body: 'A broken step, an error message, a typo — open an issue and a human reads it.',
-      cta: 'Open GitHub issues',
+      body: 'A broken step, an error message, a typo — use the feedback page or email and a human reads it.',
+      cta: 'Open the feedback page',
     },
   },
 
@@ -791,8 +791,8 @@ const en = {
     },
     feedback: {
       heading: 'Questions or problems?',
-      body: 'A wrong step, a confusing error, a typo — open an issue and someone will look.',
-      cta: 'Open GitHub issues',
+      body: 'A wrong step, a confusing error, a typo — use the feedback page or email and someone will look.',
+      cta: 'Open the feedback page',
     },
   },
 
@@ -862,7 +862,7 @@ const zh: PagesDict = {
     },
     integrity: {
       heading: '怎么确认文件是真的',
-      body: '每个发布文件都有公开的 SHA-256 校验值（本页上方与 GitHub Releases 页面都有）。AiBOX 安装前也会自动校验每一次下载。',
+      body: '每个发布文件都有公开的 SHA-256 校验值，就在本页上方。AiBOX 安装前也会自动核对每一次下载。',
     },
     mirror: {
       label: 'GitHub 打不开？用本站的备用下载：',
@@ -882,7 +882,7 @@ const zh: PagesDict = {
       },
       {
         q: '安全吗？会不会偷我的 key？',
-        a: '你的 key 只写进你自己电脑上那个应用自己的配置文件里，之后是应用直接跟服务商通信。AiBOX 从不上传它，也不需要它——就算想看也看不到。源代码是公开的，这句话谁都能核对。',
+        a: '你的 key 只写进你自己电脑上那个应用自己的配置文件里，之后是应用直接跟服务商通信。AiBOX 从不上传它，也不需要它——就算想看也看不到。下载本身可核验：每个发布包都公布 SHA-256 校验值，AiBOX 装任何东西之前都会核对。',
       },
       {
         q: '需要管理员权限吗？',
@@ -919,7 +919,7 @@ const zh: PagesDict = {
       },
       {
         q: '收费吗？',
-        a: '下载免费，但要在一台机器上安装使用需要一组激活码（一组码解锁一台设备，可通过反馈页申请）。不收订阅费、也没有要续期的东西：你只付自己那家模型服务商的 key 钱，走本地 Ollama 则一分不花。源代码公开。',
+        a: '下载免费，但要在一台机器上安装使用需要一组激活码（一组码解锁一台设备，可通过反馈页申请）。不收订阅费、也没有要续期的东西：你只付自己那家模型服务商的 key 钱，走本地 Ollama 则一分不花。',
       },
       {
         q: '同一组码能用在第二台电脑上吗？',
@@ -932,7 +932,7 @@ const zh: PagesDict = {
       },
       {
         q: '出问题了怎么办？',
-        a: '出错时，直接在报错界面点「一键上报」：发什么先摊给你看，敏感信息已经抹掉。也可以导出诊断文件再开 issue，或者直接发邮件——这些都有人看。',
+        a: '出错时，直接在报错界面点「一键上报」：发什么先摊给你看，敏感信息已经抹掉。也可以导出诊断文件再发邮件——这些都有人看。',
         link: { href: '/feedback/', label: '反馈方式' },
       },
     ],
@@ -959,12 +959,12 @@ const zh: PagesDict = {
         p: 'Aibox 是独立社区项目，与所列应用官方无隶属关系。它们的名字与商标归各自所有者所有，我们只是负责把它们装好。',
       },
       {
-        h: '源代码公开',
-        p: '安装器、这个网站、应用目录数据，全在 GitHub imAiBOX 组织下的公开仓库里。代码可读、校验值可查、欢迎提 PR。',
+        h: '源码与核验',
+        p: 'AiBOX 安装器的源代码不再公开。仍然公开的是核验下载所需的东西：应用目录数据与网站源码（aibox-registry、aibox-site），以及每个发布包的 SHA-256 校验值——下载页可查，客户端安装前也会自动核对。',
       },
     ],
     contactH: '联系方式',
-    contact: '咨询、合作、媒体：hi@aibox.im。报 bug 最快走 GitHub Issues。',
+    contact: '咨询、合作、媒体：hi@aibox.im。报 bug 最快用客户端里的「一键上报」，或者写邮件到同一个地址。',
     github: 'GitHub 组织',
   },
 
@@ -974,7 +974,7 @@ const zh: PagesDict = {
     blocks: [
       {
         h: '这个网站',
-        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。下载按钮直达 GitHub，由它按自身隐私政策提供文件；下载页上可选的「本站备用下载」由 Cloudflare Pages 直接从 aibox.im 提供——两条路都不经过会记录你的跳转中转。Cloudflare 可能为运维和安全处理标准请求日志。',
+        p: '页面由 Cloudflare 托管。我们不设置追踪 Cookie 或持久访客标识。下载按钮直达由 Cloudflare Pages 从 aibox.im 提供的文件——不经过第三方跳转，也就没人能借跳转记录你。Cloudflare 可能为运维和安全处理标准请求日志。',
       },
       {
         h: '你的 API key',
@@ -983,7 +983,7 @@ const zh: PagesDict = {
       },
       {
         h: '下载页',
-        p: '下载页的版本号与校验值，由我们一个小小的中转服务去 GitHub 公开 API 取回，缓存几分钟；它不记录谁问过。GitHub 那边看到的是一次普通公开请求，我们这边也不留访客记录。',
+        p: '下载页的版本号与校验值来自发布时烧进页面的快照，每次部署前由我们的 CI 重新核对——你的浏览器不会为此去请求 GitHub。应用页可能通过我们一个小中转，到公开的 aibox-registry 复查有没有更新的版本；缓存几分钟，不记录谁问过。',
       },
       {
         h: '日志与诊断',
@@ -1023,25 +1023,25 @@ const zh: PagesDict = {
     channels: [
       {
         h: '安装器问题',
-        p: '闪退、报错看不懂、某个应用死活装不上：去 aibox-app 仓库开 issue。写清你在做什么、看到了什么——报错的原话最有用。',
-        cta: '打开 aibox-app issues',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+        p: '闪退、报错看不懂、某个应用死活装不上：在报错界面点「一键上报」（发什么先摊给你看，敏感信息已经抹掉），或者发邮件到 hi@aibox.im，写清你在做什么、看到了什么。',
+        cta: '发邮件到 hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: '这个网站',
-        p: '链接坏了、教程不对、错别字：归 aibox-site 仓库管。',
-        cta: '打开 aibox-site issues',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: '链接坏了、教程不对、错别字：发邮件到 hi@aibox.im，说清是哪一页。',
+        cta: '发邮件到 hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: '邮件',
-        p: '装不进 issue 的事——咨询、合作、媒体——发邮件，有人看。',
+        p: '其他任何事——咨询、合作、媒体——发邮件，有人看。',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },
     ],
     diagH: '小提示：让 AiBOX 自己把问题发出来',
-    diag: '出错时，那个报错界面现在有「一键上报」按钮：发之前会把要发的全文摊给你看，敏感内容已经抹掉，平时不会自动发。想手动导诊断文件、再贴到 issue 里，也照样可以。',
+    diag: '出错时，那个报错界面现在有「一键上报」按钮：发之前会把要发的全文摊给你看，敏感内容已经抹掉，平时不会自动发。想手动导出诊断文件再发邮件，也照样可以。',
   },
 
   smartscreen: {
@@ -1058,7 +1058,7 @@ const zh: PagesDict = {
     ],
     shaH: '怎么确认文件是真的',
     shaBody:
-      '每个发布文件都有 SHA-256 校验值，写在下载页和 GitHub Releases 页面上。和你下载的文件比对——不一致就别运行。AiBOX 安装前也会自动校验每一次下载。',
+      '每个发布文件都有 SHA-256 校验值，写在下载页上。和你下载的文件比对——不一致就别运行。AiBOX 安装前也会自动校验每一次下载。',
     shaCta: '打开下载页',
     noteH: '为什么会有这个提示？',
     noteBody:
@@ -1088,7 +1088,7 @@ const zh: PagesDict = {
     ],
     shaH: '怎么确认文件是真的',
     shaBody:
-      '每个发布文件都有 SHA-256 校验值，写在下载页和 GitHub Releases 页面上。和你下载的文件比对——不一致就别运行。',
+      '每个发布文件都有 SHA-256 校验值，写在下载页上。和你下载的文件比对——不一致就别运行。',
     shaCta: '打开下载页',
     noteH: '为什么会有这个提示？',
     noteBody:
@@ -1104,10 +1104,10 @@ const zh: PagesDict = {
     stepsH: '从上往下走',
     steps: [
       { t: '网还通吗？', d: '浏览器随便开个网页。打不开就先修网络——这份清单救不了断网。' },
-      { t: 'GitHub 能打开吗？', d: '浏览器打开 github.com。AiBOX 的文件从 GitHub 下载，这个页打不开，答案就出来了。' },
+      { t: '下载地址能打开吗？', d: 'AiBOX 本体从 aibox.im 取，应用包由目录里的各自来源提供（不少在 GitHub）。aibox.im 或 github.com 打不开，下载就过不去。' },
       { t: '换个网络试试', d: '切到手机热点一分钟。热点上行就是你原来的网络（或它的代理/VPN）有问题。' },
       { t: '让 AiBOX 换源', d: 'AiBOX 会依次尝试多个下载镜像，切换时会告诉你。一个源挂了它自己换下一个——让它跑完就行。' },
-      { t: '还不行？导出诊断', d: 'AiBOX 能生成一份抹掉敏感信息的报告，写清你机器上看到了什么。附到 issue 里，我们看真实数字，不猜。' },
+      { t: '还不行？导出诊断', d: 'AiBOX 能生成一份抹掉敏感信息的报告，写清你机器上看到了什么。随客户端的一键上报发送，或发到 hi@aibox.im——我们看真实数字，不猜。' },
     ],
     faqLinkH: '还有问题',
     faqLink: '常见问题里有 key、卸载、SmartScreen 这些。',
@@ -1309,8 +1309,8 @@ const zh: PagesDict = {
     },
     feedback: {
       heading: '有问题？',
-      body: '步骤不对、报错看不懂、错别字——开个 issue，有人看。',
-      cta: '打开 GitHub issues',
+      body: '步骤不对、报错看不懂、错别字——去反馈页或发邮件，有人看。',
+      cta: '打开反馈页',
     },
   },
 
@@ -1579,8 +1579,8 @@ const zh: PagesDict = {
     },
     feedback: {
       heading: '有问题？',
-      body: '步骤不对、报错看不懂、错别字——开个 issue，有人看。',
-      cta: '打开 GitHub issues',
+      body: '步骤不对、报错看不懂、错别字——去反馈页或发邮件，有人看。',
+      cta: '打开反馈页',
     },
   },
 

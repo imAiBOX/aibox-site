@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'Cara memastikan berkasnya asli',
     shaBody:
-      'Setiap berkas rilis punya checksum SHA-256 yang ditulis di halaman unduhan dan di halaman GitHub Releases. Bandingkan dengan berkas yang Anda unduh — kalau berbeda, jangan dijalankan.',
+      'Setiap berkas rilis punya checksum SHA-256 yang ditulis di halaman unduhan. Bandingkan dengan berkas yang Anda unduh — kalau berbeda, jangan dijalankan.',
     shaCta: 'Buka halaman unduhan',
     noteH: 'Kenapa ini terjadi?',
     noteBody:

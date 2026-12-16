@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'So prüfen Sie, ob die Datei echt ist',
     shaBody:
-      'Jede veröffentlichte Datei hat eine SHA-256-Prüfsumme, die auf der Download-Seite und auf der GitHub-Releases-Seite steht. Vergleichen Sie sie mit Ihrer Datei – weicht sie ab, starten Sie sie nicht.',
+      'Jede veröffentlichte Datei hat eine SHA-256-Prüfsumme, die auf der Download-Seite steht. Vergleichen Sie sie mit Ihrer Datei – weicht sie ab, starten Sie sie nicht.',
     shaCta: 'Download-Seite öffnen',
     noteH: 'Warum passiert das?',
     noteBody:

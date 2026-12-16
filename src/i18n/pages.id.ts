@@ -53,7 +53,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'Cara memastikan berkasnya asli',
-      body: 'Setiap berkas rilis punya checksum SHA-256 publik, tertera di atas dan di halaman Releases GitHub. AiBOX juga memeriksa setiap unduhan secara otomatis sebelum memasangnya.',
+      body: 'Setiap berkas rilis punya checksum SHA-256 publik, tertera di atas. AiBOX juga memeriksa setiap unduhan terhadap manifes di dalam aplikasi sebelum memasangnya.',
     },
     mirror: {
       label: 'GitHub tidak terbuka? Pakai salinan yang di-host di sini:',
@@ -73,7 +73,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Aman? Apakah API key saya bisa dicuri?',
-        a: 'Kunci Anda ditulis langsung ke berkas konfigurasi milik aplikasi itu di komputer Anda sendiri, lalu aplikasinya yang bicara langsung ke penyedia Anda. AiBOX tidak pernah mengunggahnya dan tidak ada server AiBOX yang membutuhkannya — kami tidak bisa membacanya meski ingin. Kode sumbernya terbuka, jadi siapa pun bisa memeriksa itu.',
+        a: 'Kunci Anda ditulis langsung ke berkas konfigurasi milik aplikasi itu di komputer Anda sendiri, lalu aplikasinya yang bicara langsung ke penyedia Anda. AiBOX tidak pernah mengunggahnya dan tidak ada server AiBOX yang membutuhkannya — kami tidak bisa membacanya meski ingin. Unduhannya sendiri dapat diverifikasi: setiap rilis menerbitkan checksum SHA-256-nya, dan AiBOX memeriksanya sebelum memasang apa pun.',
       },
       {
         q: 'Perlu hak admin?',
@@ -110,7 +110,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Berapa biayanya?',
-        a: 'Unduhannya gratis, tetapi untuk membukanya di satu komputer perlu satu kode aktivasi (satu kode untuk satu perangkat — minta lewat halaman masukan). Tanpa langganan dan tidak ada yang perlu diperpanjang: Anda hanya membayar penyedia model di balik API key Anda sendiri, dan nol jika memakai Ollama lokal. Kode sumbernya terbuka.',
+        a: 'Unduhannya gratis, tetapi untuk membukanya di satu komputer perlu satu kode aktivasi (satu kode untuk satu perangkat — minta lewat halaman masukan). Tanpa langganan dan tidak ada yang perlu diperpanjang: Anda hanya membayar penyedia model di balik API key Anda sendiri, dan nol jika memakai Ollama lokal.',
       },
       {
         q: 'Bisakah kode yang sama dipakai di komputer kedua?',
@@ -123,7 +123,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Ada yang tidak beres — sekarang bagaimana?',
-        a: 'Saat AiBOX menampilkan galat, tekan “kirim laporan” di layar itu: Anda melihat dulu apa yang akan dikirim, dan data rahasianya sudah dihapus. Anda juga bisa mengekspor berkas diagnostik lalu membuka issue, atau langsung kirim email. Ada manusia yang membacanya.',
+        a: 'Saat AiBOX menampilkan galat, tekan “kirim laporan” di layar itu: Anda melihat dulu apa yang akan dikirim, dan data rahasianya sudah dihapus. Anda juga bisa mengekspor berkas diagnostik lalu mengirimkannya lewat email ke kami. Ada manusia yang membacanya.',
         link: { href: '/feedback/', label: 'Cara melaporkan masalah' },
       },
     ],
@@ -273,8 +273,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: 'Ada pertanyaan atau masalah?',
-      body: 'Langkah yang salah, galat yang membingungkan, salah ketik — buka issue dan seseorang akan melihatnya.',
-      cta: 'Buka issue di GitHub',
+      body: 'Langkah yang salah, galat yang membingungkan, salah ketik — buka halaman masukan atau kirim email, dan seseorang akan melihatnya.',
+      cta: 'Buka halaman masukan',
     },
   },
 

@@ -176,11 +176,11 @@ const dictDe = {
     },
     about: {
       title: 'Über AiBOX – ein unabhängiges Community-Projekt | aibox.im',
-      desc: 'Was AiBOX ist und was nicht: ein unabhängiges Community-Projekt, portabel, mit öffentlichem Quellcode – und es bringt Desktop-KI-Werkzeuge wirklich zum Laufen.',
+      desc: 'Was AiBOX ist und was nicht: ein unabhängiges Community-Projekt, portabel, das Desktop-KI-Werkzeuge wirklich zum Laufen bringt – mit veröffentlichten Prüfsummen für jede Version.',
     },
     feedback: {
-      title: 'Rückmeldung – GitHub Issues und E-Mail | aibox.im',
-      desc: 'Ein Fehler, eine Installation, die nicht fertig wird? Öffnen Sie ein Issue auf GitHub oder schreiben Sie an hi@aibox.im. Diagnosedaten ohne persönliche Angaben helfen uns.',
+      title: 'Rückmeldung – E-Mail und Ein-Klick-Bericht in der App | aibox.im',
+      desc: 'Ein Fehler, eine Installation, die nicht fertig wird? Nutzen Sie den Ein-Klick-Bericht in der App oder schreiben Sie an hi@aibox.im. Diagnosedaten ohne persönliche Angaben helfen uns.',
     },
     privacy: {
       title: 'Datenschutz – keine Cookies, kein Konto, Ihr Schlüssel bleibt bei Ihnen | aibox.im',

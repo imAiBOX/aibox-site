@@ -17,9 +17,9 @@ const part: Pick<PagesPartial, 'netcheck'> = {
           'Tarayıcıda herhangi bir siteyi açın. Hiçbir şey açılmıyorsa önce onu düzeltin — bu liste kopmuş bir bağlantıya yardım etmez.',
       },
       {
-        t: 'GitHub’a ulaşabiliyor musunuz?',
+        t: 'İndirme adreslerine ulaşabiliyor musunuz?',
         d:
-          'Tarayıcıda github.com açın. AiBOX dosyalarını GitHub’dan indirir; bu sayfa açılmıyorsa cevap orada.',
+          'AiBOX’in kendisi aibox.im üzerinden sunulur; uygulama paketleri katalogda listelenen kendi kaynaklarından gelir, birçoğu GitHub’dadır. aibox.im veya github.com açılmıyorsa indirme de geçemez.',
       },
       {
         t: 'Başka bir ağ deneyin',
@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'netcheck'> = {
       {
         t: 'Hâlâ takıldı mı? Tanılamayı dışa aktarın',
         d:
-          'AiBOX, bilgisayarınızın ne yaşadığını gizli bilgiler temizlenmiş bir rapor olarak yazabilir. Bunu bir issue’ya ekleyin; tahmin yerine gerçek sayılara bakarız.',
+          'AiBOX, bilgisayarınızın ne yaşadığını gizli bilgiler temizlenmiş bir rapor olarak yazabilir. Bunu uygulamadaki “tek tıkla sorun bildir” ile gönderin ya da hi@aibox.im adresine yazın; tahmin yerine gerçek sayılara bakarız.',
       },
     ],
     faqLinkH: 'Başka sorular',

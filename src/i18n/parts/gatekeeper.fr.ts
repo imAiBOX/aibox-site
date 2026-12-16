@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'Comment vérifier que le fichier est authentique',
     shaBody:
-      'Chaque fichier publié a une somme de contrôle SHA-256, indiquée sur la page de téléchargement et sur la page GitHub Releases. Comparez-la avec le fichier téléchargé : si elles diffèrent, ne le lancez pas.',
+      'Chaque fichier publié a une somme de contrôle SHA-256, indiquée sur la page de téléchargement. Comparez-la avec le fichier téléchargé : si elles diffèrent, ne le lancez pas.',
     shaCta: 'Ouvrir la page de téléchargement',
     noteH: 'Pourquoi cela arrive-t-il ?',
     noteBody:

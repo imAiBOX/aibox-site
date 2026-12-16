@@ -53,7 +53,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'Cách biết tệp là thật',
-      body: 'Mỗi tệp phát hành đều có mã kiểm tra SHA-256 công khai, hiển thị ở trên và trên trang Releases của GitHub. AiBOX cũng tự kiểm tra mọi bản tải về trước khi cài.',
+      body: 'Mỗi tệp phát hành đều có mã kiểm tra SHA-256 công khai, hiển thị ở trên. AiBOX cũng đối chiếu mọi bản tải về với bản kê trong ứng dụng trước khi cài.',
     },
     mirror: {
       label: 'GitHub không mở được? Dùng bản lưu ngay tại đây:',
@@ -73,7 +73,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Có an toàn không? Có bị lấy khoá API của tôi không?',
-        a: 'Khoá của bạn được ghi thẳng vào tệp cấu hình của chính ứng dụng đó trên máy bạn, rồi chính ứng dụng nói chuyện trực tiếp với nhà cung cấp của bạn. AiBOX không bao giờ tải nó lên và không máy chủ nào của AiBOX cần đến nó — chúng tôi có muốn đọc cũng không đọc được. Mã nguồn là công khai nên ai cũng kiểm tra được điều đó.',
+        a: 'Khoá của bạn được ghi thẳng vào tệp cấu hình của chính ứng dụng đó trên máy bạn, rồi chính ứng dụng nói chuyện trực tiếp với nhà cung cấp của bạn. AiBOX không bao giờ tải nó lên và không máy chủ nào của AiBOX cần đến nó — chúng tôi có muốn đọc cũng không đọc được. Bản thân bản tải về có thể xác minh được: mỗi bản phát hành đều công bố mã kiểm tra SHA-256, và AiBOX đối chiếu nó trước khi cài bất cứ thứ gì.',
       },
       {
         q: 'Có cần quyền quản trị không?',
@@ -110,7 +110,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Giá bao nhiêu?',
-        a: 'Bản tải về là miễn phí, nhưng để mở khoá trên một máy cần một mã kích hoạt (mỗi thiết bị một mã — xin ở trang góp ý). Không thuê bao và không phải gia hạn gì: bạn chỉ trả tiền cho nhà cung cấp mô hình đứng sau khoá API của chính bạn, còn đường dùng Ollama cục bộ thì không mất gì. Mã nguồn là công khai.',
+        a: 'Bản tải về là miễn phí, nhưng để mở khoá trên một máy cần một mã kích hoạt (mỗi thiết bị một mã — xin ở trang góp ý). Không thuê bao và không phải gia hạn gì: bạn chỉ trả tiền cho nhà cung cấp mô hình đứng sau khoá API của chính bạn, còn đường dùng Ollama cục bộ thì không mất gì.',
       },
       {
         q: 'Có dùng lại cùng một mã cho máy thứ hai được không?',
@@ -123,7 +123,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Có gì đó không ổn — giờ phải làm sao?',
-        a: 'Khi AiBOX báo lỗi, hãy nhấn “gửi báo lỗi” ngay trên màn hình đó: bạn xem trước nội dung sẽ gửi, và thông tin nhạy cảm đã được lọc sạch. Bạn cũng có thể xuất tệp chẩn đoán rồi mở issue, hoặc chỉ cần gửi email. Có người thật đọc những tin này.',
+        a: 'Khi AiBOX báo lỗi, hãy nhấn “gửi báo lỗi” ngay trên màn hình đó: bạn xem trước nội dung sẽ gửi, và thông tin nhạy cảm đã được lọc sạch. Bạn cũng có thể xuất tệp chẩn đoán rồi gửi email cho chúng tôi. Có người thật đọc những tin này.',
         link: { href: '/feedback/', label: 'Cách báo lỗi' },
       },
     ],
@@ -273,8 +273,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: 'Có câu hỏi hay trục trặc?',
-      body: 'Một bước sai, một lỗi khó hiểu, một lỗi chính tả — mở issue và sẽ có người xem.',
-      cta: 'Mở issue trên GitHub',
+      body: 'Một bước sai, một lỗi khó hiểu, một lỗi chính tả — hãy vào trang góp ý hoặc gửi email, sẽ có người xem.',
+      cta: 'Mở trang góp ý',
     },
   },
 

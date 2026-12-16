@@ -33,7 +33,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'Comment vérifier que le fichier est authentique',
     shaBody:
-      'Chaque fichier publié a une somme de contrôle SHA-256, indiquée sur la page de téléchargement et sur la page GitHub Releases. Comparez-la avec votre fichier téléchargé : si elles diffèrent, ne lancez pas le fichier. AiBOX vérifie aussi automatiquement chaque téléchargement avant l’installation.',
+      'Chaque fichier publié a une somme de contrôle SHA-256, indiquée sur la page de téléchargement. Comparez-la avec votre fichier téléchargé : si elles diffèrent, ne lancez pas le fichier. AiBOX vérifie aussi automatiquement chaque téléchargement avant l’installation.',
     shaCta: 'Ouvrir la page de téléchargement',
     noteH: 'Pourquoi cela arrive-t-il ?',
     noteBody:

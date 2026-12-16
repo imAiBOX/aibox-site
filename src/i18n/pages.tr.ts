@@ -54,7 +54,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'Dosyanın gerçek olduğunu nasıl anlarsınız',
-      body: 'Her sürüm dosyasının herkese açık bir SHA-256 sağlama toplamı vardır; yukarıda ve GitHub Releases sayfasında görünür. AiBOX ayrıca her indirmeyi kurmadan önce kendisi denetler.',
+      body: 'Her sürüm dosyasının herkese açık bir SHA-256 sağlama toplamı vardır, yukarıda görünür. AiBOX ayrıca her indirmeyi kurmadan önce kendisi denetler.',
     },
     mirror: {
       label: 'GitHub açılmıyor mu? Buradaki kopyayı kullanın:',
@@ -74,7 +74,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Güvenli mi? API anahtarımı çalar mı?',
-        a: 'Anahtarınız doğrudan kendi bilgisayarınızdaki uygulamanın kendi yapılandırma dosyasına yazılır; sonra uygulama sağlayıcınızla doğrudan konuşur. AiBOX onu hiçbir yere yüklemez ve hiçbir AiBOX sunucusuna gerek yoktur — istesek de okuyamazdık. Kaynak kodu herkese açık, bu iddiayı herkes denetleyebilir.',
+        a: 'Anahtarınız doğrudan kendi bilgisayarınızdaki uygulamanın kendi yapılandırma dosyasına yazılır; sonra uygulama sağlayıcınızla doğrudan konuşur. AiBOX onu hiçbir yere yüklemez ve hiçbir AiBOX sunucusuna gerek yoktur — istesek de okuyamazdık. İndirmenin kendisi doğrulanabilir: her sürüm SHA-256 sağlama değerini yayımlar ve AiBOX bir şey kurmadan önce onu denetler.',
       },
       {
         q: 'Yönetici hakkı gerekiyor mu?',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Ne kadar tutuyor?',
-        a: 'İndirme ücretsiz, ancak bir makinede açmak için bir etkinleştirme kodu gerekiyor (kod başına bir makine — geri bildirim sayfasından isteyebilirsiniz). Abonelik yok, yenilenecek bir şey de yok: yalnızca kendi API anahtarınızın arkasındaki model sağlayıcısına ödeme yaparsınız, yerel Ollama yolunda ise hiçbir şey. Kaynak kodu herkese açık.',
+        a: 'İndirme ücretsiz, ancak bir makinede açmak için bir etkinleştirme kodu gerekiyor (kod başına bir makine — geri bildirim sayfasından isteyebilirsiniz). Abonelik yok, yenilenecek bir şey de yok: yalnızca kendi API anahtarınızın arkasındaki model sağlayıcısına ödeme yaparsınız, yerel Ollama yolunda ise hiçbir şey.',
       },
       {
         q: 'Aynı kodu ikinci bir bilgisayarda kullanabilir miyim?',
@@ -124,7 +124,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Bir şeyler ters gitti — şimdi ne olacak?',
-        a: 'AiBOX bir hata gösterdiğinde, o ekranda “tek tıkla sorun bildir” düğmesine basın: neyin gönderileceğini önce görürsünüz ve hassas bilgiler önceden ayıklanmıştır. Tanılama dosyasını dışa aktarıp bir sorun kaydı da açabilir, ya da doğrudan bize e-posta yazabilirsiniz. Bunları bir insan okuyor.',
+        a: 'AiBOX bir hata gösterdiğinde, o ekranda “tek tıkla sorun bildir” düğmesine basın: neyin gönderileceğini önce görürsünüz ve hassas bilgiler önceden ayıklanmıştır. Tanılama dosyasını dışa aktarıp e-posta ile de gönderebilirsiniz. Bunları bir insan okuyor.',
         link: { href: '/feedback/', label: 'Sorun nasıl bildirilir' },
       },
     ],
@@ -277,8 +277,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: 'Sorunuz ya da sorununuz mu var?',
-      body: 'Yanlış bir adım, anlaşılmaz bir hata, bir yazım hatası — bir sorun kaydı açın, biri ilgilenir.',
-      cta: 'GitHub sorunlarını açın',
+      body: 'Yanlış bir adım, anlaşılmaz bir hata, bir yazım hatası — geri bildirim sayfasına gidin ya da e-posta yazın, biri ilgilenir.',
+      cta: 'Geri bildirim sayfasını açın',
     },
   },
 

@@ -33,7 +33,7 @@ const part: Pick<PagesPartial, 'gatekeeper'> = {
     ],
     shaH: 'Cách kiểm tra tệp là hàng thật',
     shaBody:
-      'Mỗi tệp phát hành đều có mã kiểm tra SHA-256, ghi trên trang tải về và trên trang GitHub Releases. Hãy so với tệp bạn đã tải — nếu khác nhau thì đừng chạy.',
+      'Mỗi tệp phát hành đều có mã kiểm tra SHA-256, ghi trên trang tải về. Hãy so với tệp bạn đã tải — nếu khác nhau thì đừng chạy.',
     shaCta: 'Mở trang tải về',
     noteH: 'Vì sao lại như vậy?',
     noteBody:

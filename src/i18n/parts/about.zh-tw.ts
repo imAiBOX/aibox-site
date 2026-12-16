@@ -27,12 +27,12 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'AiBOX 是獨立的社群專案，與目錄裡的官方 app 沒有關係。那些名稱與商標屬於各自的擁有者。我們只負責安裝。',
       },
       {
-        h: '原始碼公開',
-        p: '安裝程式、這個網站和目錄資料，全都放在 imAiBOX 組織的公開 GitHub 儲存庫裡。你可以讀程式碼、核對校驗碼、送出 pull request。',
+        h: '原始碼與核驗',
+        p: 'AiBOX 安裝程式的原始碼不再公開。仍然公開的是核驗下載所需的東西：應用程式目錄資料與網站原始碼（aibox-registry、aibox-site），以及每個發布包的 SHA-256 校驗值——下載頁可查，用戶端安裝前也會自動核對。',
       },
     ],
     contactH: '聯絡我們',
-    contact: '問題、合作或媒體採訪：hi@aibox.im。回報問題最快的方式是 GitHub 的 Issue。',
+    contact: '問題、合作或媒體採訪：hi@aibox.im。回報 bug 最快的方式是用戶端裡的「一鍵回報」，或者寄信到同一個地址。',
     github: 'GitHub 組織',
   },
 };

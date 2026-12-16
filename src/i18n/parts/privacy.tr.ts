@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Bu web sitesi',
-        p: 'Sayfaları Cloudflare sunuyor. İzleme çerezi veya kalıcı ziyaretçi kimliği koymuyoruz. İndirme düğmeleri doğrudan GitHub’a gider; dosyaları GitHub kendi gizlilik politikasına göre sunar. İndirme sayfasındaki isteğe bağlı "burada barındırılan" kopyayı Cloudflare Pages doğrudan aibox.im’den sunar — iki yolun hiçbiri sizi kaydedebilecek bir yönlendirmeden geçmez. Cloudflare, işletim ve güvenlik için standart istek kayıtlarını işleyebilir.',
+        p: 'Sayfaları Cloudflare sunuyor. İzleme çerezi veya kalıcı ziyaretçi kimliği koymuyoruz. İndirme düğmeleri doğrudan Cloudflare Pages’in aibox.im’den sunduğu dosyaları gösterir — sizi kaydedebilecek üçüncü bir yönlendirmeden geçmez. Cloudflare, işletim ve güvenlik için standart istek kayıtlarını işleyebilir.',
       },
       {
         h: 'API anahtarınız',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'İndirme sayfası',
-        p: 'İndirme sayfasında görünen sürüm ve sağlama değeri, küçük bir proxy sunucumuz aracılığıyla GitHub’ın genel API’sinden alınır; bu sunucu onları birkaç dakika önbelleğe alır ve kimin sorduğunu kaydetmez. GitHub bunu sıradan bir genel API isteği olarak görür; biz de hiçbir şekilde ziyaretçi kaydı tutmayız.',
+        p: 'İndirme sayfasında görünen sürüm ve sağlama değeri, derleme sırasında sürümden alınan anlık görüntüden gelir ve her dağıtımdan önce CI tarafımızca yeniden doğrulanır — tarayıcınız bunun için GitHub’a istek yapmaz. Uygulama sayfaları, genel aibox-registry’de daha yeni bir sürüm olup olmadığını küçük bir proxy sunucumuz aracılığıyla yeniden denetleyebilir; bu sunucu yanıtı birkaç dakika önbelleğe alır ve kimin sorduğunu kaydetmez.',
       },
       {
         h: 'Kayıtlar ve tanılama',

@@ -176,11 +176,11 @@ const dictVi = {
     },
     about: {
       title: 'Giới thiệu AiBOX — dự án cộng đồng độc lập | aibox.im',
-      desc: 'AiBOX là gì và không phải là gì: dự án cộng đồng độc lập, chạy trực tiếp, mã nguồn công khai, giúp công cụ AI trên máy tính thật sự chạy được.',
+      desc: 'AiBOX là gì và không phải là gì: dự án cộng đồng độc lập, chạy trực tiếp, giúp công cụ AI trên máy tính thật sự chạy được — kèm mã kiểm tra được công bố cho từng bản phát hành.',
     },
     feedback: {
-      title: 'Góp ý — issue trên GitHub và email | aibox.im',
-      desc: 'Gặp lỗi hay một bản cài mãi không xong? Hãy mở issue trên GitHub hoặc gửi email tới hi@aibox.im — thông tin chẩn đoán đã lọc giúp ích nhất.',
+      title: 'Góp ý — email và báo cáo trong ứng dụng | aibox.im',
+      desc: 'Gặp lỗi hay một bản cài mãi không xong? Hãy dùng báo cáo một cú nhấp trong ứng dụng hoặc gửi email tới hi@aibox.im — thông tin chẩn đoán đã lọc giúp ích nhất.',
     },
     privacy: {
       title: 'Quyền riêng tư — không cookie, không tài khoản, khoá không đi qua chúng tôi | aibox.im',

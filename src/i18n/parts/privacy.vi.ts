@@ -12,7 +12,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
     blocks: [
       {
         h: 'Trang web này',
-        p: 'Các trang do Cloudflare phục vụ. Chúng tôi không đặt cookie theo dõi hay mã nhận diện khách truy cập lâu dài. Nút tải mở thẳng GitHub, nơi cung cấp các tệp đó theo chính sách riêng tư của họ; bản sao tùy chọn "lưu trữ tại đây" trên trang tải do Cloudflare Pages phục vụ trực tiếp từ aibox.im — cả hai đường đều không đi qua một lần chuyển hướng nào có thể ghi lại bạn. Cloudflare có thể xử lý nhật ký yêu cầu thông thường cho vận hành và bảo mật.',
+        p: 'Các trang do Cloudflare phục vụ. Chúng tôi không đặt cookie theo dõi hay mã nhận diện khách truy cập lâu dài. Nút tải trỏ thẳng tới các tệp được Cloudflare Pages phục vụ từ aibox.im — không đi qua chuyển hướng của bên thứ ba nào có thể ghi lại bạn. Cloudflare có thể xử lý nhật ký yêu cầu thông thường cho vận hành và bảo mật.',
       },
       {
         h: 'Khóa API của bạn',
@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Trang tải',
-        p: 'Phiên bản và mã kiểm tra trên trang tải được lấy từ API công khai của GitHub qua một dịch vụ trung chuyển nhỏ của chúng tôi, dịch vụ này lưu đệm vài phút và không ghi lại ai đã hỏi. GitHub chỉ thấy một yêu cầu công khai bình thường; phía chúng tôi cũng không giữ bản ghi nào về khách truy cập.',
+        p: 'Phiên bản và mã kiểm tra trên trang tải đến từ ảnh chụp bản phát hành lúc dựng trang, được CI của chúng tôi kiểm tra lại trước mỗi lần triển khai — trình duyệt của bạn không gửi yêu cầu nào tới GitHub cho việc đó. Trang ứng dụng có thể kiểm tra lại phiên bản mới hơn từ aibox-registry công khai qua một dịch vụ trung chuyển nhỏ của chúng tôi, dịch vụ này lưu đệm câu trả lời vài phút và không ghi lại ai đã hỏi.',
       },
       {
         h: 'Nhật ký và chẩn đoán',

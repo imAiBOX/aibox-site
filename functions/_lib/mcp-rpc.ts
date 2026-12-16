@@ -58,7 +58,7 @@ function informationText(section: typeof SECTIONS[number], lang: Language, platf
   const overview = lang === 'zh'
     ? 'AiBOX 是面向 Windows 和 macOS 的桌面安装助手。它检查本机环境并校验下载。模型服务需按应用、平台和服务商选择配置方式，由用户在本机确认并验证。'
     : 'AiBOX — "Installed until it works." A desktop installation companion for Windows and macOS. It checks the local environment and verifies downloads. Model setup varies by app, platform and provider. Users confirm and test their setup locally.';
-  return `${overview}\n${downloadText(lang)}\nhttps://github.com/imAiBOX/aibox-app`;
+  return `${overview}\n${downloadText(lang)}`;
 }
 
 function guidanceText(profile: Record<string, unknown>, appId: string, providerId: string, platform: Platform, lang: Language, canUseWizard: boolean): string {

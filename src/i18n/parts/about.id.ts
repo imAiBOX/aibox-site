@@ -27,12 +27,12 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'AiBOX adalah proyek komunitas yang berdiri sendiri dan tidak berafiliasi dengan app resmi di katalog. Nama dan mereknya milik pemilik masing-masing. Kami hanya memasangnya.',
       },
       {
-        h: 'Kode sumbernya publik',
-        p: 'Program pemasang, situs ini, dan data katalog ada di repositori GitHub publik organisasi imAiBOX. Baca kodenya, periksa checksum-nya, kirim pull request.',
+        h: 'Sumber dan verifikasi',
+        p: 'Kode sumber program pemasang AiBOX tidak lagi publik. Yang tetap publik adalah hal yang Anda butuhkan untuk memverifikasinya: data katalog aplikasi dan kode sumber situs ini (aibox-registry, aibox-site), ditambah checksum SHA-256 setiap rilis yang tercantum di halaman unduhan dan diperiksa otomatis sebelum aplikasi memasang apa pun.',
       },
     ],
     contactH: 'Kontak',
-    contact: 'Pertanyaan, kerja sama, atau pers: hi@aibox.im. Untuk laporan bug, paling cepat lewat Issue GitHub.',
+    contact: 'Pertanyaan, kerja sama, atau pers: hi@aibox.im. Laporan bug paling cepat lewat laporan sekali klik di dalam aplikasi; email masuk ke kotak masuk yang sama.',
     github: 'Organisasi GitHub',
   },
 };

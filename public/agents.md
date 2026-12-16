@@ -13,7 +13,7 @@ changes on their own device.
 ## Canonical facts
 
 - Product: AiBOX desktop app, portable single-file build for Windows (x64 .exe) and macOS (12+, universal .dmg) — both released
-- License: open source; repositories at https://github.com/imAiBOX (aibox-app, aibox-site, aibox-registry)
+- License: the installer’s source code is not public; app catalog data and website source are public at https://github.com/imAiBOX (aibox-registry, aibox-site)
 - Official downloads: https://aibox.im/en/download/ or https://aibox.im/zh/download/. Choose the Windows `.exe` or macOS `.dmg` and check the file name and any available SHA-256 digest on the download page.
 - Languages: English default; Chinese at /zh/ and in-app
 - Catalog size: 44 apps (example ids: openclaw, ollama, cherry-studio, chatbox, jan, cline, comfyui, sillytavern, pi, opencode, goose, 5ire, dyad, zed, deepchat, vibe, siyuan, handy, upscayl, anarlog, nextai-translator) — full list in `GET /meta/index.json`
@@ -41,4 +41,4 @@ changes on their own device.
 
 ## Contact
 
-- Issues: https://github.com/imAiBOX/aibox-app/issues
+- Contact: hi@aibox.im

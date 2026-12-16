@@ -13,20 +13,20 @@ const part: Pick<PagesPartial, 'feedback'> = {
       {
         h: 'Sự cố khi cài đặt',
         p:
-          'Tự tắt, thông báo lỗi khó hiểu, một ứng dụng nhất định không chịu cài: mở issue trong kho aibox-app. Ghi rõ bạn đang làm gì và thấy gì — nguyên văn câu báo lỗi giúp rất nhiều.',
-        cta: 'Mở issue của aibox-app',
-        href: 'https://github.com/imAiBOX/aibox-app/issues',
+          'Tự tắt, thông báo lỗi sai, một ứng dụng nhất định không chịu cài: hãy dùng báo cáo một cú nhấp ngay trên màn hình báo lỗi (bạn thấy đúng nội dung sẽ gửi, thông tin nhạy cảm đã được lọc sạch), hoặc gửi email tới hi@aibox.im kèm mô tả bạn đang làm gì và thấy gì.',
+        cta: 'Gửi email tới hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Trang web này',
-        p: 'Liên kết hỏng, hướng dẫn sai, lỗi chính tả: kho aibox-site phụ trách những việc này.',
-        cta: 'Mở issue của aibox-site',
-        href: 'https://github.com/imAiBOX/aibox-site/issues',
+        p: 'Liên kết hỏng, hướng dẫn sai, lỗi chính tả: gửi email tới hi@aibox.im và nói rõ là trang nào.',
+        cta: 'Gửi email tới hi@aibox.im',
+        href: 'mailto:hi@aibox.im',
       },
       {
         h: 'Email',
         p:
-          'Những việc không hợp với issue — câu hỏi, hợp tác, báo chí — gửi vào hộp thư của chúng tôi, sẽ có người đọc.',
+          'Mọi việc khác — câu hỏi, hợp tác, báo chí — gửi vào hộp thư của chúng tôi, sẽ có người đọc.',
         cta: 'hi@aibox.im',
         href: 'mailto:hi@aibox.im',
       },

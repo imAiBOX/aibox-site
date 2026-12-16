@@ -168,8 +168,8 @@ const part: Pick<PagesPartial, 'openclaw'> = {
     },
     feedback: {
       heading: '¿Algo va mal?',
-      body: 'Un paso roto, un mensaje de error, una errata: abre una incidencia y la lee una persona.',
-      cta: 'Abrir incidencias en GitHub',
+      body: 'Un paso roto, un mensaje de error, una errata: usa la página de comentarios o escribe un correo, y lo lee una persona.',
+      cta: 'Abrir la página de comentarios',
     },
   },
 };

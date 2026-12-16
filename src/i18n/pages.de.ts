@@ -54,7 +54,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'So erkennen Sie, ob die Datei echt ist',
-      body: 'Jede Release-Datei hat eine öffentliche SHA-256-Prüfsumme – oben und auf der GitHub-Releases-Seite. Außerdem prüft AiBOX jeden Download automatisch, bevor es etwas installiert.',
+      body: 'Jede Release-Datei hat eine öffentliche SHA-256-Prüfsumme, oben auf dieser Seite. Außerdem prüft AiBOX jeden Download vor der Installation gegen das Manifest in der App.',
     },
     mirror: {
       label: 'GitHub lädt nicht? Nehmen Sie die Kopie hier:',
@@ -74,7 +74,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Ist das sicher? Wird mein API-Schlüssel geklaut?',
-        a: 'Ihr Schlüssel wird direkt in die Konfigurationsdatei der App auf Ihrem eigenen Rechner geschrieben, und danach spricht die App selbst direkt mit Ihrem Anbieter. AiBOX lädt ihn nie hoch, und kein AiBOX-Server braucht ihn – wir könnten ihn nicht lesen, selbst wenn wir wollten. Der Quellcode ist öffentlich, das kann jeder nachprüfen.',
+        a: 'Ihr Schlüssel wird direkt in die Konfigurationsdatei der App auf Ihrem eigenen Rechner geschrieben, und danach spricht die App selbst direkt mit Ihrem Anbieter. AiBOX lädt ihn nie hoch, und kein AiBOX-Server braucht ihn – wir könnten ihn nicht lesen, selbst wenn wir wollten. Der Download selbst ist überprüfbar: Jede Version veröffentlicht ihre SHA-256-Prüfsumme, und AiBOX kontrolliert sie, bevor irgendetwas installiert wird.',
       },
       {
         q: 'Braucht es Administratorrechte?',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Was kostet es?',
-        a: 'Der Download ist kostenlos, aber zum Freischalten auf einem Rechner braucht es einen Aktivierungscode (ein Code pro Gerät — anforderbar über die Feedback-Seite). Kein Abo, und nichts zu verlängern: Sie zahlen nur den Modellanbieter hinter Ihrem eigenen API-Schlüssel, und mit lokalem Ollama gar nichts. Der Quellcode ist öffentlich.',
+        a: 'Der Download ist kostenlos, aber zum Freischalten auf einem Rechner braucht es einen Aktivierungscode (ein Code pro Gerät — anforderbar über die Feedback-Seite). Kein Abo, und nichts zu verlängern: Sie zahlen nur den Modellanbieter hinter Ihrem eigenen API-Schlüssel, und mit lokalem Ollama gar nichts.',
       },
       {
         q: 'Kann ich denselben Code auf einem zweiten Rechner nutzen?',
@@ -124,7 +124,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Etwas ist schiefgelaufen – was jetzt?',
-        a: 'Wenn AiBOX einen Fehler anzeigt, drücken Sie auf diesem Bildschirm auf „Bericht senden“: Sie sehen zuerst, was gesendet wird, und Geheimnisse sind darin schon entfernt. Sie können auch die Diagnosedatei exportieren und ein Issue öffnen oder uns einfach eine E-Mail schreiben. Das liest ein Mensch.',
+        a: 'Wenn AiBOX einen Fehler anzeigt, drücken Sie auf diesem Bildschirm auf „Bericht senden“: Sie sehen zuerst, was gesendet wird, und Geheimnisse sind darin schon entfernt. Sie können auch die Diagnosedatei exportieren und sie uns per E-Mail schicken. Das liest ein Mensch.',
         link: { href: '/feedback/', label: 'So melden Sie ein Problem' },
       },
     ],
@@ -274,8 +274,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: 'Fragen oder Probleme?',
-      body: 'Ein falscher Schritt, eine unklare Fehlermeldung, ein Tippfehler – öffnen Sie ein Issue, dann sieht jemand nach.',
-      cta: 'GitHub-Issues öffnen',
+      body: 'Ein falscher Schritt, eine unklare Fehlermeldung, ein Tippfehler – nutzen Sie die Feedback-Seite oder schreiben Sie eine E-Mail, dann sieht jemand nach.',
+      cta: 'Feedback-Seite öffnen',
     },
   },
 

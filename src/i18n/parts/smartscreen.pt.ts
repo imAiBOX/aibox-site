@@ -28,7 +28,7 @@ const part: Pick<PagesPartial, 'smartscreen'> = {
     ],
     shaH: 'Como saber se o arquivo é legítimo',
     shaBody:
-      'Todo arquivo publicado tem um checksum SHA-256, mostrado na página de download e na página de GitHub Releases. Compare com o arquivo que você baixou: se forem diferentes, não execute. O AiBOX também verifica cada download sozinho antes de instalar.',
+      'Todo arquivo publicado tem um checksum SHA-256, mostrado na página de download. Compare com o arquivo que você baixou: se forem diferentes, não execute. O AiBOX também verifica cada download sozinho antes de instalar.',
     shaCta: 'Abrir a página de download',
     noteH: 'Por que isso aparece?',
     noteBody:

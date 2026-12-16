@@ -54,7 +54,7 @@ const dict: PagesPartial = {
     },
     integrity: {
       heading: 'Cómo saber que el archivo es auténtico',
-      body: 'Cada archivo de versión tiene una suma SHA-256 pública, visible arriba y en la página de GitHub Releases. Además, AiBOX verifica cada descarga automáticamente antes de instalar nada.',
+      body: 'Cada archivo de versión tiene una suma SHA-256 pública, visible arriba. Además, AiBOX comprueba cada descarga contra el manifiesto integrado en la app antes de instalar nada.',
     },
     mirror: {
       label: '¿GitHub no carga? Usa la copia alojada aquí:',
@@ -74,7 +74,7 @@ const dict: PagesPartial = {
       },
       {
         q: '¿Es seguro? ¿Me va a robar la clave de API?',
-        a: 'Tu clave se escribe directamente en el archivo de configuración de la aplicación, en tu propio ordenador, y a partir de ahí es la aplicación la que habla con tu proveedor. AiBOX nunca la sube y ningún servidor de AiBOX la necesita: no podríamos leerla ni queriendo. El código es público, así que cualquiera puede comprobarlo.',
+        a: 'Tu clave se escribe directamente en el archivo de configuración de la aplicación, en tu propio ordenador, y a partir de ahí es la aplicación la que habla con tu proveedor. AiBOX nunca la sube y ningún servidor de AiBOX la necesita: no podríamos leerla ni queriendo. La descarga en sí es verificable: cada versión publica su suma SHA-256 y AiBOX la comprueba antes de instalar cualquier cosa.',
       },
       {
         q: '¿Necesita permisos de administrador?',
@@ -111,7 +111,7 @@ const dict: PagesPartial = {
       },
       {
         q: '¿Cuánto cuesta?',
-        a: 'La descarga es gratis, pero para desbloquearlo en un equipo hace falta un código de activación (un código por dispositivo — se pide desde la página de comentarios). Sin suscripción y nada que renovar: solo pagas al proveedor del modelo que hay detrás de tu propia clave API, y nada en absoluto si usas Ollama en local. El código fuente es público.',
+        a: 'La descarga es gratis, pero para desbloquearlo en un equipo hace falta un código de activación (un código por dispositivo — se pide desde la página de comentarios). Sin suscripción y nada que renovar: solo pagas al proveedor del modelo que hay detrás de tu propia clave API, y nada en absoluto si usas Ollama en local.',
       },
       {
         q: '¿Puedo usar el mismo código en un segundo ordenador?',
@@ -124,7 +124,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Algo ha salido mal, ¿y ahora qué?',
-        a: 'Cuando AiBOX muestra un error, pulsa «Enviar el informe» en esa pantalla: primero ves lo que se va a enviar, y los datos sensibles ya van borrados. También puedes exportar el archivo de diagnóstico y abrir una incidencia, o escribirnos un correo. Lo lee una persona.',
+        a: 'Cuando AiBOX muestra un error, pulsa «Enviar el informe» en esa pantalla: primero ves lo que se va a enviar, y los datos sensibles ya van borrados. También puedes exportar el archivo de diagnóstico y enviárnoslo por correo. Lo lee una persona.',
         link: { href: '/feedback/', label: 'Cómo informar de un problema' },
       },
     ],
@@ -274,8 +274,8 @@ const dict: PagesPartial = {
     },
     feedback: {
       heading: '¿Dudas o problemas?',
-      body: 'Un paso equivocado, un error confuso, una errata: abre una incidencia y alguien lo mirará.',
-      cta: 'Abrir las incidencias de GitHub',
+      body: 'Un paso equivocado, un error confuso, una errata: usa la página de comentarios o escribe un correo, y alguien lo mirará.',
+      cta: 'Abrir la página de comentarios',
     },
   },
 

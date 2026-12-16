@@ -17,9 +17,9 @@ const part: Pick<PagesPartial, 'netcheck'> = {
           'Öffnen Sie irgendeine Website im Browser. Lädt nichts, beheben Sie das zuerst – diese Liste hilft bei einer toten Verbindung nicht.',
       },
       {
-        t: 'Erreichen Sie GitHub?',
+        t: 'Sind die Download-Adressen erreichbar?',
         d:
-          'Öffnen Sie github.com im Browser. AiBOX lädt seine Dateien von GitHub – öffnet sich diese Seite nicht, ist das die Antwort.',
+          'AiBOX selbst wird von aibox.im ausgeliefert; die App-Pakete kommen aus den im Katalog genannten Quellen, viele davon auf GitHub. Öffnen sich aibox.im oder github.com nicht, kommen Downloads nicht durch.',
       },
       {
         t: 'Anderes Netzwerk probieren',
@@ -34,7 +34,7 @@ const part: Pick<PagesPartial, 'netcheck'> = {
       {
         t: 'Hängt es noch? Diagnose exportieren',
         d:
-          'AiBOX kann einen bereinigten Bericht schreiben, was Ihr Rechner erlebt hat. Hängen Sie ihn an ein Issue – dann sehen wir echte Zahlen statt zu raten.',
+          'AiBOX kann einen bereinigten Bericht schreiben, was Ihr Rechner erlebt hat. Senden Sie ihn mit dem Ein-Klick-Bericht der App oder per E-Mail an hi@aibox.im – dann sehen wir echte Zahlen statt zu raten.',
       },
     ],
     faqLinkH: 'Weitere Fragen',

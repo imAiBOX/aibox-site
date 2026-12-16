@@ -18,9 +18,9 @@ const part: Pick<PagesPartial, 'netcheck'> = {
           'Abra qualquer site no navegador. Se nada carrega, resolva isso primeiro — esta lista não ajuda com conexão caída.',
       },
       {
-        t: 'Você consegue abrir o GitHub?',
+        t: 'Você consegue abrir os endereços de download?',
         d:
-          'Abra github.com no navegador. O AiBOX baixa os arquivos do GitHub, então se essa página não abre, a resposta está aí.',
+          'O AiBOX em si é servido pelo aibox.im; os pacotes dos apps vêm das fontes indicadas no catálogo, muitas no GitHub. Se aibox.im ou github.com não abrirem, os downloads não passam.',
       },
       {
         t: 'Tente outra rede',
@@ -35,7 +35,7 @@ const part: Pick<PagesPartial, 'netcheck'> = {
       {
         t: 'Ainda travado? Exporte o diagnóstico',
         d:
-          'O AiBOX pode gravar um relatório sem dados sensíveis do que a sua máquina viu. Anexe numa issue e olharemos os números reais em vez de adivinhar.',
+          'O AiBOX pode gravar um relatório sem dados sensíveis do que a sua máquina viu. Envie-o com o relato com um clique do app ou mande para hi@aibox.im — olharemos os números reais em vez de adivinhar.',
       },
     ],
     faqLinkH: 'Mais perguntas',

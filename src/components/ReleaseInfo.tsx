@@ -16,7 +16,6 @@ type Labels = {
   cached: string;
   snapshot: string;
   unavailable: string;
-  allReleases: string;
   shaNote: string;
 };
 
@@ -112,17 +111,6 @@ export default function ReleaseInfo({
           ))}
         </dl>
         <p className="mt-2 mb-0 text-xs text-aibox-text2">{labels.shaNote}</p>
-
-      <p className="mt-4 mb-0 text-sm">
-        <a
-          href={release.htmlUrl}
-          rel="noopener noreferrer"
-          target="_blank"
-          className="text-aibox-info hover:text-aibox-green"
-        >
-          {labels.allReleases} ↗
-        </a>
-      </p>
     </section>
   );
 }
