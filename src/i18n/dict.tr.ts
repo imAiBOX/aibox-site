@@ -23,6 +23,14 @@ const dictTr = {
     secondary: 'Uygulama kataloğuna göz at',
     logoAlt: 'AiBOX.im logosu — AiBOX.im yazı markasının üzerinde piksel robot yüzü',
   },
+  shots: {
+    title: 'Gerçekte nasıl görünüyor.',
+    lede: 'macOS üzerinde AiBOX 0.1.70\'ten iki düzenlenmemiş ekran görüntüsü. Aynı ekranlar Windows\'ta da var.',
+    catalogAlt: 'AiBOX uygulama seçme ekranı: bir arama kutusu, sayılı kategori filtreleri ve üstte 44 uygulama yazan bir başlık — hepsi tek bir etkinleştirme koduyla açılır.',
+    catalogCap: 'Bir uygulama seçin. Her kategori canlı bir sayı taşır; tek etkinleştirme kodu tüm kataloğu kapsar.',
+    netsecAlt: 'macOS üzerinde AiBOX Ayarlar › Ağ ve güvenlik: DNS çözümlemesinin başarısız olduğunu bildiren dört satırlık denetim ve altında “Otomatiğe döndür (önerilir)” ile “Genel DNS kullan” düğmeleri.',
+    netsecCap: 'Ayarlar › Ağ ve güvenlik. Dört satır nerenin sorunlu olduğunu söyler; bir proxy aracı DNS\'i değiştirdiyse tek tıkla makine otomatiğe döner.',
+  },
   steps: {
     title: 'Dört adım. Hepsi bu.',
     items: [

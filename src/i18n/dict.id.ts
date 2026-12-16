@@ -23,6 +23,14 @@ const dictId = {
     secondary: 'Jelajahi katalog aplikasi',
     logoAlt: 'Logo AiBOX.im — wajah robot piksel di atas kata AiBOX.im',
   },
+  shots: {
+    title: 'Seperti inilah tampilannya saat dibuka.',
+    lede: 'Dua tangkapan layar AiBOX 0.1.70 di macOS, tanpa diedit. Tampilan yang sama hadir di Windows.',
+    catalogAlt: 'Layar “Pilih aplikasi” AiBOX: kotak pencarian, filter kategori dengan jumlah, dan di bagian atas tertulis 44 aplikasi — semuanya terbuka dengan satu kode aktivasi.',
+    catalogCap: 'Pilih aplikasi. Tiap kategori dilengkapi jumlah langsung; satu kode aktivasi membuka seluruh katalog.',
+    netsecAlt: 'Pengaturan › Jaringan & keamanan AiBOX di macOS: pemeriksaan empat baris yang melaporkan gagal resolusi DNS, dengan tombol Pulihkan otomatis (disarankan) dan Pakai DNS publik di bawahnya.',
+    netsecCap: 'Pengaturan › Jaringan & keamanan. Empat baris menyebut apa yang salah; kalau alat proxy mengubah DNS, sekali klik mengembalikan mesin ke mode otomatis.',
+  },
   steps: {
     title: 'Empat langkah. Itu saja.',
     items: [

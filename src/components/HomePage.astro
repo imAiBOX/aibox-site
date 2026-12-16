@@ -90,6 +90,51 @@ const description = d.seo.home.desc;
 
   <div class="mx-auto max-w-6xl px-5"><PixelRule length={32} every={4} /></div>
 
+  <!-- ============ 真实界面截图（2026-12-16 加入；全站首个产品实拍）============
+       两张 macOS 0.1.70 真机截图：「选择应用」顶部 + 设置›网络与安全（DNS 修复演示态）。
+       脱敏裁切：裁掉了「按你已装的挑」推荐卡（暴露本机已装应用与 key 来源）
+       和端口清单（暴露本机进程名与 PID）。红线：不改图、不摆拍，图里就是界面原样。 -->
+  <section class="cv-lazy mx-auto max-w-6xl px-5 py-14" id="shots">
+    <div class="mb-8">
+      <h2 class="h-section m-0 mb-2">{d.shots.title}</h2>
+      <p class="m-0 max-w-2xl text-sm text-aibox-text2">{d.shots.lede}</p>
+    </div>
+    <div class="grid items-start gap-8 md:grid-cols-[1.5fr_1fr]">
+      <figure class="m-0">
+        <picture>
+          <source type="image/webp" srcset="/images/screens/catalog.webp" />
+          <img
+            src="/images/screens/catalog.png"
+            width="1320"
+            height="347"
+            loading="lazy"
+            decoding="async"
+            alt={d.shots.catalogAlt}
+            class="block w-full border border-aibox-line"
+            style="border-radius:4px"
+          />
+        </picture>
+        <figcaption class="mt-3 text-xs text-aibox-text2">{d.shots.catalogCap}</figcaption>
+      </figure>
+      <figure class="m-0">
+        <picture>
+          <source type="image/webp" srcset="/images/screens/netsec.webp" />
+          <img
+            src="/images/screens/netsec.png"
+            width="1100"
+            height="928"
+            loading="lazy"
+            decoding="async"
+            alt={d.shots.netsecAlt}
+            class="block w-full border border-aibox-line"
+            style="border-radius:4px"
+          />
+        </picture>
+        <figcaption class="mt-3 text-xs text-aibox-text2">{d.shots.netsecCap}</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <!-- ============ 「为什么不照教程自己装」============
        访客放弃的最大原因不是「不知道有哪些 AI 工具」，而是「上次照教程装到一半卡住了」。
        所以紧接着首屏把三处真实痛点说完，再进入目录。

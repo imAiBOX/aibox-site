@@ -23,6 +23,14 @@ const dictDe = {
     secondary: 'App-Katalog ansehen',
     logoAlt: 'Logo von AiBOX.im – pixeliges Robotergesicht über dem Schriftzug AiBOX.im',
   },
+  shots: {
+    title: 'So sieht es wirklich aus.',
+    lede: 'Zwei unbearbeitete Screenshots von AiBOX 0.1.70 unter macOS. Dieselbe Oberfläche kommt auch unter Windows.',
+    catalogAlt: 'AiBOX-Bildschirm „App auswählen“: ein Suchfeld, Kategorie-Filter mit Anzahlen und eine Kopfzeile mit 44 Apps – alle mit einem einzigen Aktivierungscode freigeschaltet.',
+    catalogCap: 'App auswählen. Jede Kategorie zeigt eine live aktuelle Anzahl; ein einziger Aktivierungscode schaltet den ganzen Katalog frei.',
+    netsecAlt: 'AiBOX Einstellungen › Netzwerk & Sicherheit unter macOS: eine Prüfung in vier Zeilen, die einen DNS-Auflösungsfehler meldet, darunter die Schaltflächen „Automatisch wiederherstellen (empfohlen)“ und „Öffentliches DNS verwenden“.',
+    netsecCap: 'Einstellungen › Netzwerk & Sicherheit. Vier Zeilen sagen, was nicht stimmt; hat ein Proxy-Werkzeug das DNS geändert, stellt ein Klick den Rechner wieder auf automatisch.',
+  },
   steps: {
     title: 'Vier Schritte. Mehr nicht.',
     items: [

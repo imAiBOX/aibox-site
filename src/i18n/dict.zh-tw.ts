@@ -23,6 +23,14 @@ const dictZhTw = {
     secondary: '先逛逛應用程式目錄',
     logoAlt: 'AiBOX.im 標誌——像素機器人臉在上、AiBOX.im 字標在下',
   },
+  shots: {
+    title: '先看看它打開是什麼樣子。',
+    lede: '兩張 macOS 上 AiBOX 0.1.70 的實拍畫面，沒有修圖。Windows 上是同一套介面。',
+    catalogAlt: 'AiBOX「選擇應用程式」畫面：搜尋框、帶數量的類別篩選標籤，上方寫著 44 個應用程式，一組啟用碼全部解鎖。',
+    catalogCap: '選擇應用程式：按類別挑，每一類都標著數量；一組啟用碼解鎖整個目錄。',
+    netsecAlt: 'AiBOX 設定 › 網路與安全（macOS）：四行檢查顯示「DNS 不通——通常是代理軟體改了 DNS」，下方有「恢復自動（推薦）」和「改用公共 DNS」按鈕。',
+    netsecCap: '設定 › 網路與安全：四行先說清楚哪裡不通；代理軟體改了 DNS，一鍵恢復成自動取得。',
+  },
   steps: {
     title: '四個步驟，就這樣。',
     items: [

@@ -23,6 +23,14 @@ const dictFr = {
     secondary: 'Parcourir le catalogue',
     logoAlt: 'Logo AiBOX.im — visage de robot en pixels au-dessus du logotype AiBOX.im',
   },
+  shots: {
+    title: 'À quoi ça ressemble vraiment.',
+    lede: 'Deux captures d’écran non retouchées d’AiBOX 0.1.70 sur macOS. La même interface est livrée sur Windows.',
+    catalogAlt: 'Écran « Choisir une application » d’AiBOX : une zone de recherche, des filtres par catégorie avec leur nombre, et un en-tête indiquant 44 applications, toutes débloquées par un seul code d’activation.',
+    catalogCap: 'Choisir une application. Chaque catégorie affiche un nombre en direct ; un seul code d’activation couvre tout le catalogue.',
+    netsecAlt: 'AiBOX Réglages › Réseau et sécurité sur macOS : une vérification en quatre lignes signalant un échec de résolution DNS, avec en dessous les boutons « Rétablir le paramétrage automatique (recommandé) » et « Utiliser un DNS public ».',
+    netsecCap: 'Réglages › Réseau et sécurité. Quatre lignes disent ce qui ne va pas ; quand un outil de proxy a modifié le DNS, un clic remet la machine en mode automatique.',
+  },
   steps: {
     title: 'Quatre étapes. C’est tout.',
     items: [
