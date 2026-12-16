@@ -203,6 +203,15 @@ test('advance：合法主链路 waiting → ready → offered → answered → d
   assert.deepEqual(advance('answered', P({ done: true, files: 2 })), { ok: true, state: 'done' });
 });
 
+test('advance：done 从任意非终态都收（2026-12-16 放宽；answer POST 可能丢）', () => {
+  for (const state of ['waiting', 'ready', 'offered', 'answered']) {
+    assert.deepEqual(advance(state, P({ done: true, files: 1 })), { ok: true, state: 'done' }, state);
+  }
+  // 仍然是从「非终态」放宽，不是从终态：done/canceled 之后写 done 依旧 409
+  assert.deepEqual(advance('done', P({ done: true })), { ok: false, error: 'state' });
+  assert.deepEqual(advance('canceled', P({ done: true })), { ok: false, error: 'state' });
+});
+
 test('advance：幂等（重放 ready / offer / answer 都算成功）', () => {
   assert.deepEqual(advance('ready', P({ ready: true })), { ok: true, state: 'ready' });
   assert.deepEqual(advance('offered', P({ offer: offer() })), { ok: true, state: 'offered' });
@@ -213,11 +222,8 @@ test('advance：非法前进一律 {ok:false,error:"state"}（不跳级、不回
   const bad = [
     ['waiting', P({ offer: offer() })],      // 手机还没 ready 就给 offer
     ['waiting', P({ answer: answer() })],
-    ['waiting', P({ done: true })],
     ['ready', P({ answer: answer() })],       // 没 offer 就来 answer
-    ['ready', P({ done: true })],
     ['offered', P({ ready: true })],          // ready 不回退（已越过）
-    ['offered', P({ done: true })],           // 没 answer 不能 done
     ['answered', P({ offer: offer() })],      // 回退到 offered
     ['answered', P({ ready: true })],
   ];

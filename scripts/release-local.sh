@@ -196,6 +196,35 @@ else
 fi
 
 if command -v gh >/dev/null 2>&1; then pf_ok "gh 可用：$(gh --version 2>/dev/null | sed -n '1p')"; else pf_bad "没有 gh CLI（发布要用 gh release create）"; fi
+
+# GitHub 凭据：`gh` 只认 GH_TOKEN / 已登录的 hosts.yml。v0.1.68 真跑时第 7 步才炸
+# （`gh release create` 提示先 gh auth login，包已经打好了、时间白花），所以挪进 preflight。
+# 注意只 source 不 echo —— token 绝不进终端输出/日志。
+SITE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ -z "${GH_TOKEN:-}" ]; then
+  for cand in "$SITE_ROOT/../tmp/gh-aibox.sh" "$SITE_ROOT/tmp/gh-aibox.sh"; do
+    if [ -f "$cand" ]; then
+      # 必须在子 shell 里 source：gh-aibox.sh 末尾是 `[ $# -gt 0 ] && exec gh "$@"`，
+      # 直接 source 会把本脚本的参数（0.1.69 --dry-run）当成 gh 的参数 exec 掉 → 脚本自己消失。
+      GH_TOKEN="$( ( set --; . "$cand" >/dev/null 2>&1 || true; printf '%s' "${GH_TOKEN:-}" ) )"
+      export GH_TOKEN
+      break
+    fi
+  done
+fi
+if [ -n "${GH_TOKEN:-}" ]; then
+  # 归属校验失败（网络抖动）只 warn 不拦：真正的权威是 GitHub，第 7 步还会再验一次
+  GH_WHO="$(gh api /user --jq .login 2>/dev/null || true)"
+  case "$GH_WHO" in
+    imAiBOX) pf_ok "GitHub 凭据：GH_TOKEN（登录名 $GH_WHO）" ;;
+    "")      warn "GH_TOKEN 已设置，但暂时连不上 api.github.com，无法核实登录名（第 7 步会再验）" ;;
+    *)       pf_bad "GH_TOKEN 的登录名是「$GH_WHO」，目标仓库 owner 是 imAiBOX——先 . ../tmp/gh-aibox.sh" ;;
+  esac
+elif [ -f "$HOME/.config/gh/hosts.yml" ]; then
+  pf_ok "GitHub 凭据：gh 已登录（gh auth status 可查）"
+else
+  pf_bad "没有 GH_TOKEN，gh 也没登录——先 . ../tmp/gh-aibox.sh（否则第 7 步 gh release create 会失败）"
+fi
 if [ -f "$MAC_KEY" ]; then pf_ok "ssh 私钥：$MAC_KEY"; else pf_bad "ssh 私钥不存在：$MAC_KEY（MAC_KEY=… 覆盖）"; fi
 
 if [ "$PF_FAIL" != 0 ] && [ "$DRY" != 1 ]; then

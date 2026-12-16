@@ -241,8 +241,13 @@ export function advance(state: string, patch: LinkPatch): AdvanceResult {
   }
 
   if (patch.done) {
-    // 只有 answered 能 done（协议时序：文件发完才 done）
-    if (cur !== 'answered') return { ok: false, error: 'state' };
+    // done 从任意非终态都收（不限 answered）。
+    //
+    // 为什么放宽：done 是**报告**不是许可——它只表示「这一端认为传完了」，此时数据通道
+    // 早已完成传输（否则一个字节都没法过），state 停在 offered 只可能是 answer 那一 POST
+    // 丢了或还在路上。2026-12-16 与 cryptokey 对齐时确认：手机发 done 之前不看 state，
+    // 若这里严格卡 answered，用户就会看到大文件传完却报「状态冲突」，而文件其实已经落盘。
+    // 反方向的滥用不成立：能发 done 的人已经拿到一次性 token（只有配对的两端有）。
     cur = 'done';
   }
 
