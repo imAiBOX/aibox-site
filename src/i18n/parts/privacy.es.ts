@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Registros y diagnóstico',
-        p: 'Los registros de la aplicación se quedan en tu máquina. Cuando exportas un diagnóstico, eres tú quien decide enviar ese archivo — los datos sensibles se borran antes de escribirlo.',
+        p: 'Los registros de la aplicación se quedan en tu máquina. Cuando AiBOX muestra un error, el botón «Enviar el informe» envía un informe que has elegido enviar tú mismo; exportar un diagnóstico funciona igual — los datos sensibles se borran antes de escribir o enviar nada. Nada sale por su cuenta.',
       },
       {
         h: 'Límites honestos',

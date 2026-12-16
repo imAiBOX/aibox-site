@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Nhật ký và chẩn đoán',
-        p: 'Nhật ký ứng dụng ở lại trên máy bạn. Khi xuất chẩn đoán, chính bạn chọn có gửi tệp đó hay không — thông tin nhạy cảm được xóa trước khi tệp được ghi ra.',
+        p: 'Nhật ký ứng dụng ở lại trên máy bạn. Khi AiBOX báo lỗi, nút “gửi báo lỗi” gửi đi một báo cáo do chính bạn chọn gửi; xuất chẩn đoán cũng vậy — thông tin nhạy cảm được lọc sạch trước khi bất cứ thứ gì được ghi ra hoặc gửi đi. Không có gì tự động rời khỏi máy.',
       },
       {
         h: 'Giới hạn thành thật',

@@ -194,7 +194,7 @@ const dict: PagesPartial = {
       steps: [
         {
           t: 'AiBOX installieren',
-          d: 'Eine portable Datei für Windows und macOS. Doppelklick, und es läuft – kein Installer, keine Administratorrechte.',
+          d: 'Eine portable Datei für Windows und macOS. Doppelklick, und sie läuft – kein Installer, keine Administratorrechte. Beim ersten Start wird ein Aktivierungscode verlangt: ein Code schaltet einen Rechner frei, und Sie können ihn über die Feedback-Seite anfordern.',
           cta: 'Zum Download',
         },
         {

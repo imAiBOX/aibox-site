@@ -193,7 +193,7 @@ const dict: PagesPartial = {
       steps: [
         {
           t: 'Pasang AiBOX',
-          d: 'Satu berkas portabel untuk Windows dan macOS. Klik dua kali dan langsung jalan — tanpa penginstal, tanpa hak admin.',
+          d: 'Satu berkas portabel untuk Windows dan macOS. Klik dua kali dan langsung jalan — tanpa penginstal, tanpa hak admin. Saat pertama dipakai, AiBOX meminta satu kode aktivasi: satu kode membuka satu komputer, dan Anda bisa memintanya lewat halaman masukan.',
           cta: 'Ke halaman unduhan',
         },
         {

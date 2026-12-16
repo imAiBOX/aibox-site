@@ -184,7 +184,7 @@ const en = {
       },
       {
         h: 'Logs and diagnostics',
-        p: 'Application logs stay on your machine. When you export diagnostics, you choose to send that file yourself — secrets are scrubbed before it is written.',
+        p: 'Application logs stay on your machine. When AiBOX shows an error, the “send report” button sends a report you chose to send yourself; exported diagnostics work the same way — secrets are scrubbed before anything is written or sent. Nothing leaves on its own.',
       },
       {
         h: 'Honest limits',
@@ -708,7 +708,7 @@ const en = {
       steps: [
         {
           t: 'Install AiBOX',
-          d: 'One portable file for Windows and macOS. Double-click it and it runs — no installer, no administrator rights.',
+          d: 'One portable file for Windows and macOS. Double-click it and it runs — no installer, no administrator rights. The first launch asks for one activation code: one code unlocks one machine, and you can request it from the feedback page.',
           cta: 'Go to download',
         },
         {
@@ -983,11 +983,11 @@ const zh: PagesDict = {
       },
       {
         h: '下载页',
-        p: '下载页显示的版本号与校验值，是浏览器匿名请求 GitHub 公开 API 拿的，本地缓存 5 分钟。GitHub 看到的只是一次普通公开请求，我们什么都看不到。',
+        p: '下载页的版本号与校验值，由我们一个小小的中转服务去 GitHub 公开 API 取回，缓存几分钟；它不记录谁问过。GitHub 那边看到的是一次普通公开请求，我们这边也不留访客记录。',
       },
       {
         h: '日志与诊断',
-        p: '应用日志留在你机器上。导出诊断是你自己主动选择发送的文件——写出来之前敏感信息就会抹掉。',
+        p: '应用日志留在你机器上。出错时，「一键上报」按钮发的是你自己选择发的报告；导出诊断同理——写出来或发出去之前，敏感信息就已经抹掉。我们不会自动收任何东西。',
       },
       {
         h: '实话实说的边界',
@@ -1173,7 +1173,7 @@ const zh: PagesDict = {
     install: {
       heading: '安装只要三步',
       steps: [
-        { t: '装上 AiBOX', d: 'Windows 和 macOS 各一个便携文件，双击就跑——没有安装器，也不弹管理员权限。', cta: '去下载页' },
+        { t: '装上 AiBOX', d: 'Windows 和 macOS 各一个便携文件，双击就跑——没有安装器，也不弹管理员权限。第一次打开要填一组激活码：一组码解锁一台机器，可在反馈页申请。', cta: '去下载页' },
         { t: '选 OpenClaw', d: 'AiBOX 先看你电脑上已经有什么，缺什么按顺序自动补什么。', cta: '' },
         { t: '跟着向导点', d: '它会帮你填好 key、写好配置文件，再真实发一条消息验证能用。你只管点。', cta: '' },
       ],

@@ -194,7 +194,7 @@ const dict: PagesPartial = {
       steps: [
         {
           t: 'AiBOX’u kurun',
-          d: 'Windows ve macOS için tek taşınabilir dosya. Çift tıklayın, çalışsın — yükleyici yok, yönetici hakkı yok.',
+          d: 'Windows ve macOS için tek taşınabilir dosya. Çift tıklayın, çalışsın — yükleyici yok, yönetici hakkı yok. İlk açılışta tek bir etkinleştirme kodu istenir: bir kod bir makineyi açar; kodu geri bildirim sayfasından isteyebilirsiniz.',
           cta: 'İndirmeye gidin',
         },
         {

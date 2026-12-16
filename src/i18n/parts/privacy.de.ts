@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Protokolle und Diagnose',
-        p: 'Anwendungsprotokolle bleiben auf Ihrem Rechner. Eine Diagnose exportieren Sie selbst und entscheiden dabei, ob Sie die Datei senden — Geheimnisse werden vorher daraus entfernt.',
+        p: 'Anwendungsprotokolle bleiben auf Ihrem Rechner. Wenn AiBOX einen Fehler anzeigt, sendet die Schaltfläche „Bericht senden“ einen Bericht, den Sie selbst senden wollten; eine Diagnose exportieren funktioniert genauso – Geheimnisse werden entfernt, bevor etwas geschrieben oder gesendet wird. Von allein verlässt nichts Ihren Rechner.',
       },
       {
         h: 'Ehrliche Grenzen',

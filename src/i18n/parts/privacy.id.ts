@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Log dan diagnostik',
-        p: 'Log aplikasi tetap di mesin Anda. Saat mengekspor diagnostik, Anda sendiri yang memilih mengirim berkas itu — informasi sensitif dihapus sebelum berkas ditulis.',
+        p: 'Log aplikasi tetap di mesin Anda. Saat AiBOX menampilkan galat, tombol “kirim laporan” mengirim laporan yang Anda sendiri pilih untuk dikirim; mengekspor diagnostik juga sama — informasi rahasia dihapus sebelum apa pun ditulis atau dikirim. Tidak ada yang terkirim sendiri.',
       },
       {
         h: 'Batas yang jujur',

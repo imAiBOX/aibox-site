@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Kayıtlar ve tanılama',
-        p: 'Uygulama kayıtları makinenizde kalır. Tanılama verisini dışa aktarırken o dosyayı gönderip göndermemeye siz karar verirsiniz — dosya yazılmadan önce hassas bilgiler silinir.',
+        p: 'Uygulama kayıtları makinenizde kalır. AiBOX bir hata gösterdiğinde “tek tıkla sorun bildir” düğmesi, göndermeye kendiniz karar verdiğiniz raporu gönderir; tanılamayı kendiniz dışa aktarmak da aynı şekilde işler — bir şey yazılmadan ya da gönderilmeden önce hassas bilgiler ayıklanır. Hiçbir şey kendiliğinden dışarı çıkmaz.',
       },
       {
         h: 'Dürüst sınırlar',

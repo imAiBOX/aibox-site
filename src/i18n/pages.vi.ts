@@ -193,7 +193,7 @@ const dict: PagesPartial = {
       steps: [
         {
           t: 'Cài AiBOX',
-          d: 'Một tệp chạy trực tiếp cho Windows và macOS. Nhấp đúp là chạy — không bộ cài, không quyền quản trị.',
+          d: 'Một tệp chạy trực tiếp cho Windows và macOS. Nhấp đúp là chạy — không bộ cài, không quyền quản trị. Lần chạy đầu tiên sẽ hỏi một mã kích hoạt: một mã mở khoá một máy, và bạn có thể xin mã ở trang góp ý.',
           cta: 'Tới trang tải xuống',
         },
         {

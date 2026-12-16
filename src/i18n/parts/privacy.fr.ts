@@ -25,7 +25,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Journaux et diagnostics',
-        p: 'Les journaux de l’application restent sur votre machine. Quand vous exportez un diagnostic, c’est vous qui choisissez d’envoyer ce fichier — les données sensibles sont effacées avant l’écriture.',
+        p: 'Les journaux de l’application restent sur votre machine. Quand AiBOX affiche une erreur, le bouton « Envoyer le rapport » envoie un rapport que vous avez choisi d’envoyer vous-même ; exporter un diagnostic marche de la même façon — les données sensibles sont effacées avant toute écriture ou tout envoi. Rien ne part de lui-même.',
       },
       {
         h: 'Des limites honnêtes',
