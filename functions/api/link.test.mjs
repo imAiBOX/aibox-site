@@ -67,10 +67,10 @@ function makeDb({ counters = new Map(), sessions = new Map(), failCleanupLimit =
             return { ok: true };
           }
           if (sql === SESSION_UPDATE_SQL) {
-            const [state, offer_json, answer_json, files, updated_at, token_hash, id] = stmt.params;
+            const [state, offer_json, answer_json, files, updated_at, token_hash, expires_at, id] = stmt.params;
             const row = sessions.get(id);
             if (!row) return { ok: true, meta: { changes: 0 } };
-            Object.assign(row, { state, offer_json, answer_json, files, updated_at, token_hash });
+            Object.assign(row, { state, offer_json, answer_json, files, updated_at, token_hash, expires_at });
             return { ok: true, meta: { changes: 1 } };
           }
           if (sql === CLEANUP_SQL || sql === CLEANUP_FALLBACK_SQL) {
@@ -382,21 +382,40 @@ test('POST：cancel 任一非终态都能取消，且之后 token 失效', async
   assert.equal(again.status, 401);
 });
 
-test('POST：非法迁移 → 409 {error:"state"}（不写库）', async () => {
+test('POST：跳级/回退都接受（只进不退），只有终态之后才 409', async () => {
   const db = makeDb();
   const waiting = await seed(db, { state: 'waiting' });
-  // waiting 直接给 offer：跳级
+  // waiting 直接给 offer：合并写（跳过一次往返），接受并把 offer 落库
   const res = await sessionLink(sessionCtx({ db, id: waiting.id, method: 'POST', token: waiting.token, body: { offer: SDP_OFFER } }));
-  assert.equal(res.status, 409);
-  assert.deepEqual(await res.json(), { error: 'state' });
-  assert.equal(db.sessions.get(waiting.id).state, 'waiting');
-  assert.equal(db.sessions.get(waiting.id).offer_json, null);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, state: 'offered' });
+  assert.equal(db.sessions.get(waiting.id).state, 'offered');
+  assert.notEqual(db.sessions.get(waiting.id).offer_json, null);
 
   // 终态 canceled（token 仍在，模拟历史行）→ 任何写入都 409
   const canceled = await seed(db, { id: 'lnk_aaaaaaaaaaaa', token: 'C'.repeat(43), state: 'canceled' });
   const res2 = await sessionLink(sessionCtx({ db, id: canceled.id, method: 'POST', token: canceled.token, body: { ready: true } }));
   assert.equal(res2.status, 409);
   assert.deepEqual(await res2.json(), { error: 'state' });
+});
+
+test('GET/POST：已连上的会话过了 expires_at 仍然可用（2026-12-16 「电脑端已离线」根因）', async () => {
+  const db = makeDb();
+  const past = Date.now() - 5 * 60 * 1000;
+  const answered = await seed(db, { state: 'answered', expiresAt: past });
+  // 手机选好文件、准备发送前会重发 ready 确认对端还在 → 旧实现回 409，手机显示「电脑端已离线」
+  const res = await sessionLink(sessionCtx({ db, id: answered.id, method: 'POST', token: answered.token, body: { ready: true } }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, state: 'answered' });
+  // 轮询读也不能 410（正在传大文件时被 TTL 拆掉的另一半原因）
+  const get = await sessionLink(sessionCtx({ db, id: answered.id, method: 'GET', token: answered.token }));
+  assert.equal(get.status, 200);
+  assert.equal((await get.json()).state, 'answered');
+
+  // 反过来：没人扫过的 waiting 过期就该 410（重新生成零成本）
+  const stale = await seed(db, { id: 'lnk_bbbbbbbbbbbb', token: 'D'.repeat(43), state: 'waiting', expiresAt: past });
+  const gone = await sessionLink(sessionCtx({ db, id: stale.id, method: 'GET', token: stale.token }));
+  assert.equal(gone.status, 410);
 });
 
 test('POST：幂等重放（重复 ready / 重复 offer）不报错，状态不回退', async () => {

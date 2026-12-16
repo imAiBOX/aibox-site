@@ -15,8 +15,18 @@
 //
 // 预算：见 `scripts/link-schema.sql` 文件头（单会话 ≈ 10~40 次读，日新建硬上限 2000）。
 
-/** 会话寿命：二维码/确认码只在 15 分钟内有效（协议 §5.1：过期后 GET 判 410）。 */
+/** 二维码寿命：**还没人扫**的时候只给 15 分钟（协议 §5.1：过期后 GET 判 410）。 */
 export const LINK_TTL_MS = 15 * 60 * 1000;
+
+/**
+ * 活跃寿命：手机一旦打开配对页（`ready` 起），每次状态推进都把 `expires_at` 续到 1 小时后。
+ *
+ * 为什么必须有这一层（2026-12-16 真机）：原来 15 分钟是从**建会话**开始算的，人扫完码、
+ * 选好文件再发，中间只要超过 15 分钟，对端下一次轮询就拿到 410，手机上显示的是
+ * 「电脑端已离线，请在电脑上重新生成二维码」——用户完全不知道是自己慢了几分钟。
+ * 传 2 GB 视频本身也可能超过 15 分钟，所以活跃期给足 1 小时；再过期只剩「清库」的意义。
+ */
+export const LINK_ACTIVE_TTL_MS = 60 * 60 * 1000;
 
 /** 每日新建上限（UTC 日）。超过就 429 busy —— 保护 D1 写额度，不是保护带宽。 */
 export const LINK_DAILY_CAP = 2000;
@@ -70,6 +80,18 @@ export interface LinkPatch {
 export type ParsePatchResult = { ok: true; patch: LinkPatch } | { ok: false; error: string };
 
 export type AdvanceResult = { ok: true; state: LinkState } | { ok: false; error: 'state' };
+
+/** 状态进度（只用于「只进不退」比较；`waiting` 是 0）。 */
+const RANK: Record<LinkState, number> = {
+  waiting: 0,
+  ready: 1,
+  offered: 2,
+  answered: 3,
+  done: 4,
+  canceled: 4,
+};
+
+const STATE_BY_RANK: LinkState[] = ['waiting', 'ready', 'offered', 'answered', 'done'];
 
 const encoder = new TextEncoder();
 
@@ -220,38 +242,17 @@ export function advance(state: string, patch: LinkPatch): AdvanceResult {
   // 取消优先级最高：任何非终态都能取消，且同一条请求里的其它字段一并忽略。
   if (patch.cancel) return { ok: true, state: 'canceled' };
 
-  let cur: LinkState = cur0;
+  // 其余字段一律「只进不退」：请求的目标状态 <= 当前进度时按**幂等成功**处理，绝不回 409。
+  //
+  // 为什么不再回 409（2026-12-16 真机：手机端把 4xx 一律显示成「电脑端已离线」）：
+  // 手机在「选好文件要发送」那一刻会先确认对端还在，确认方式就是重发一次 ready
+  // （或重发 offer / answer）。这种重写在语义上完全合法 —— 它只说「我是 ready 的」，
+  // 而服务端早已 answered。旧实现回 409 state，用户看到的就是一句无从下手的
+  // 「电脑端已离线」。真正该拒绝的只有**终态之后**的写入（上面那行）。
+  if (patch.done) return { ok: true, state: 'done' };
 
-  if (patch.ready) {
-    // waiting → ready；已 ready 时重放算成功（幂等）
-    if (cur !== 'waiting' && cur !== 'ready') return { ok: false, error: 'state' };
-    cur = 'ready';
-  }
-
-  if (patch.offer) {
-    // ready/offered → offered；重复写 offer 幂等（同一段或重试都算成功）
-    if (cur !== 'ready' && cur !== 'offered') return { ok: false, error: 'state' };
-    cur = 'offered';
-  }
-
-  if (patch.answer) {
-    // offered/answered → answered
-    if (cur !== 'offered' && cur !== 'answered') return { ok: false, error: 'state' };
-    cur = 'answered';
-  }
-
-  if (patch.done) {
-    // done 从任意非终态都收（不限 answered）。
-    //
-    // 为什么放宽：done 是**报告**不是许可——它只表示「这一端认为传完了」，此时数据通道
-    // 早已完成传输（否则一个字节都没法过），state 停在 offered 只可能是 answer 那一 POST
-    // 丢了或还在路上。2026-12-16 与 cryptokey 对齐时确认：手机发 done 之前不看 state，
-    // 若这里严格卡 answered，用户就会看到大文件传完却报「状态冲突」，而文件其实已经落盘。
-    // 反方向的滥用不成立：能发 done 的人已经拿到一次性 token（只有配对的两端有）。
-    cur = 'done';
-  }
-
-  return { ok: true, state: cur };
+  const asked: LinkState = patch.answer ? 'answered' : patch.offer ? 'offered' : patch.ready ? 'ready' : 'waiting';
+  return { ok: true, state: STATE_BY_RANK[Math.max(RANK[cur0], RANK[asked])] };
 }
 
 /** 读出来的一行（只需要这几列；`files` 只给后台看，不对外）。 */
@@ -292,7 +293,7 @@ function parseJsonSdp(raw: string | null | undefined): LinkSdp | null {
  */
 export function publicView(row: LinkRow, now: number): LinkPublicView {
   const stored = STORED_STATES.has(row.state) ? (row.state as LinkState) : 'canceled';
-  const expired = Number(row.expires_at) <= now && !TERMINAL_STATES.has(stored);
+  const expired = isExpired({ expires_at: row.expires_at, state: row.state }, now);
   return {
     state: expired ? 'expired' : stored,
     code: row.code,
@@ -302,8 +303,15 @@ export function publicView(row: LinkRow, now: number): LinkPublicView {
   };
 }
 
-/** 是否已经过期（写状态前判 410，与 `publicView` 同一口径）。 */
-export function isExpired(row: { expires_at: number }, now: number): boolean {
+/**
+ * 是否已经过期（写状态前判 410，与 `publicView` 同一口径）。
+ *
+ * 只有 `waiting` 会过期：二维码没人扫就该失效（谁都还没连上，重新生成零成本）；
+ * 一旦手机打开过页面（`ready` 及以后），这条会话已经有人在用，超时只用于清理，
+ * 不能反过来把正在选文件 / 正在传大文件的一对拆掉。
+ */
+export function isExpired(row: { expires_at: number; state?: string }, now: number): boolean {
+  if (row.state !== undefined && row.state !== 'waiting') return false;
   return Number(row.expires_at) <= now;
 }
 
@@ -344,10 +352,14 @@ export const SESSION_SELECT_SQL =
   'SELECT id, token_hash, state, code, offer_json, answer_json, files, created_at, updated_at, expires_at ' +
   'FROM link_sessions WHERE id = ?1';
 
-/** 写状态：整行覆盖写（值都由端点在内存里算好，一条语句、没有半截状态）。 */
+/**
+ * 写状态：整行覆盖写（值都由端点在内存里算好，一条语句、没有半截状态）。
+ * `expires_at` 也一起写：手机一旦打开过页面就把寿命续到活跃窗口（见 `LINK_ACTIVE_TTL_MS`），
+ * 否则清理 SQL 会在会话还活着的时候把它删掉。
+ */
 export const SESSION_UPDATE_SQL =
   'UPDATE link_sessions SET state = ?1, offer_json = ?2, answer_json = ?3, files = ?4, ' +
-  'updated_at = ?5, token_hash = ?6 WHERE id = ?7';
+  'updated_at = ?5, token_hash = ?6, expires_at = ?7 WHERE id = ?8';
 
 /** 顺手清理：过期 1 小时以上的行，单批最多 200 条。 */
 export const CLEANUP_SQL = 'DELETE FROM link_sessions WHERE expires_at < ?1 LIMIT ?2';

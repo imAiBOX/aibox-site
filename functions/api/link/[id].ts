@@ -15,6 +15,7 @@
 //
 // 预算：每次轮询 1 次 D1 读（单行），写只在状态变化时发生 → 见 `scripts/link-schema.sql` 文件头。
 import {
+  LINK_ACTIVE_TTL_MS,
   MAX_BODY_BYTES,
   SESSION_SELECT_SQL,
   SESSION_UPDATE_SQL,
@@ -161,11 +162,16 @@ export const onRequest = async (ctx: Ctx): Promise<Response> => {
   // `files` 只在 done 时落库（协议里它只是「发完了几个」的统计，中途给没有语义）。
   const files = parsed.patch.done ? parsed.patch.files : row.files;
   const tokenHash = terminal ? '' : String(row.token_hash ?? '');
+  // 有人用过的会话续到活跃窗口（waiting = 还没人扫，保持原值让清理按 15 分钟走）
+  const expiresAt =
+    next.state === 'waiting'
+      ? Number(row.expires_at)
+      : Math.max(Number(row.expires_at), now + LINK_ACTIVE_TTL_MS);
 
   try {
     await db
       .prepare(SESSION_UPDATE_SQL)
-      .bind(next.state, offerJson, answerJson, files, now, tokenHash, id)
+      .bind(next.state, offerJson, answerJson, files, now, tokenHash, expiresAt, id)
       .run();
   } catch (err) {
     console.error('[link] write failed', err instanceof Error ? err.message : err);

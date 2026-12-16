@@ -218,18 +218,17 @@ test('advance：幂等（重放 ready / offer / answer 都算成功）', () => {
   assert.deepEqual(advance('answered', P({ answer: answer() })), { ok: true, state: 'answered' });
 });
 
-test('advance：非法前进一律 {ok:false,error:"state"}（不跳级、不回退）', () => {
-  const bad = [
-    ['waiting', P({ offer: offer() })],      // 手机还没 ready 就给 offer
-    ['waiting', P({ answer: answer() })],
-    ['ready', P({ answer: answer() })],       // 没 offer 就来 answer
-    ['offered', P({ ready: true })],          // ready 不回退（已越过）
-    ['answered', P({ offer: offer() })],      // 回退到 offered
-    ['answered', P({ ready: true })],
-  ];
-  for (const [state, patch] of bad) {
-    assert.deepEqual(advance(state, patch), { ok: false, error: 'state' }, `${state} ${JSON.stringify(patch)}`);
-  }
+test('advance：非终态一律「只进不退」，回退/重发都不算错（2026-12-16 真机教训）', () => {
+  // 手机「准备发送前」会重发 ready 确认对端还在；服务端已经 answered 时必须仍回成功，
+  // 否则手机端把 409 显示成「电脑端已离线，请在电脑上重新生成二维码」。
+  assert.deepEqual(advance('answered', P({ ready: true })), { ok: true, state: 'answered' });
+  assert.deepEqual(advance('offered', P({ ready: true })), { ok: true, state: 'offered' });
+  assert.deepEqual(advance('answered', P({ answer: answer() })), { ok: true, state: 'answered' });
+  assert.deepEqual(advance('answered', P({ offer: offer() })), { ok: true, state: 'answered' });
+  // 只报「我是谁」不跳级也不回退：waiting + ready 就是 ready
+  assert.deepEqual(advance('waiting', P({ ready: true })), { ok: true, state: 'ready' });
+  // 空补丁 = 什么都不改
+  assert.deepEqual(advance('offered', P({})), { ok: true, state: 'offered' });
 });
 
 test('advance：任何非终态 --cancel--> canceled；终态之后任何写入都 409', () => {
@@ -248,11 +247,31 @@ test('advance：cancel 优先级最高（同一条请求里带其它字段也一
   assert.deepEqual(advance('offered', P({ cancel: true, offer: offer(), done: true })), { ok: true, state: 'canceled' });
 });
 
-test('advance：一条请求带多个字段时按前进顺序依次应用', () => {
+test('advance：一条请求带多个字段时取最高进度（不是按字段顺序叠加）', () => {
+  // ready + offer 同时到 → offered（跳过一次往返本身就是合法的「合并写」）
   assert.deepEqual(advance('waiting', P({ ready: true, offer: offer() })), { ok: true, state: 'offered' });
-  assert.deepEqual(advance('offered', P({ answer: answer(), done: true })), { ok: true, state: 'done' });
-  // 中间任一步不合法 → 整条拒绝（不写半截状态）
-  assert.deepEqual(advance('waiting', P({ ready: true, answer: answer() })), { ok: false, error: 'state' });
+  // ready + answer → answered
+  assert.deepEqual(advance('waiting', P({ ready: true, answer: answer() })), { ok: true, state: 'answered' });
+  // 带 done 时 done 永远赢（它是终态）
+  assert.deepEqual(advance('waiting', P({ ready: true, done: true, files: 1 })), { ok: true, state: 'done' });
+  // cancel 优先级最高，同一条里的其它字段一律忽略
+  assert.deepEqual(advance('waiting', P({ ready: true, done: true, cancel: true })), { ok: true, state: 'canceled' });
+});
+
+test('advance：任何非终态 --cancel--> canceled；终态之后任何写入都 409', () => {
+  for (const state of ['waiting', 'ready', 'offered', 'answered']) {
+    assert.deepEqual(advance(state, P({ cancel: true })), { ok: true, state: 'canceled' }, state);
+  }
+  // 终态：done / canceled 之后任何写入（含 cancel、含合法前进）都拒绝
+  for (const state of ['done', 'canceled']) {
+    for (const patch of [P({ cancel: true }), P({ ready: true }), P({ offer: offer() }), P({ done: true })]) {
+      assert.deepEqual(advance(state, patch), { ok: false, error: 'state' }, state);
+    }
+  }
+});
+
+test('advance：cancel 优先级最高（同一条请求里带其它字段也一并忽略）', () => {
+  assert.deepEqual(advance('offered', P({ cancel: true, offer: offer(), done: true })), { ok: true, state: 'canceled' });
 });
 
 test('advance：库里脏状态按 canceled 处理（不前进，不把手机端卡死）', () => {
@@ -274,13 +293,19 @@ test('publicView：字段名与协议 §5.1 完全一致，未到阶段为 null'
   assert.deepEqual(view, { state: 'waiting', code: '482913', expiresAt: 1_765_802_400_000, offer: null, answer: null });
 });
 
-test('publicView：expires_at <= now 且非终态 → expired；终态保持原状态', () => {
+test('publicView / isExpired：只有 waiting 会过期（已连上的会话不被超时拆掉）', () => {
   const now = 1_765_802_400_000; // 正好等于 expires_at（<= 判过期）
-  assert.equal(publicView(rowOf(), now).state, 'expired');
-  assert.equal(publicView(rowOf({ state: 'offered' }), now + 1).state, 'expired');
+  assert.equal(publicView(rowOf(), now).state, 'expired');          // 二维码没人扫 → 过期
+  assert.equal(publicView(rowOf(), now - 1).state, 'waiting');
+  // 手机打开过页面（ready/offered/answered）→ 超时不作废，交给 done/canceled 与清理
+  for (const state of ['ready', 'offered', 'answered']) {
+    assert.equal(publicView(rowOf({ state }), now + 1).state, state, state);
+    assert.equal(isExpired({ expires_at: now, state }, now + 1), false, state);
+  }
   assert.equal(publicView(rowOf({ state: 'done' }), now + 1).state, 'done');
   assert.equal(publicView(rowOf({ state: 'canceled' }), now + 1).state, 'canceled');
-  assert.equal(publicView(rowOf(), now - 1).state, 'waiting');
+  // 无 state 字段（老调用点）沿用纯时间判定
+  assert.equal(isExpired({ expires_at: now }, now), true);
 });
 
 test('publicView：offer/answer 原样解出；坏 JSON 当「还没有」', () => {
