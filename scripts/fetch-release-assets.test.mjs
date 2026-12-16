@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { MAX_ASSET_BYTES, assetPlan, sha256, staleFiles, verifyAsset } from './fetch-release-assets.mjs';
+import { MAX_ASSET_BYTES, assetPlan, parseGitHubReleaseDownloadUrl, sha256, staleFiles, verifyAsset } from './fetch-release-assets.mjs';
 
 const snapshot = JSON.parse(readFileSync('src/data/verified-release.json', 'utf8'));
 const digest = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -71,4 +71,13 @@ test('staleFiles: 只留本次快照的包，旧版本清掉', () => {
   ]);
   assert.deepEqual(staleFiles(existing, existing), []);
   assert.deepEqual(staleFiles([], ['x']), []);
+});
+
+test('parseGitHubReleaseDownloadUrl: 私有仓下载地址改走 API 资产端点', () => {
+  assert.deepEqual(
+    parseGitHubReleaseDownloadUrl('https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-windows-x64.exe'),
+    { owner: 'imAiBOX', repo: 'aibox-app', tag: 'v0.1.72', name: 'AiBOX-v0.1.72-windows-x64.exe' },
+  );
+  assert.equal(parseGitHubReleaseDownloadUrl('https://aibox.im/dl/x.exe'), null);
+  assert.equal(parseGitHubReleaseDownloadUrl('https://github.com/imAiBOX/aibox-app/releases/latest'), null);
 });

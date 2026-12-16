@@ -68,20 +68,54 @@ export function verifyAsset(buf, asset) {
   return { ok: true, reason: '' };
 }
 
+/** 解析公开 Release 下载地址 → owner/repo/tag/name（私有仓要据此改走 API 资产端点）。 */
+export function parseGitHubReleaseDownloadUrl(url) {
+  const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/download\/([^/?#]+)\/([^/?#]+)$/.exec(String(url ?? ''));
+  if (!m) return null;
+  try {
+    return { owner: m[1], repo: m[2], tag: decodeURIComponent(m[3]), name: decodeURIComponent(m[4]) };
+  } catch {
+    return null;
+  }
+}
+
+async function resolvePrivateAssetUrl(url, token) {
+  // 私有仓的 `github.com/.../releases/download/...` 即使带 token 也 404；
+  // 必须走 `/repos/.../releases/assets/:id` + Accept: octet-stream（会 302 到签名地址）。
+  const parsed = parseGitHubReleaseDownloadUrl(url);
+  if (!parsed) return url;
+  const releaseUrl = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/releases/tags/${encodeURIComponent(parsed.tag)}`;
+  const res = await fetch(releaseUrl, {
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${token}`,
+      'user-agent': 'aibox-site-mirror',
+    },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} for ${parsed.owner}/${parsed.repo}@${parsed.tag}`);
+  const data = await res.json();
+  const asset = (Array.isArray(data?.assets) ? data.assets : []).find((a) => a?.name === parsed.name);
+  if (!asset?.url) throw new Error(`release asset not listed: ${parsed.name}`);
+  return asset.url;
+}
+
 async function download(url) {
   const headers = { accept: 'application/octet-stream', 'user-agent': 'aibox-site-mirror' };
-  // `aibox-app` 转私仓后，release 资产对匿名请求 404 → CI 里必须带 token（GH_TOKEN / GITHUB_TOKEN）。
+  // 源码仓为私有后，release 资产对匿名请求 404 → CI 里必须带 token（GH_TOKEN / GITHUB_TOKEN）。
   // token 只在内存里拼请求头：不落盘、不打印。
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
+  let target = url;
   if (token && /^https:\/\/(?:github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//.test(url)) {
+    target = await resolvePrivateAssetUrl(url, token);
     headers.authorization = `Bearer ${token}`;
   }
-  const res = await fetch(url, {
+  const res = await fetch(target, {
     redirect: 'follow',
     headers,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${target}`);
   return Buffer.from(await res.arrayBuffer());
 }
 
