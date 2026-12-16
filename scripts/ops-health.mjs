@@ -9,8 +9,8 @@
 //   2. 授权接口是否活着（`config-status` 必须回 ok:true；顺带报支付是否已启用）
 //   3. 统计接口是否活着（`/api/stats`，管理页和首页都用它）
 //   3b. 积分网关渠道接口是否活着（`/api/relay/channel`，挂了客户端只显示「暂未开通」）
-//   4. GitHub 最新 release 是什么、有几个资产
-//   5. **站点钉的版本 == GitHub 最新 release**（漂移 = 用户下载到旧包）
+//   4. 站点发布快照钉的是哪一版、有几个资产
+//   5. **站点钉的版本 == 自有更新清单 `/api/release`**（漂移 = 用户下载到旧包）
 //   6. **自有更新通道**（`/api/release` 活着、tag 不漂、清单里的包真能下且大小对得上）
 //   7. 后台是否还在（302 → /login 属正常）、后台配置是否齐全
 //
@@ -195,8 +195,9 @@ if (!relayProbe.ok) {
   }
 }
 
-// ── 4/5. release 与站点钉版本 ─────────────────────────────────────────────────
-const releaseProbe = await timed(() => getJson(`https://api.github.com/repos/${REPO}/releases/latest`));
+// ── 4/5. 站点发布快照（私仓后不再匿名读 GitHub Releases）────────────────────
+// 发布包是否真的存在、能不能下，统一由第 7 项的 `/api/release` + `/dl` 校验；
+// 这里只确认构建用的快照文件读得出来、资产数齐全。
 const sitePinned = (() => {
   try {
     return JSON.parse(readFileSync(join(SITE_DIR, "src/data/verified-release.json"), "utf8"));
@@ -205,33 +206,15 @@ const sitePinned = (() => {
   }
 })();
 
-if (!releaseProbe.ok) {
-  record("GitHub release", "warn", `拿不到最新 release：${releaseProbe.error.message}`);
+if (sitePinned.error) {
+  record("站点快照", "fail", `verified-release.json 读不出来：${sitePinned.error}`);
 } else {
-  const rel = releaseProbe.value;
-  const assets = Array.isArray(rel.assets) ? rel.assets : [];
-  record("GitHub release", "ok", `${rel.tag_name} · ${assets.length} 个资产 · ${rel.published_at ?? "—"}`);
-
-  if (sitePinned.error) {
-    record("站点钉版本", "fail", `verified-release.json 读不出来：${sitePinned.error}`);
-  } else if (sitePinned.tag !== rel.tag_name) {
-    record(
-      "站点钉版本",
-      "fail",
-      `漂移：站点钉 ${sitePinned.tag}，GitHub 最新 ${rel.tag_name}（用户会下载到旧包 / 升级提示对不上）`,
-    );
-  } else {
-    const pinnedNames = Object.values(sitePinned.assets ?? {}).map((a) => a?.name).filter(Boolean);
-    const liveNames = assets.map((a) => a.name);
-    const missing = pinnedNames.filter((n) => !liveNames.includes(n));
-    record(
-      "站点钉版本",
-      missing.length === 0 ? "ok" : "warn",
-      missing.length === 0
-        ? `${sitePinned.tag} 与站点一致（${pinnedNames.length} 个资产都在）`
-        : `站点写了、release 里没有：${missing.join("，")}`,
-    );
-  }
+  const pinnedAssets = Array.isArray(sitePinned.assets) ? sitePinned.assets : [];
+  record(
+    "站点快照",
+    pinnedAssets.length > 0 ? "ok" : "warn",
+    `${sitePinned.tag ?? "（无 tag）"} · ${pinnedAssets.length} 个资产 · ${sitePinned.publishedAt ?? "—"}`,
+  );
 }
 
 // ── 7. 自有更新通道（`/api/release` + `/dl`）────────────────────────────────
@@ -253,9 +236,6 @@ if (!channelProbe.ok) {
   if (assets.length === 0) problems.push("清单没有资产（客户端会报 NO_ASSET）");
   if (!sitePinned.error && manifest.tag && sitePinned.tag && manifest.tag !== sitePinned.tag) {
     problems.push(`清单报 ${manifest.tag}，站点钉 ${sitePinned.tag}（部署没跟上？）`);
-  }
-  if (releaseProbe.ok && manifest.tag && manifest.tag !== releaseProbe.value.tag_name) {
-    problems.push(`清单报 ${manifest.tag}，GitHub 是 ${releaseProbe.value.tag_name}（用户会被告知没有新版）`);
   }
 
   // 抽最小的那个包 HEAD 一次：省流量，但足以发现「清单写了、/dl 上没有」
