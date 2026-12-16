@@ -104,15 +104,14 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # 备用下载源：从已核验发布快照拉两个安装包到 public/dl/（校验 SHA-256 后才落盘）。
-      # 产物不进 git（.gitignore + prepush-scan 双保险）；失败只告警，不阻断部署。
+      # 下载包来源：从已核验发布快照拉两个安装包到 public/dl/（校验 SHA-256 后才落盘）。
+      # 产物不进 git（.gitignore + prepush-scan 双保险）。
+      # --require：快照钉的包必须全部拿到，否则这次部署缺包（客户端更新会 404）——宁可失败保留旧部署。
       - name: Fetch release assets for the on-site mirror
-        run: node scripts/fetch-release-assets.mjs
-        # 转私仓后这里要读私仓的包：加一个 aibox-app 只读 PAT 到 secrets.AIBOX_APP_READ_TOKEN。
-        # 现在是公开仓 → 空值也照常（匿名可用）；空值不会让这一步失败（脚本只在 --require 时硬失败）。
+        run: node scripts/fetch-release-assets.mjs --require
+        # 源码仓为私有，读 release 资产必须带只读 PAT（secrets.AIBOX_APP_READ_TOKEN）。
         env:
           GH_TOKEN: ${{ secrets.AIBOX_APP_READ_TOKEN }}
-        continue-on-error: true
 
       - name: Build
         run: pnpm build
