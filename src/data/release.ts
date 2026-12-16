@@ -15,7 +15,8 @@ export type ReleaseSnapshot = {
   /** 不带 `v` 的版本号（`/api/release` 契约字段；缺失时由 tag 推导） */
   version?: string;
   publishedAt: string;
-  htmlUrl: string;
+  /** 私有仓的 release 页地址，只留作快照记录，不透传到页面岛。 */
+  htmlUrl?: string;
   /** 发布说明（纯文本；`/api/release` 原样输出，客户端「更新详情」用） */
   notes?: string;
   assets: ReleaseAsset[];

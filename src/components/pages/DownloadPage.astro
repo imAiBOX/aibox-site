@@ -28,7 +28,9 @@ const winHref = winAsset?.url ?? RELEASE_URL;
 const macHref = macAsset?.url ?? RELEASE_URL;
 // githubUrl 只给 CI 拉包用，不进页面岛（私仓地址不外发）。
 const publicSnapshot = {
-  ...snapshot,
+  tag: snapshot.tag,
+  version: snapshot.version,
+  publishedAt: snapshot.publishedAt,
   assets: snapshot.assets.map(({ name, size, sha256, url }) => ({ name, size, sha256, url })),
 };
 
