@@ -31,9 +31,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Consejo: adjunta el diagnóstico',
+    diagH: 'Consejo: deja que AiBOX envíe el informe',
     diag:
-      'Si AiBOX te ofrece exportar un diagnóstico, hazlo: el archivo va sin datos secretos y nos cuenta qué vio tu equipo. Adjúntalo a tu incidencia.',
+      'Cuando AiBOX muestra un error, esa pantalla ahora tiene un botón «Enviar el informe»: ves el texto exacto antes de que nada salga de tu equipo, los datos sensibles ya van borrados y nunca se envía nada por su cuenta. Exportar el archivo de diagnóstico y adjuntarlo a mano sigue funcionando igual.',
   },
 };
 export default part;

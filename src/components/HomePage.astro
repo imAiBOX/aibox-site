@@ -90,6 +90,32 @@ const description = d.seo.home.desc;
 
   <div class="mx-auto max-w-6xl px-5"><PixelRule length={32} every={4} /></div>
 
+  <!-- ============ 「为什么不照教程自己装」============
+       访客放弃的最大原因不是「不知道有哪些 AI 工具」，而是「上次照教程装到一半卡住了」。
+       所以紧接着首屏把三处真实痛点说完，再进入目录。
+       排版：左侧标题 sticky、右侧三条编辑式条目（竖线分隔），不做三等宽卡片阵列。 -->
+  <section class="cv-lazy mx-auto max-w-6xl px-5 py-14" id="why">
+    <div class="grid gap-10 md:grid-cols-[0.9fr_1.6fr]">
+      <div class="md:sticky md:top-24 md:self-start">
+        <h2 class="h-section m-0 mb-3">{d.why.title}</h2>
+        <p class="m-0 max-w-md text-sm text-aibox-text2">{d.why.lede}</p>
+      </div>
+      <ol class="m-0 list-none p-0">
+        {d.why.cards.map((card, i) => (
+          <li class="mb-8 border-l border-aibox-line pl-6 last:mb-0">
+            <div class="mb-2 flex items-baseline gap-3">
+              <span class="font-mono text-xs text-aibox-text2">0{i + 1}</span>
+              <h3 class="m-0 font-[family-name:var(--font-display)] text-lg font-semibold text-aibox-cream">
+                {card.h}
+              </h3>
+            </div>
+            <p class="m-0 max-w-2xl text-aibox-text2">{card.p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
   <!-- ============ 分类入口（先出现）+ 推荐区（最多 8 个） ============
        结构与设计：第一次来的人往往「不知道装什么」，所以先给 17 类目入口（每类带真实数量），
        再给 8 张带推荐理由的卡片。chips 是普通 <a>（无 JS 跳目录页对应锚点），

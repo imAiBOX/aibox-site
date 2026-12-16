@@ -22,7 +22,7 @@ export type Lang = string;
 const en = {
   download: {
     title: 'Download AiBOX',
-    lede: 'One file. Double-click and it runs — nothing to install, no administrator rights, no changes to your system. First use needs one activation code (one code per device, request it from the feedback page).',
+    lede: 'One file. Double-click and it runs — nothing to install, no administrator rights, no changes to your system. The first run asks for one activation code: one code unlocks one machine, and you can request one from the feedback page.',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64-bit · portable',
@@ -79,7 +79,7 @@ const en = {
       },
       {
         q: 'Is it safe? Will it steal my API key?',
-        a: 'Your key is written straight into the app’s own config file on your own computer. It never passes through us — we do not even run a server that could see it. The installer is open source, so anyone can check.',
+        a: 'Your key is written straight into the app’s own config file on your own computer, and the app then talks to your provider directly. AiBOX never uploads it and no AiBOX server needs it — we could not read it even if we wanted to. The source is public, so anyone can check that claim.',
       },
       {
         q: 'Does it need administrator rights?',
@@ -116,11 +116,20 @@ const en = {
       },
       {
         q: 'How much does it cost?',
-        a: 'The download is free, but unlocking it on a machine takes one activation code (one code per device — request it from the feedback page). No subscription: you only pay the model provider behind your own API key, and nothing at all on the local Ollama path. The source is public.',
+        a: 'The download is free, but unlocking it on a machine takes one activation code (one code per device — request it from the feedback page). No subscription and nothing to renew: you only pay the model provider behind your own API key, and nothing at all on the local Ollama path. The source is public.',
+      },
+      {
+        q: 'Can I use the same code on a second computer?',
+        a: 'One code unlocks one machine. If you move to a new PC, write to us through the feedback page and we move the code over — you do not buy a second one for yourself.',
+        link: { href: '/feedback/', label: 'Ask us to move it' },
+      },
+      {
+        q: 'How do I get a file from my phone onto the PC?',
+        a: 'Open Settings → Phone inside AiBOX (0.1.69 and later) and it shows a QR code. Scan it with the phone camera, open cryptokey.im in the phone browser, and the two pair over your own Wi-Fi — the file goes straight from the phone to the PC and is never uploaded to us.',
       },
       {
         q: 'Something went wrong — what now?',
-        a: 'Export the diagnostics from AiBOX (they are scrubbed of secrets) and open an issue, or just email us. A human reads these.',
+        a: 'When AiBOX shows an error, press “send report” on that screen: you see what will be sent first, and it is already scrubbed of secrets. You can also export the diagnostics file and open an issue, or just email us. A human reads these.',
         link: { href: '/feedback/', label: 'How to report a problem' },
       },
     ],
@@ -128,22 +137,26 @@ const en = {
 
   about: {
     title: 'About AiBOX',
-    lede: 'AiBOX (中文名：智能盒子) installs desktop AI tools for people who just want them to work.',
+    lede: 'AiBOX (中文名：智能盒子) installs desktop AI tools for people who want them to work — and it does not call it done until they do.',
     blocks: [
       {
         h: 'What it is',
-        p: 'A small portable program for Windows and macOS. You pick an app from the catalog, AiBOX checks your machine, installs what is missing in order, fills in your API key, and then proves the app actually answers. If something is in the way, it clears it — in plain language, one step at a time.',
+        p: 'A small portable program for Windows and macOS. You pick an app from the catalog, AiBOX reads your machine, installs what is missing in order, writes your API key into the app, and then sends a real request to prove the app answers. If something is in the way, it clears it — in plain language, one step at a time.',
+      },
+      {
+        h: 'What it does today',
+        p: 'Installs 40+ desktop AI apps from a catalog whose downloads and checksums are verified on every release. One activation code per machine — no account, no subscription, nothing to renew. A message centre for announcements and support notes. Phone-to-PC file transfer over your own Wi-Fi. One-click problem reports. Its own update channel, so you are never stuck on an old build because a download source is slow.',
       },
       {
         h: 'What it is not',
-        p: 'AiBOX is not a store, not a cloud service, and not an assistant that chats with you. It is a toolbox: it gets your tools installed and working, then gets out of the way.',
+        p: 'AiBOX is not a store, not a cloud service, and not a chat app. It is a toolbox: it gets your tools installed and working, then gets out of the way.',
       },
       {
         h: 'Independent by design',
         p: 'Aibox is an independent community project and is not affiliated with the official apps listed in the catalog. Their names and trademarks belong to their respective owners. We just install them.',
       },
       {
-        h: 'Open source',
+        h: 'Source is public',
         p: 'The installer, this website and the app catalog data all live in public GitHub repositories under the imAiBOX organization. Read the code, audit the checksums, open a pull request.',
       },
     ],
@@ -167,7 +180,7 @@ const en = {
       },
       {
         h: 'The download page',
-        p: 'The version and checksum shown on the download page are fetched anonymously from GitHub’s public API, with a 5-minute local cache. GitHub sees a normal public API request; we see nothing.',
+        p: 'The version and checksum on the download page are fetched from GitHub’s public API through a small proxy of ours, which caches them for a few minutes and keeps no record of who asked. GitHub sees an ordinary public API request; we keep no per-visitor record either way.',
       },
       {
         h: 'Logs and diagnostics',
@@ -185,11 +198,12 @@ const en = {
   docs: {
     title: 'How to use AiBOX',
     description:
-      'Pick an app, let AiBOX download and verify it, and start using it. Guides for every app are here.',
-    stepsTitle: 'Three steps',
-    step1: 'Open AiBOX and pick the app you want from the list.',
-    step2: 'Click Start install. AiBOX downloads the file and checks it is exactly what it should be.',
-    step3: 'Open the installed app and follow its own setup guide.',
+      'Activate it once, pick an app, let AiBOX download and verify it, and start using it. Guides for every app are here.',
+    stepsTitle: 'Four steps',
+    step1: 'Open AiBOX and paste your activation code. One code unlocks one machine — request it from the feedback page.',
+    step2: 'Pick the app you want from the catalog.',
+    step3: 'Click Start install. AiBOX downloads the file, checks it is exactly what it should be, and installs what is missing in the right order.',
+    step4: 'Open the installed app and follow its own setup guide — the key is already written where it belongs.',
     appsTitle: 'App guides',
     appsDesc: 'Every app has its own page with a step-by-step tutorial.',
     guidesTitle: 'Common questions',
@@ -224,8 +238,8 @@ const en = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Tip: attach diagnostics',
-    diag: 'If AiBOX offers to export diagnostics, do it — the file has secrets scrubbed out and tells us what your machine saw. Attach it to your issue.',
+    diagH: 'Tip: let AiBOX send it for you',
+    diag: 'When AiBOX shows an error, that screen now has a “send report” button. You see the exact text before anything leaves your machine, secrets are already scrubbed, and nothing is ever sent on its own. Exporting the diagnostics file and attaching it by hand still works too.',
   },
 
   smartscreen: {
@@ -811,7 +825,7 @@ export type PagesPartial = DeepPartial<PagesDict>;
 const zh: PagesDict = {
   download: {
     title: '下载 AiBOX',
-    lede: '一个文件，双击就用——不用安装、不要管理员权限、不改你的系统。首次使用需要一组激活码（一组码一台设备，可在反馈页申请）。',
+    lede: '一个文件，双击就用——不用安装、不要管理员权限、不改你的系统。首次打开需要一组激活码：一组码解锁一台电脑，可在反馈页申请。',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 位 · 绿色免安装',
@@ -868,7 +882,7 @@ const zh: PagesDict = {
       },
       {
         q: '安全吗？会不会偷我的 key？',
-        a: '你的 key 只写进你自己电脑上那个应用自己的配置文件里，不经过我们——我们连能收到它的服务器都没有。安装器是开源的，谁都能查。',
+        a: '你的 key 只写进你自己电脑上那个应用自己的配置文件里，之后是应用直接跟服务商通信。AiBOX 从不上传它，也不需要它——就算想看也看不到。源代码是公开的，这句话谁都能核对。',
       },
       {
         q: '需要管理员权限吗？',
@@ -905,11 +919,20 @@ const zh: PagesDict = {
       },
       {
         q: '收费吗？',
-        a: '下载免费，但要在一台机器上安装使用需要一组激活码（一组码解锁一台设备，可通过反馈页申请）。不收订阅费：你只付自己那家模型服务商的 key 钱，走本地 Ollama 则一分不花。源代码公开。',
+        a: '下载免费，但要在一台机器上安装使用需要一组激活码（一组码解锁一台设备，可通过反馈页申请）。不收订阅费、也没有要续期的东西：你只付自己那家模型服务商的 key 钱，走本地 Ollama 则一分不花。源代码公开。',
+      },
+      {
+        q: '同一组码能用在第二台电脑上吗？',
+        a: '一组码解锁一台机器。换新电脑时，从反馈页联系我们，我们把码给你迁过去——不用为自己再买一组。',
+        link: { href: '/feedback/', label: '联系我们迁移' },
+      },
+      {
+        q: '手机里的文件怎么传到电脑上？',
+        a: '在 AiBOX 里打开「设置 › 手机」（0.1.69 及以后版本），会出现一个二维码。用手机相机扫码，在手机浏览器里打开 cryptokey.im，两台设备就在你自己的 Wi-Fi 内配对了——文件从手机直接进电脑，不会上传到我们这里。',
       },
       {
         q: '出问题了怎么办？',
-        a: '用 AiBOX 导出诊断（里面的敏感信息会抹掉），然后开个 issue，或者直接发邮件——这些都有人看。',
+        a: '出错时，直接在报错界面点「一键上报」：发什么先摊给你看，敏感信息已经抹掉。也可以导出诊断文件再开 issue，或者直接发邮件——这些都有人看。',
         link: { href: '/feedback/', label: '反馈方式' },
       },
     ],
@@ -917,22 +940,26 @@ const zh: PagesDict = {
 
   about: {
     title: '关于 AiBOX',
-    lede: 'AiBOX（中文名：智能盒子）——给只想「装好能用」的人做的桌面 AI 工具安装助手。',
+    lede: 'AiBOX（中文名：智能盒子）——给只想「装好能用」的人做的桌面 AI 工具安装助手；在应用真的能用之前，它不会说「装完了」。',
     blocks: [
       {
         h: '它是什么',
-        p: '一个 Windows 和 macOS 都能跑的小巧绿色程序。你从目录里挑一个应用，AiBOX 先体检你的电脑，再按序把缺的东西装好、帮你填好 key，最后真实验证它能回话。挡路的东西它来清——全程人话，一步一步。',
+        p: '一个 Windows 和 macOS 都能跑的小巧绿色程序。你从目录里挑一个应用，AiBOX 先读你的机器，按序把缺的东西装好、把你的 key 写进应用里，再真的发一次请求，验证它能回话。挡路的东西它来清——全程人话，一步一步。',
+      },
+      {
+        h: '它现在能做什么',
+        p: '从目录安装 40+ 个桌面 AI 应用，每个版本的安装包与校验值都核过。一组激活码解锁一台机器：不注册账号、不收订阅费，也没有要续期的东西。消息中心收公告与支持说明；手机和电脑可在同一个 Wi-Fi 内直接互传文件；出错一键上报。还有自己的更新通道，不会因为某个下载源慢就卡在旧版本上。',
       },
       {
         h: '它不是什么',
-        p: 'AiBOX 不是商店、不是云服务、也不是陪你聊天的助手。它是个工具箱：把你的工具装好、能用，然后就退到一边。',
+        p: 'AiBOX 不是商店、不是云服务、也不是聊天软件。它是个工具箱：把你的工具装好、能用，然后就退到一边。',
       },
       {
         h: '独立项目',
         p: 'Aibox 是独立社区项目，与所列应用官方无隶属关系。它们的名字与商标归各自所有者所有，我们只是负责把它们装好。',
       },
       {
-        h: '开源',
+        h: '源代码公开',
         p: '安装器、这个网站、应用目录数据，全在 GitHub imAiBOX 组织下的公开仓库里。代码可读、校验值可查、欢迎提 PR。',
       },
     ],
@@ -973,11 +1000,12 @@ const zh: PagesDict = {
 
   docs: {
     title: 'AiBOX 使用教程',
-    description: '挑一个应用，让 AiBOX 下载并校验它，然后直接用起来。每个应用的教程都在这里。',
-    stepsTitle: '三步就好',
-    step1: '打开 AiBOX，在列表里挑一个你需要的应用。',
-    step2: '点「开始安装」。AiBOX 会把安装包下载下来，并核对它确实是完整的那个文件。',
-    step3: '打开装好的应用，照着它自己的引导做一次设置。',
+    description: '激活一次、挑一个应用、让 AiBOX 下载并校验它，然后直接用起来。每个应用的教程都在这里。',
+    stepsTitle: '四步就好',
+    step1: '打开 AiBOX，填入激活码。一组码解锁一台机器——可在反馈页申请。',
+    step2: '在列表里挑一个你需要的应用。',
+    step3: '点「开始安装」。AiBOX 会把安装包下载下来、核对它确实是完整的那个文件，再按正确顺序补齐缺的东西。',
+    step4: '打开装好的应用，照着它自己的引导做一次设置——key 已经写在它该在的位置了。',
     appsTitle: '各应用教程',
     appsDesc: '每个应用都有单独的页面，写着一步步怎么用。',
     guidesTitle: '常见问题',
@@ -1012,8 +1040,8 @@ const zh: PagesDict = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: '小提示：附上诊断',
-    diag: 'AiBOX 提示导出诊断时，导出来——文件里的敏感信息会抹掉，里面是你机器上真实发生的事。把它附到 issue 里。',
+    diagH: '小提示：让 AiBOX 自己把问题发出来',
+    diag: '出错时，那个报错界面现在有「一键上报」按钮：发之前会把要发的全文摊给你看，敏感内容已经抹掉，平时不会自动发。想手动导诊断文件、再贴到 issue 里，也照样可以。',
   },
 
   smartscreen: {

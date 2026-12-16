@@ -48,20 +48,43 @@ const en = {
   },
   hero: {
     title: 'Installed until it works.',
-    lede: 'AiBOX installs desktop tools for you — from a fresh PC to a real model reply. No terminal, no admin rights, no guessing what to type next.',
+    lede: 'Most AI tools hand you a tutorial written for someone who already lives in a terminal. AiBOX does that part: it reads the machine, installs what is missing in order, writes in your key — and keeps going until the app really answers.',
     cta: 'Download AiBOX',
-    ctaHint: 'Windows · macOS · portable, nothing to install',
+    ctaHint: 'Windows 10/11 · macOS 12+ · portable, no admin rights, no sign-up',
     secondary: 'Browse the app catalog',
     logoAlt: 'AiBOX.im logo — pixel robot face above the AiBOX.im wordmark',
   },
   steps: {
-    title: 'Three steps. That is all.',
+    title: 'Four steps. That is all.',
     items: [
       { t: 'Download AiBOX', d: 'One portable file per platform. Double-click it and it runs — no installer, no admin prompt.' },
+      {
+        t: 'Unlock it once',
+        d: 'One activation code unlocks one machine. Paste it in once: no account, no subscription, nothing to renew later.',
+      },
       { t: 'Pick an app', d: 'Choose from the catalog. AiBOX checks what your machine already has before touching anything.' },
-      { t: 'Follow the clicks', d: 'It installs in order, fills in your API key, and verifies the app really answers.' },
+      { t: 'Follow the clicks', d: 'It installs in order, fills in your API key, and does not call it done until the app really answers.' },
     ],
     done: 'done',
+  },
+  // 首页「为什么不照教程自己装」：痛点 → 我们怎么做（左标题 + 右三条，编辑式排版，不做三等宽卡片）
+  why: {
+    title: 'Why not just follow the tutorial?',
+    lede: 'Because every tutorial is written for a machine that is already set up. These are the three places people actually get stuck — and what AiBOX does instead.',
+    cards: [
+      {
+        h: 'Tutorials assume the machine is ready',
+        p: 'Which runtime, which version, which path, which variable — and what if an old one is already installed? AiBOX reads the machine first, works out the gap and installs only that. The Node, Python and Git you already use stay exactly as they are.',
+      },
+      {
+        h: 'A green checkmark is not a working app',
+        p: 'AiBOX sends a real request through the app it just configured, and only then calls it finished. If nothing comes back, it names the step that failed — in plain words, not in a log file you have to read.',
+      },
+      {
+        h: 'When it does break, the report is one click',
+        p: 'Version, step, error code — you see the full text before anything is sent, and we get numbers instead of “it doesn’t work”. A human reads it, and the fix ships in the next build.',
+      },
+    ],
   },
   catalog: {
     title: 'App catalog',
@@ -116,8 +139,8 @@ const en = {
     },
   },
   footer: {
-    note: 'Static site, no backend, no cookies.',
-    copy: '© 2026 AiBOX.im · data from GitHub, served as static HTML.',
+    note: 'No account needed. No tracking cookies.',
+    copy: '© 2026 AiBOX.im · catalog data from GitHub, pages built as static HTML.',
     // 独立声明：页脚必须标注
     independent:
       'Aibox is an independent community project and is not affiliated with the official apps listed.',
@@ -147,7 +170,7 @@ const en = {
   seo: {
     home: {
       title: 'AiBOX - Installed until it works | aibox.im',
-      desc: 'AiBOX installs desktop AI tools for you: checks your PC, installs in order, writes your API key and proves it works. Portable, no admin rights.',
+      desc: 'AiBOX installs desktop AI tools for you: it checks your PC, installs what is missing in order, writes your API key, and proves the app answers before it calls it done. Portable, no admin rights.',
     },
     apps: {
       title: 'App catalog - AI tools AiBOX can install for you | aibox.im',
@@ -177,7 +200,7 @@ const en = {
     },
     about: {
       title: 'About AiBOX - an independent community project | aibox.im',
-      desc: 'What AiBOX is and is not: an independent, open-source, portable installer that gets desktop AI tools actually working.',
+      desc: 'What AiBOX is and is not: an independent, community-built portable installer — with public source — that gets desktop AI tools actually working.',
     },
     feedback: {
       title: 'Feedback - GitHub issues and email | aibox.im',
@@ -246,20 +269,42 @@ const zh: DeepPartial<Dict> = {
   },
   hero: {
     title: '装到能用为止。',
-    lede: 'AiBOX 帮你把桌面工具真正装好——从一台新电脑到模型回复第一条消息。不开终端、不要管理员权限、不用猜下一步该敲什么。',
+    lede: '大多数 AI 工具的教程，是写给已经在用终端的人看的。AiBOX 把这一段替你做完：先读你的机器，按顺序补上缺的东西，写进你的 key——直到应用真的回上话，才算装完。',
     cta: '下载 AiBOX',
-    ctaHint: 'Windows · macOS · 绿色免安装',
+    ctaHint: 'Windows 10/11 · macOS 12+ · 绿色免安装，不要管理员权限，不用注册',
     secondary: '先逛逛应用目录',
     logoAlt: 'AiBOX.im 标志——像素方块脸在上、AiBOX.im 字标在下',
   },
   steps: {
-    title: '一共三步。',
+    title: '一共四步。',
     items: [
       { t: '下载 AiBOX', d: '每个平台一个便携文件，双击即用——没有安装器，也不弹管理员权限。' },
+      {
+        t: '激活一次',
+        d: '一组激活码解锁一台电脑。填一次就记住：不用注册账号、没有订阅，之后也不用再操心。',
+      },
       { t: '选一个应用', d: '从目录里挑一个。AiBOX 先体检本机已有环境，再决定装什么。' },
-      { t: '跟着点下去', d: '按序自动安装、帮你填好 key，最后真实验证它能用。' },
+      { t: '跟着点下去', d: '按序自动安装、帮你填好 key，最后真的发一次请求，验证它能用。' },
     ],
     done: '完成',
+  },
+  why: {
+    title: '为什么不照教程自己装？',
+    lede: '因为教程都默认你的电脑已经就绪。真正卡住新手的，几乎总是这三处——AiBOX 直接替你绕过去。',
+    cards: [
+      {
+        h: '教程默认机器已经就绪',
+        p: '哪个运行时、哪个版本、装到哪、环境变量怎么填——已经装过一个旧版本又怎么办？AiBOX 先读机器再动手，只补缺的那一块；你原来的 Node、Python、Git 一点不动。',
+      },
+      {
+        h: '绿勾不等于真能用',
+        p: 'AiBOX 会在刚配好的应用里真的发一次请求，回来了才算装完。没回来，它就直说是哪一步卡住——用人话，不是让你自己去读日志。',
+      },
+      {
+        h: '真出问题时，上报只要一次点击',
+        p: '版本、步骤、错误码：发之前把全文摊给你看，我们拿到的是一组数字，而不是一句「装不上」。有人真的会看，修好就进下一个版本。',
+      },
+    ],
   },
   catalog: {
     title: '应用目录',
@@ -314,8 +359,8 @@ const zh: DeepPartial<Dict> = {
     },
   },
   footer: {
-    note: '纯静态站，无后端、无 Cookie。',
-    copy: '© 2026 AiBOX.im · 数据来自 GitHub，纯静态 HTML 输出。',
+    note: '不需要账号，不设追踪 Cookie。',
+    copy: '© 2026 AiBOX.im · 目录数据来自 GitHub，页面静态生成。',
     // 独立声明：页脚必须标注
     independent: 'Aibox 是独立社区项目，与所列应用官方无隶属关系。',
     github: 'GitHub',
@@ -338,7 +383,7 @@ const zh: DeepPartial<Dict> = {
   seo: {
     home: {
       title: 'AiBOX 智能盒子 - 装到能用为止 | aibox.im',
-      desc: 'AiBOX 帮完全小白把桌面 AI 工具真正装好：自动体检、按序安装、填好 key、验证能用。绿色免安装，Windows / macOS。',
+      desc: 'AiBOX 帮完全小白把桌面 AI 工具真正装好：自动体检、按序安装、填好 key，再真的发一次请求验证能用才算装完。绿色免安装，Windows / macOS。',
     },
     apps: {
       title: '应用目录 - AiBOX 能帮你装的 AI 工具 | aibox.im',
@@ -368,7 +413,7 @@ const zh: DeepPartial<Dict> = {
     },
     about: {
       title: '关于 AiBOX - 独立社区项目 | aibox.im',
-      desc: 'AiBOX（智能盒子）是什么、不是什么：独立社区项目、开源、免安装，帮小白把桌面 AI 工具真正装好。',
+      desc: 'AiBOX（智能盒子）是什么、不是什么：独立社区项目、源代码公开、免安装，帮小白把桌面 AI 工具真正装好。',
     },
     feedback: {
       title: '反馈 - GitHub Issues 与邮箱 | aibox.im',

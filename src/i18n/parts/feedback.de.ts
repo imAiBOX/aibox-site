@@ -32,9 +32,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Tipp: Diagnose anhängen',
+    diagH: 'Tipp: Lassen Sie AiBOX den Bericht senden',
     diag:
-      'Wenn AiBOX anbietet, eine Diagnose zu exportieren, tun Sie das – in der Datei sind Geheimnisse unkenntlich gemacht, und wir sehen, was Ihr Rechner erlebt hat. Hängen Sie sie an Ihr Issue.',
+      'Wenn AiBOX einen Fehler anzeigt, hat dieser Bildschirm jetzt eine Schaltfläche „Bericht senden“: Sie sehen den genauen Text, bevor irgendetwas Ihren Rechner verlässt, Geheimnisse sind bereits daraus entfernt, und von allein wird nie etwas gesendet. Die Diagnosedatei exportieren und von Hand anhängen geht weiterhin.',
   },
 };
 export default part;

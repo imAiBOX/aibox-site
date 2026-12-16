@@ -31,9 +31,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'İpucu: tanılama dosyasını ekleyin',
+    diagH: 'İpucu: gönderme işini AiBOX’a bırakın',
     diag:
-      'AiBOX tanılama dışa aktarmayı önerirse yapın — dosyada gizli bilgiler temizlenir ve bilgisayarınızın ne gördüğünü gösterir. Issue\'nunuza ekleyin.',
+      'AiBOX bir hata gösterdiğinde, o ekranda artık “tek tıkla sorun bildir” düğmesi var. Makinenizden bir şey çıkmadan önce gönderilecek metnin tamamını görürsünüz, hassas bilgiler önceden ayıklanmıştır ve hiçbir şey kendiliğinden gönderilmez. Tanılama dosyasını kendiniz dışa aktarıp elle eklemek de hâlâ mümkün.',
   },
 };
 export default part;

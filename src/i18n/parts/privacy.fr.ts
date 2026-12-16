@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'La page de téléchargement',
-        p: 'La version et l’empreinte affichées sur la page de téléchargement sont demandées anonymement à l’API publique de GitHub par votre navigateur, avec un cache local de 5 minutes. GitHub voit une requête publique ordinaire ; nous, nous ne voyons rien.',
+        p: 'La version et l’empreinte affichées sur la page de téléchargement sont récupérées auprès de l’API publique de GitHub par un petit relais maison, qui les garde quelques minutes en cache et ne note pas qui les a demandées. GitHub voit une requête publique ordinaire ; de notre côté, nous ne gardons aucun registre des visiteurs.',
       },
       {
         h: 'Journaux et diagnostics',

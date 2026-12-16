@@ -31,9 +31,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Dica: anexe o diagnóstico',
+    diagH: 'Dica: deixe o AiBOX enviar por você',
     diag:
-      'Se o AiBOX oferecer exportar um diagnóstico, aceite — o arquivo sai sem dados sensíveis e mostra o que a sua máquina viu. Anexe na sua issue.',
+      'Quando o AiBOX mostra um erro, aquela tela agora tem um botão “enviar relato”. Você vê o texto exato antes de qualquer coisa sair da sua máquina, os dados sensíveis já foram apagados e nada é enviado sozinho. Exportar o arquivo de diagnóstico e anexar à mão continua funcionando.',
   },
 };
 export default part;

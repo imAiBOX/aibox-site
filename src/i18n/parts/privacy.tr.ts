@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'İndirme sayfası',
-        p: 'İndirme sayfasında görünen sürüm ve sağlama değeri, tarayıcınız tarafından GitHub’ın genel API’sinden anonim olarak alınır ve 5 dakika yerel olarak önbelleklenir. GitHub bunu sıradan bir genel istek olarak görür; biz hiçbir şey görmeyiz.',
+        p: 'İndirme sayfasında görünen sürüm ve sağlama değeri, küçük bir proxy sunucumuz aracılığıyla GitHub’ın genel API’sinden alınır; bu sunucu onları birkaç dakika önbelleğe alır ve kimin sorduğunu kaydetmez. GitHub bunu sıradan bir genel API isteği olarak görür; biz de hiçbir şekilde ziyaretçi kaydı tutmayız.',
       },
       {
         h: 'Kayıtlar ve tanılama',

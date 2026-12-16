@@ -17,18 +17,22 @@ const dictDe = {
   },
   hero: {
     title: 'Wir richten ein, bis es läuft.',
-    lede: 'AiBOX übernimmt die Installation Ihrer Desktop-Werkzeuge. Vom frischen Rechner bis zur ersten Antwort des Modells. Ohne Terminal, ohne Administratorrechte und ohne Rätselraten, was als Nächstes zu tippen ist.',
+    lede: 'Die meisten KI-Werkzeuge geben Ihnen eine Anleitung, die für jemanden geschrieben ist, der ohnehin schon im Terminal lebt. AiBOX übernimmt diesen Teil: Es liest den Rechner, installiert der Reihe nach, was fehlt, trägt Ihren Schlüssel ein – und hört nicht auf, bis die App wirklich antwortet.',
     cta: 'AiBOX herunterladen',
-    ctaHint: 'Windows · macOS · portabel, ohne Installation',
+    ctaHint: 'Windows 10/11 · macOS 12+ · portabel, keine Administratorrechte, ohne Registrierung',
     secondary: 'App-Katalog ansehen',
     logoAlt: 'Logo von AiBOX.im – pixeliges Robotergesicht über dem Schriftzug AiBOX.im',
   },
   steps: {
-    title: 'Drei Schritte. Mehr nicht.',
+    title: 'Vier Schritte. Mehr nicht.',
     items: [
       {
         t: 'AiBOX herunterladen',
         d: 'Eine portable Datei pro Plattform. Doppelklick, und es läuft. Kein Installer, keine Administratorabfrage.',
+      },
+      {
+        t: 'Einmal freischalten',
+        d: 'Ein Aktivierungscode schaltet einen Rechner frei. Einmal eingegeben: kein Konto, kein Abo, nichts, was später verlängert werden muss.',
       },
       {
         t: 'App auswählen',
@@ -36,10 +40,29 @@ const dictDe = {
       },
       {
         t: 'Der Anleitung folgen',
-        d: 'Der Reihe nach installieren, den API-Schlüssel einrichten und prüfen, ob die App wirklich antwortet.',
+        d: 'Es installiert der Reihe nach, trägt Ihren API-Schlüssel ein und gilt erst als fertig, wenn die App wirklich antwortet.',
       },
     ],
     done: 'Fertig',
+  },
+  // Warum nicht einfach der Anleitung folgen: der Stolperstein → was AiBOX stattdessen tut
+  why: {
+    title: 'Warum nicht einfach der Anleitung folgen?',
+    lede: 'Weil jede Anleitung für einen Rechner geschrieben ist, der schon eingerichtet ist. An diesen drei Stellen bleiben Leute tatsächlich hängen – und das tut AiBOX stattdessen.',
+    cards: [
+      {
+        h: 'Anleitungen setzen einen fertigen Rechner voraus',
+        p: 'Welche Laufzeitumgebung, welche Version, welcher Pfad, welche Variable – und was, wenn schon eine alte Version installiert ist? AiBOX liest zuerst den Rechner, findet die Lücke und installiert nur die. Ihr vorhandenes Node, Python und Git bleibt genau, wie es ist.',
+      },
+      {
+        h: 'Ein grüner Haken heißt nicht, dass die App läuft',
+        p: 'AiBOX schickt eine echte Anfrage durch die App, die es gerade eingerichtet hat, und erst dann gilt sie als fertig. Kommt nichts zurück, benennt es den Schritt, an dem es gescheitert ist – in klaren Worten, nicht in einer Logdatei, die Sie selbst lesen müssen.',
+      },
+      {
+        h: 'Wenn es doch klemmt, geht der Bericht mit einem Klick raus',
+        p: 'Version, Schritt, Fehlercode: Sie sehen den ganzen Text, bevor etwas gesendet wird, und wir bekommen Zahlen statt „es geht nicht“. Das liest ein Mensch, und die Korrektur kommt mit dem nächsten Build.',
+      },
+    ],
   },
   catalog: {
     title: 'App-Katalog',
@@ -92,8 +115,8 @@ const dictDe = {
     },
   },
   footer: {
-    note: 'Statische Seite. Kein Backend, keine Cookies.',
-    copy: '© 2026 AiBOX.im · Daten von GitHub, ausgeliefert als statisches HTML.',
+    note: 'Kein Konto nötig. Keine Tracking-Cookies.',
+    copy: '© 2026 AiBOX.im · Katalogdaten von GitHub, Seiten als statisches HTML erzeugt.',
     independent: 'Aibox ist ein unabhängiges Community-Projekt und steht in keiner Verbindung zu den offiziellen Anbietern der aufgeführten Apps.',
     github: 'GitHub',
     linksTitle: 'Seiten',
@@ -145,7 +168,7 @@ const dictDe = {
     },
     about: {
       title: 'Über AiBOX – ein unabhängiges Community-Projekt | aibox.im',
-      desc: 'Was AiBOX ist und was nicht: ein unabhängiger, quelloffener portabler Installer, der Desktop-KI-Werkzeuge wirklich zum Laufen bringt.',
+      desc: 'Was AiBOX ist und was nicht: ein unabhängiges Community-Projekt, portabel, mit öffentlichem Quellcode – und es bringt Desktop-KI-Werkzeuge wirklich zum Laufen.',
     },
     feedback: {
       title: 'Rückmeldung – GitHub Issues und E-Mail | aibox.im',

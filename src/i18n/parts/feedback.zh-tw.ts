@@ -24,8 +24,8 @@ const part: Pick<PagesPartial, 'feedback'> = {
       },
       { h: '電子郵件', p: '不適合開 Issue 的事——詢問、合作、媒體——寄到我們的信箱，會有真人看。', cta: 'hi@aibox.im', href: 'mailto:hi@aibox.im' },
     ],
-    diagH: '小提示：附上診斷資訊',
-    diag: 'AiBOX 提示可以匯出診斷時，就匯出——檔案裡的敏感資訊會先抹掉，內容是你電腦上實際發生的事。把它附到 Issue 裡。',
+    diagH: '小技巧：讓 AiBOX 自己把問題發出來',
+    diag: '出錯時，那個報錯畫面現在有「一鍵回報」按鈕：送出之前會把要送出的全文攤給你看，敏感內容已經抹掉，平常不會自己送出。想手動匯出診斷檔案、再貼到 Issue 裡，也照樣可以。',
   },
 };
 export default part;

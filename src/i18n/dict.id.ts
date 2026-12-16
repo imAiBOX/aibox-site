@@ -17,18 +17,22 @@ const dictId = {
   },
   hero: {
     title: 'Dipasang sampai benar-benar jalan.',
-    lede: 'AiBOX memasang alat desktop untuk Anda — dari PC yang baru menyala sampai balasan model yang nyata. Tanpa terminal, tanpa hak admin, tanpa perlu menebak apa yang harus diketik.',
+    lede: 'Hampir semua alat AI hanya memberi Anda tutorial yang ditulis untuk orang yang sudah terbiasa dengan terminal. AiBOX mengerjakan bagian itu: ia membaca komputer Anda, memasang yang kurang sesuai urutan, menuliskan kunci API Anda — dan terus jalan sampai aplikasinya benar-benar menjawab.',
     cta: 'Unduh AiBOX',
-    ctaHint: 'Windows · macOS · portabel, tanpa perlu memasang',
+    ctaHint: 'Windows 10/11 · macOS 12+ · portabel, tanpa hak admin, tanpa perlu mendaftar',
     secondary: 'Jelajahi katalog aplikasi',
     logoAlt: 'Logo AiBOX.im — wajah robot piksel di atas kata AiBOX.im',
   },
   steps: {
-    title: 'Tiga langkah. Selesai.',
+    title: 'Empat langkah. Itu saja.',
     items: [
       {
         t: 'Unduh AiBOX',
         d: 'Satu berkas portabel per platform. Klik dua kali dan langsung jalan — tanpa penginstal, tanpa permintaan izin admin.',
+      },
+      {
+        t: 'Buka sekali',
+        d: 'Satu kode aktivasi membuka satu komputer. Tempel sekali saja: tanpa akun, tanpa langganan, tidak ada yang perlu diperpanjang nanti.',
       },
       {
         t: 'Pilih aplikasi',
@@ -36,10 +40,29 @@ const dictId = {
       },
       {
         t: 'Ikuti petunjuknya',
-        d: 'Dipasang berurutan, API key Anda diisi, dan aplikasinya dipastikan benar-benar menjawab.',
+        d: 'Dipasang berurutan, API key Anda diisi, dan baru dianggap selesai setelah aplikasinya benar-benar menjawab.',
       },
     ],
     done: 'selesai',
+  },
+  // Kenapa tidak mengikuti tutorial saja: tiga tempat orang benar-benar tersangkut
+  why: {
+    title: 'Kenapa tidak ikuti saja tutorialnya?',
+    lede: 'Karena setiap tutorial ditulis untuk komputer yang sudah siap. Ada tiga tempat orang benar-benar tersangkut — dan ini yang AiBOX lakukan sebagai gantinya.',
+    cards: [
+      {
+        h: 'Tutorial menganggap komputer sudah siap',
+        p: 'Runtime mana, versi mana, di folder mana, variabel mana — dan bagaimana kalau versi lama sudah terpasang? AiBOX membaca komputer dulu, mencari tahu apa yang kurang, lalu memasang hanya itu. Node, Python, dan Git yang sudah Anda pakai tetap seperti apa adanya.',
+      },
+      {
+        h: 'Centang hijau bukan berarti aplikasinya jalan',
+        p: 'AiBOX mengirim permintaan sungguhan lewat aplikasi yang baru ia atur, dan baru setelah itu menyebutnya selesai. Kalau tidak ada balasan, ia menyebut langkah mana yang gagal — dengan kata sehari-hari, bukan di berkas log yang harus Anda baca sendiri.',
+      },
+      {
+        h: 'Kalau memang rusak, laporannya sekali klik',
+        p: 'Versi, langkah, kode galat — Anda melihat seluruh isinya sebelum apa pun dikirim, dan kami menerima angka, bukan “tidak jalan”. Ada orang yang membacanya, dan perbaikannya ikut di versi berikutnya.',
+      },
+    ],
   },
   catalog: {
     title: 'Katalog aplikasi',
@@ -92,8 +115,8 @@ const dictId = {
     },
   },
   footer: {
-    note: 'Situs statis, tanpa backend, tanpa cookie.',
-    copy: '© 2026 AiBOX.im · data dari GitHub, disajikan sebagai HTML statis.',
+    note: 'Tidak perlu akun. Tanpa cookie pelacak.',
+    copy: '© 2026 AiBOX.im · data katalog dari GitHub, halaman dibuat sebagai HTML statis.',
     independent: 'Aibox adalah proyek komunitas independen dan tidak berafiliasi dengan aplikasi resmi yang terdaftar.',
     github: 'GitHub',
     linksTitle: 'Halaman',
@@ -145,7 +168,7 @@ const dictId = {
     },
     about: {
       title: 'Tentang AiBOX - proyek komunitas independen | aibox.im',
-      desc: 'Apa itu AiBOX dan apa yang bukan: penginstal portabel yang independen dan bersumber terbuka, yang membuat alat AI desktop benar-benar berfungsi.',
+      desc: 'Apa itu AiBOX dan apa yang bukan: proyek komunitas independen, portabel, dengan kode sumber yang bisa dibaca siapa saja — dan alat AI desktop benar-benar berjalan.',
     },
     feedback: {
       title: 'Masukan - issue GitHub dan email | aibox.im',

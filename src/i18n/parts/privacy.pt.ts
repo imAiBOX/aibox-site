@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'A página de download',
-        p: 'A versão e o checksum mostrados na página de download são buscados pelo navegador de forma anônima na API pública do GitHub, com cache local de 5 minutos. O GitHub vê uma requisição pública comum; nós não vemos nada.',
+        p: 'A versão e o checksum que aparecem na página de download são buscados na API pública do GitHub por meio de um pequeno intermediário nosso, que guarda esses dados em cache por alguns minutos e não registra quem perguntou. O GitHub vê uma requisição pública comum; nós também não guardamos registro de visitante.',
       },
       {
         h: 'Registros e diagnóstico',

@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Halaman unduh',
-        p: 'Nomor versi dan checksum yang tampil di halaman unduh diambil peramban secara anonim dari API publik GitHub, dengan cache lokal 5 menit. GitHub hanya melihat permintaan publik biasa; kami tidak melihat apa pun.',
+        p: 'Nomor versi dan checksum yang tampil di halaman unduh diambil dari API publik GitHub lewat perantara kecil milik kami, yang menyimpannya di cache selama beberapa menit dan tidak mencatat siapa yang bertanya. GitHub hanya melihat permintaan publik biasa; kami juga tidak menyimpan catatan pengunjung.',
       },
       {
         h: 'Log dan diagnostik',

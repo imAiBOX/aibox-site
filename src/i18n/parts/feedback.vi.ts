@@ -31,9 +31,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Mẹo: gửi kèm chẩn đoán',
+    diagH: 'Mẹo: để AiBOX tự gửi giúp bạn',
     diag:
-      'Nếu AiBOX mời bạn xuất bản chẩn đoán, hãy làm — tệp đó đã được xóa thông tin nhạy cảm và cho biết máy bạn đã gặp gì. Gửi kèm vào issue.',
+      'Khi AiBOX báo lỗi, màn hình đó giờ có nút “gửi báo lỗi”. Bạn xem nguyên văn thứ sẽ gửi trước khi bất cứ gì rời khỏi máy, dữ liệu nhạy cảm đã được lọc sạch, và không bao giờ tự gửi đi. Xuất tệp chẩn đoán rồi tự đính kèm vẫn dùng được như trước.',
   },
 };
 export default part;

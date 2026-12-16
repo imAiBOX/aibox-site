@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'La página de descarga',
-        p: 'La versión y la suma de comprobación que se ven en la página de descarga las pide tu navegador de forma anónima a la API pública de GitHub, con una caché local de 5 minutos. GitHub ve una petición pública normal; nosotros no vemos nada.',
+        p: 'La versión y la suma de comprobación que se ven en la página de descarga las pide un pequeño servicio intermediario nuestro a la API pública de GitHub; las guarda unos minutos en caché y no anota quién las ha pedido. GitHub ve una petición pública normal y nosotros tampoco llevamos ningún registro de visitantes.',
       },
       {
         h: 'Registros y diagnóstico',

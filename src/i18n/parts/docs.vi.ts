@@ -9,11 +9,15 @@ const part: Pick<PagesPartial, 'docs'> = {
   docs: {
     title: 'Cách dùng AiBOX',
     description:
-      'Chọn một app, để AiBOX tải và kiểm tra, rồi bắt đầu dùng. Hướng dẫn cho từng app ở đây.',
-    stepsTitle: 'Ba bước',
-    step1: 'Mở AiBOX và chọn app bạn muốn trong danh sách.',
-    step2: 'Nhấp Bắt đầu cài đặt. AiBOX tải tệp về và kiểm tra xem có đúng là tệp cần có không.',
-    step3: 'Mở app đã cài và làm theo hướng dẫn thiết lập của chính app đó.',
+      'Kích hoạt một lần, chọn một ứng dụng, để AiBOX tải và kiểm tra, rồi bắt đầu dùng. Hướng dẫn cho từng ứng dụng ở đây.',
+    stepsTitle: 'Bốn bước',
+    step1:
+      'Mở AiBOX và dán mã kích hoạt của bạn. Một mã mở khoá một máy — hãy xin mã ở trang góp ý.',
+    step2: 'Chọn ứng dụng bạn muốn trong danh mục.',
+    step3:
+      'Nhấp Bắt đầu cài đặt. AiBOX tải tệp về, kiểm tra xem có đúng là tệp cần có không, và cài lần lượt những gì còn thiếu theo đúng thứ tự.',
+    step4:
+      'Mở ứng dụng đã cài và làm theo hướng dẫn thiết lập của chính nó — khoá đã được ghi sẵn vào đúng chỗ.',
     appsTitle: 'Hướng dẫn theo app',
     appsDesc: 'Mỗi app có trang riêng với hướng dẫn từng bước.',
     guidesTitle: 'Câu hỏi thường gặp',

@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Die Download-Seite',
-        p: 'Version und Prüfsumme auf der Download-Seite holt der Browser anonym über die öffentliche API von GitHub, mit 5 Minuten lokalem Cache. GitHub sieht eine gewöhnliche öffentliche Anfrage; wir sehen nichts.',
+        p: 'Version und Prüfsumme auf der Download-Seite holt ein kleiner Zwischendienst von uns über die öffentliche API von GitHub; er hält sie einige Minuten im Cache und notiert nicht, wer danach gefragt hat. GitHub sieht eine gewöhnliche öffentliche Anfrage; auch wir führen keinerlei Besucherprotokoll.',
       },
       {
         h: 'Protokolle und Diagnose',

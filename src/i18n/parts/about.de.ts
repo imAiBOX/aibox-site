@@ -15,15 +15,19 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'Ein kleines portables Programm für Windows und macOS. Sie wählen im App-Katalog eine App aus, AiBOX prüft Ihren Rechner, installiert der Reihe nach, was fehlt, trägt Ihren API-Schlüssel ein und prüft dann, ob die App wirklich antwortet. Steht etwas im Weg, räumt es das aus — in klaren Worten, Schritt für Schritt.',
       },
       {
+        h: 'Was es heute kann',
+        p: 'Es installiert über 40 KI-Apps für den Schreibtisch aus einem Katalog, dessen Downloads und Prüfsummen bei jeder Version geprüft werden. Ein Aktivierungscode pro Rechner – kein Konto, kein Abo, nichts zu verlängern. Ein Nachrichtenzentrum für Ankündigungen und Hinweise zum Support. Dateien vom Handy auf den PC übertragen, über Ihr eigenes WLAN. Probleme mit einem Klick melden. Und ein eigener Update-Kanal, damit Sie nie auf einem alten Build hängen bleiben, nur weil eine Download-Quelle langsam ist.',
+      },
+      {
         h: 'Was es nicht ist',
-        p: 'AiBOX ist kein Shop, kein Cloud-Dienst und kein Assistent, mit dem man plaudert. Es ist ein Werkzeugkasten: Es bringt Ihre Werkzeuge zum Laufen und tritt dann zur Seite.',
+        p: 'AiBOX ist kein Shop, kein Cloud-Dienst und keine Chat-App. Es ist ein Werkzeugkasten: Es bringt Ihre Werkzeuge zum Laufen und tritt dann zur Seite.',
       },
       {
         h: 'Unabhängig',
         p: 'AiBOX ist ein unabhängiges Gemeinschaftsprojekt und steht in keiner Verbindung zu den offiziellen Apps im Katalog. Deren Namen und Marken gehören ihren jeweiligen Inhabern. Wir installieren sie nur.',
       },
       {
-        h: 'Open Source',
+        h: 'Der Quellcode ist öffentlich',
         p: 'Das Installationsprogramm, diese Website und die Katalogdaten liegen in öffentlichen GitHub-Repositories der Organisation imAiBOX. Lesen Sie den Code, prüfen Sie die Prüfsummen, schicken Sie einen Pull Request.',
       },
     ],

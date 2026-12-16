@@ -9,11 +9,12 @@ const part: Pick<PagesPartial, 'docs'> = {
   docs: {
     title: 'Cómo usar AiBOX',
     description:
-      'Elige una app, deja que AiBOX la descargue y la verifique, y empieza a usarla. Aquí tienes guías de cada app.',
-    stepsTitle: 'Tres pasos',
-    step1: 'Abre AiBOX y elige en la lista la app que quieras.',
-    step2: 'Haz clic en Empezar la instalación. AiBOX descarga el archivo y comprueba que sea exactamente el que debe ser.',
-    step3: 'Abre la app instalada y sigue su propia guía de configuración.',
+      'Actívalo una vez, elige una app, deja que AiBOX la descargue y la verifique, y empieza a usarla. Aquí tienes guías de cada app.',
+    stepsTitle: 'Cuatro pasos',
+    step1: 'Abre AiBOX y pega tu código de activación. Un código desbloquea un equipo; puedes pedirlo en la página de comentarios.',
+    step2: 'Elige en el catálogo la app que quieras.',
+    step3: 'Haz clic en Empezar la instalación. AiBOX descarga el archivo, comprueba que sea exactamente el que debe ser e instala en el orden correcto lo que falta.',
+    step4: 'Abre la app instalada y sigue su propia guía de configuración: la clave ya está escrita donde tiene que estar.',
     appsTitle: 'Guías de las apps',
     appsDesc: 'Cada app tiene su página con un tutorial paso a paso.',
     guidesTitle: 'Preguntas frecuentes',

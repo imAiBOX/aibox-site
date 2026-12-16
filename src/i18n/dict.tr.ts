@@ -17,18 +17,22 @@ const dictTr = {
   },
   hero: {
     title: 'Çalışana kadar kurar.',
-    lede: 'AiBOX masaüstü araçlarını sizin için kurar — yeni bir bilgisayardan gerçek bir model yanıtına kadar. Terminal yok, yönetici hakkı yok, sırada ne yazacağınızı tahmin etmek yok.',
+    lede: 'Çoğu AI aracı size, terminalde yaşayan biri için yazılmış bir eğitim verir. AiBOX o kısmı kendisi yapar: makinenizi okur, eksikleri sırayla kurar, anahtarınızı yazar — ve uygulama gerçekten yanıt verene kadar devam eder.',
     cta: 'AiBOX\'u indir',
-    ctaHint: 'Windows · macOS · taşınabilir, kurulum gerekmez',
+    ctaHint: 'Windows 10/11 · macOS 12+ · taşınabilir, yönetici hakkı yok, kayıt gerekmez',
     secondary: 'Uygulama kataloğuna göz at',
     logoAlt: 'AiBOX.im logosu — AiBOX.im yazı markasının üzerinde piksel robot yüzü',
   },
   steps: {
-    title: 'Üç adım. Hepsi bu.',
+    title: 'Dört adım. Hepsi bu.',
     items: [
       {
         t: 'AiBOX\'u indir',
         d: 'Her platform için tek bir taşınabilir dosya. Çift tıklayın, çalışsın — yükleyici yok, yönetici onayı yok.',
+      },
+      {
+        t: 'Bir kez etkinleştir',
+        d: 'Bir etkinleştirme kodu bir makineyi açar. Bir kez yapıştırın, o kadar: hesap yok, abonelik yok, sonradan yenilenecek bir şey yok.',
       },
       {
         t: 'Bir uygulama seç',
@@ -36,10 +40,28 @@ const dictTr = {
       },
       {
         t: 'Ekrandaki adımları izle',
-        d: 'Sırayla kurar, API anahtarınızı yazar ve uygulamanın gerçekten yanıt verdiğini doğrular.',
+        d: 'Sırayla kurar, API anahtarınızı yazar ve uygulama gerçekten yanıt vermeden bitmiş saymaz.',
       },
     ],
     done: 'tamam',
+  },
+  why: {
+    title: 'Eğitimi kendiniz izleseniz olmaz mı?',
+    lede: 'Her eğitim, hâlihazırda kurulmuş bir makine için yazılır. İnsanların gerçekten takıldığı üç yer var — AiBOX buralarda ne yapıyor:',
+    cards: [
+      {
+        h: 'Eğitimler makinenin hazır olduğunu varsayar',
+        p: 'Hangi çalışma zamanı, hangi sürüm, nereye kurulacak, hangi değişken doldurulacak — peki ya eski bir sürüm zaten kuruluysa? AiBOX önce makineyi okur, eksiği bulur ve yalnızca onu kurar. Hâlihazırda kullandığınız Node, Python ve Git olduğu gibi kalır.',
+      },
+      {
+        h: 'Yeşil tik, çalışan bir uygulama demek değil',
+        p: 'AiBOX az önce yapılandırdığı uygulamadan gerçek bir istek gönderir ve ancak ondan sonra bitmiş sayar. Yanıt gelmezse hangi adımda takıldığını açıkça söyler — kendiniz okumanız gereken bir günlük dosyasıyla değil, sade bir dille.',
+      },
+      {
+        h: 'Gerçekten bozulursa, bildirim tek tık',
+        p: 'Sürüm, adım, hata kodu — bir şey gönderilmeden önce tüm metni siz görürsünüz; bize de “çalışmıyor” yerine somut bilgi ulaşır. Bunu bir insan okuyor ve düzeltme bir sonraki derlemede çıkıyor.',
+      },
+    ],
   },
   catalog: {
     title: 'Uygulama kataloğu',
@@ -92,8 +114,8 @@ const dictTr = {
     },
   },
   footer: {
-    note: 'Statik site, arka uç yok, çerez yok.',
-    copy: '© 2026 AiBOX.im · veriler GitHub\'dan, statik HTML olarak sunulur.',
+    note: 'Hesap gerekmez. İzleme çerezi yok.',
+    copy: '© 2026 AiBOX.im · katalog verileri GitHub\'dan, sayfalar statik HTML olarak oluşturulur.',
     independent:
       'Aibox bağımsız bir topluluk projesidir ve listelenen uygulamaların resmî yapılarıyla bağlantılı değildir.',
     github: 'GitHub',
@@ -146,7 +168,7 @@ const dictTr = {
     },
     about: {
       title: 'AiBOX hakkında - bağımsız bir topluluk projesi | aibox.im',
-      desc: 'AiBOX nedir, ne değildir: masaüstü AI araçlarını gerçekten çalışır hale getiren bağımsız, açık kaynak, taşınabilir bir yükleyici.',
+      desc: 'AiBOX nedir, ne değildir: bağımsız bir topluluk projesi; taşınabilir, kaynak kodu herkese açık ve masaüstü AI araçlarını gerçekten çalıştırıyor.',
     },
     feedback: {
       title: 'Geri bildirim - GitHub sorunları ve e-posta | aibox.im',

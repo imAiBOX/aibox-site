@@ -15,15 +15,19 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'Program portabel kecil untuk Windows dan macOS. Anda memilih app dari katalog, AiBOX memeriksa komputer Anda, memasang yang kurang sesuai urutan, mengisi kunci API Anda, lalu membuktikan app itu benar-benar menjawab. Kalau ada yang menghalangi, AiBOX menyingkirkannya — dengan kata sederhana, satu langkah sekali.',
       },
       {
+        h: 'Yang bisa dilakukannya sekarang',
+        p: 'Memasang 40+ aplikasi AI desktop dari katalog yang unduhan dan checksum-nya diperiksa di setiap rilis. Satu kode aktivasi per komputer — tanpa akun, tanpa langganan, tidak ada yang perlu diperpanjang. Pusat pesan untuk pengumuman dan catatan dukungan. Pemindahan berkas dari ponsel ke PC lewat Wi-Fi Anda sendiri. Laporan masalah sekali klik. Kanal pembaruan sendiri, supaya Anda tidak tertahan di versi lama hanya karena sumber unduhan lambat.',
+      },
+      {
         h: 'Apa yang bukan',
-        p: 'AiBOX bukan toko, bukan layanan awan, dan bukan asisten tempat mengobrol. Ini kotak alat: alat Anda dipasang dan dibuat jalan, lalu AiBOX menyingkir.',
+        p: 'AiBOX bukan toko, bukan layanan awan, dan bukan aplikasi obrolan. Ini kotak alat: alat Anda dipasang dan dibuat jalan, lalu AiBOX menyingkir.',
       },
       {
         h: 'Berdiri sendiri',
         p: 'AiBOX adalah proyek komunitas yang berdiri sendiri dan tidak berafiliasi dengan app resmi di katalog. Nama dan mereknya milik pemilik masing-masing. Kami hanya memasangnya.',
       },
       {
-        h: 'Sumber terbuka',
+        h: 'Kode sumbernya publik',
         p: 'Program pemasang, situs ini, dan data katalog ada di repositori GitHub publik organisasi imAiBOX. Baca kodenya, periksa checksum-nya, kirim pull request.',
       },
     ],

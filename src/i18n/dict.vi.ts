@@ -17,18 +17,22 @@ const dictVi = {
   },
   hero: {
     title: 'Cài đến khi dùng được.',
-    lede: 'AiBOX cài công cụ máy tính giúp bạn — từ một chiếc máy mới đến câu trả lời thật đầu tiên của mô hình. Không cần dòng lệnh, không cần quyền quản trị, không phải đoán xem gõ gì tiếp theo.',
+    lede: 'Phần lớn công cụ AI chỉ đưa bạn một bài hướng dẫn viết cho người đã quen với dòng lệnh. AiBOX làm phần đó giúp bạn: đọc máy của bạn, cài lần lượt những gì còn thiếu, điền khoá API của bạn — và chỉ dừng lại khi ứng dụng thật sự trả lời.',
     cta: 'Tải AiBOX',
-    ctaHint: 'Windows · macOS · chạy trực tiếp, không cần cài đặt',
+    ctaHint: 'Windows 10/11 · macOS 12+ · chạy trực tiếp, không cần quyền quản trị, không cần đăng ký',
     secondary: 'Xem danh mục ứng dụng',
     logoAlt: 'Logo AiBOX.im — mặt robot kiểu điểm ảnh phía trên chữ AiBOX.im',
   },
   steps: {
-    title: 'Chỉ ba bước.',
+    title: 'Bốn bước. Chỉ thế thôi.',
     items: [
       {
         t: 'Tải AiBOX',
         d: 'Mỗi nền tảng một tệp chạy trực tiếp. Nhấp đúp là chạy — không có bộ cài, không hỏi quyền quản trị.',
+      },
+      {
+        t: 'Mở khoá một lần',
+        d: 'Một mã kích hoạt mở khoá một máy. Dán một lần là xong: không tài khoản, không thuê bao, sau này không phải gia hạn gì.',
       },
       {
         t: 'Chọn một ứng dụng',
@@ -36,10 +40,29 @@ const dictVi = {
       },
       {
         t: 'Làm theo hướng dẫn',
-        d: 'Nó cài lần lượt, điền khoá API cho bạn và xác minh rằng ứng dụng thật sự trả lời.',
+        d: 'Nó cài lần lượt, điền khoá API cho bạn và chỉ coi là xong khi ứng dụng thật sự trả lời.',
       },
     ],
     done: 'xong',
+  },
+  // Vì sao không tự làm theo hướng dẫn: ba chỗ người ta thật sự bị kẹt
+  why: {
+    title: 'Sao không tự làm theo hướng dẫn?',
+    lede: 'Vì bài hướng dẫn nào cũng được viết cho một chiếc máy đã sẵn sàng. Đây là ba chỗ người ta thật sự bị kẹt — và AiBOX làm gì thay cho bạn.',
+    cards: [
+      {
+        h: 'Hướng dẫn mặc định máy đã sẵn sàng',
+        p: 'Runtime nào, phiên bản nào, đường dẫn nào, biến môi trường nào — và nếu đã có bản cũ thì sao? AiBOX đọc máy trước, tìm ra chỗ còn thiếu và chỉ cài đúng phần đó. Node, Python và Git bạn đang dùng vẫn y nguyên.',
+      },
+      {
+        h: 'Dấu tích xanh không có nghĩa là dùng được',
+        p: 'AiBOX gửi một yêu cầu thật qua chính ứng dụng vừa cấu hình, và chỉ khi đó mới coi là xong. Nếu không có gì trả về, nó nói rõ bước nào hỏng — bằng lời lẽ bình thường, không phải bắt bạn đọc tệp nhật ký.',
+      },
+      {
+        h: 'Khi thật sự có lỗi, báo cáo chỉ một cú nhấp',
+        p: 'Phiên bản, bước, mã lỗi — bạn xem toàn bộ nội dung trước khi bất cứ thứ gì được gửi đi, và chúng tôi nhận được con số thay vì một câu “không chạy”. Có người thật đọc, và bản sửa sẽ có trong bản cập nhật kế tiếp.',
+      },
+    ],
   },
   catalog: {
     title: 'Danh mục ứng dụng',
@@ -92,8 +115,8 @@ const dictVi = {
     },
   },
   footer: {
-    note: 'Trang tĩnh, không máy chủ, không cookie.',
-    copy: '© 2026 AiBOX.im · dữ liệu từ GitHub, phục vụ dưới dạng HTML tĩnh.',
+    note: 'Không cần tài khoản. Không cookie theo dõi.',
+    copy: '© 2026 AiBOX.im · dữ liệu danh mục lấy từ GitHub, trang được dựng thành HTML tĩnh.',
     independent: 'Aibox là một dự án cộng đồng độc lập và không liên kết với các ứng dụng chính thức được liệt kê.',
     github: 'GitHub',
     linksTitle: 'Các trang',
@@ -145,7 +168,7 @@ const dictVi = {
     },
     about: {
       title: 'Giới thiệu AiBOX — dự án cộng đồng độc lập | aibox.im',
-      desc: 'AiBOX là gì và không phải là gì: một bộ cài độc lập, mã nguồn mở, chạy trực tiếp, giúp công cụ AI trên máy tính thật sự hoạt động.',
+      desc: 'AiBOX là gì và không phải là gì: dự án cộng đồng độc lập, chạy trực tiếp, mã nguồn công khai, giúp công cụ AI trên máy tính thật sự chạy được.',
     },
     feedback: {
       title: 'Góp ý — issue trên GitHub và email | aibox.im',

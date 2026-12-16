@@ -16,7 +16,7 @@ import part8 from './parts/collections.id.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Unduh AiBOX',
-    lede: 'Satu berkas. Klik dua kali dan langsung jalan — tidak perlu memasang, tanpa hak admin, dan tidak mengubah sistem Anda. Pemakaian pertama perlu satu kode aktivasi (satu kode untuk satu perangkat, minta lewat halaman masukan).',
+    lede: 'Satu berkas. Klik dua kali dan langsung jalan — tidak perlu memasang, tanpa hak admin, dan tidak mengubah sistem Anda. Saat pertama dipakai, AiBOX meminta satu kode aktivasi: satu kode membuka satu komputer, dan Anda bisa memintanya lewat halaman masukan.',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64-bit · portabel',
@@ -73,7 +73,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Aman? Apakah API key saya bisa dicuri?',
-        a: 'Kunci Anda ditulis langsung ke berkas konfigurasi milik aplikasi itu di komputer Anda sendiri. Kunci itu tidak pernah lewat kami — kami bahkan tidak punya server yang bisa melihatnya. Penginstalnya bersumber terbuka, jadi siapa pun bisa memeriksa.',
+        a: 'Kunci Anda ditulis langsung ke berkas konfigurasi milik aplikasi itu di komputer Anda sendiri, lalu aplikasinya yang bicara langsung ke penyedia Anda. AiBOX tidak pernah mengunggahnya dan tidak ada server AiBOX yang membutuhkannya — kami tidak bisa membacanya meski ingin. Kode sumbernya terbuka, jadi siapa pun bisa memeriksa itu.',
       },
       {
         q: 'Perlu hak admin?',
@@ -110,11 +110,20 @@ const dict: PagesPartial = {
       },
       {
         q: 'Berapa biayanya?',
-        a: 'Unduhannya gratis, tetapi untuk membukanya di satu komputer perlu satu kode aktivasi (satu kode untuk satu perangkat — minta lewat halaman masukan). Tanpa langganan: Anda hanya membayar penyedia model di balik API key Anda sendiri, dan nol jika memakai Ollama lokal. Kode sumbernya terbuka.',
+        a: 'Unduhannya gratis, tetapi untuk membukanya di satu komputer perlu satu kode aktivasi (satu kode untuk satu perangkat — minta lewat halaman masukan). Tanpa langganan dan tidak ada yang perlu diperpanjang: Anda hanya membayar penyedia model di balik API key Anda sendiri, dan nol jika memakai Ollama lokal. Kode sumbernya terbuka.',
+      },
+      {
+        q: 'Bisakah kode yang sama dipakai di komputer kedua?',
+        a: 'Satu kode membuka satu komputer. Kalau Anda pindah ke PC baru, tulis ke kami lewat halaman masukan dan kode itu kami pindahkan — Anda tidak perlu membeli kode kedua untuk diri sendiri.',
+        link: { href: '/feedback/', label: 'Minta dipindahkan' },
+      },
+      {
+        q: 'Bagaimana cara memindahkan berkas dari ponsel ke PC?',
+        a: 'Buka Pengaturan → Ponsel di dalam AiBOX (0.1.69 dan versi setelahnya), lalu muncul kode QR. Pindai dengan kamera ponsel, buka cryptokey.im di peramban ponsel, dan keduanya tersambung lewat Wi-Fi Anda sendiri — berkasnya langsung berpindah dari ponsel ke PC dan tidak pernah diunggah ke kami.',
       },
       {
         q: 'Ada yang tidak beres — sekarang bagaimana?',
-        a: 'Ekspor diagnostik dari AiBOX (isinya sudah dibersihkan dari rahasia) lalu buka issue, atau langsung kirim email. Ada manusia yang membaca.',
+        a: 'Saat AiBOX menampilkan galat, tekan “kirim laporan” di layar itu: Anda melihat dulu apa yang akan dikirim, dan data rahasianya sudah dihapus. Anda juga bisa mengekspor berkas diagnostik lalu membuka issue, atau langsung kirim email. Ada manusia yang membacanya.',
         link: { href: '/feedback/', label: 'Cara melaporkan masalah' },
       },
     ],

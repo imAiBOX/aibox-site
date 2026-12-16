@@ -17,18 +17,22 @@ const dictFr = {
   },
   hero: {
     title: 'Installé jusqu’à ce que ça marche.',
-    lede: 'AiBOX installe les outils de bureau à votre place — d’un PC tout neuf jusqu’à la première vraie réponse du modèle. Pas de terminal, pas de droits administrateur, pas à deviner quoi taper ensuite.',
+    lede: 'La plupart des outils d’IA vous laissent un tutoriel écrit pour quelqu’un qui vit déjà dans un terminal. AiBOX s’occupe de cette partie : il lit votre machine, installe dans l’ordre ce qui manque, y écrit votre clé — et continue jusqu’à ce que l’application réponde vraiment.',
     cta: 'Télécharger AiBOX',
-    ctaHint: 'Windows · macOS · portable, rien à installer',
+    ctaHint: 'Windows 10/11 · macOS 12+ · portable, sans droits d’administrateur, sans inscription',
     secondary: 'Parcourir le catalogue',
     logoAlt: 'Logo AiBOX.im — visage de robot en pixels au-dessus du logotype AiBOX.im',
   },
   steps: {
-    title: 'Trois étapes. C’est tout.',
+    title: 'Quatre étapes. C’est tout.',
     items: [
       {
         t: 'Télécharger AiBOX',
         d: 'Un seul fichier portable par plateforme. Double-cliquez, ça démarre — pas de programme d’installation, pas d’invite administrateur.',
+      },
+      {
+        t: 'L’activer une fois',
+        d: 'Un code d’activation débloque une machine. Vous le collez une seule fois : pas de compte, pas d’abonnement, rien à renouveler ensuite.',
       },
       {
         t: 'Choisir une application',
@@ -36,10 +40,29 @@ const dictFr = {
       },
       {
         t: 'Suivre les clics',
-        d: 'Il installe dans l’ordre, renseigne votre clé API et vérifie que l’application répond vraiment.',
+        d: 'Il installe dans l’ordre, renseigne votre clé API, et ne considère pas que c’est fini avant que l’application réponde vraiment.',
       },
     ],
     done: 'terminé',
+  },
+  // Pourquoi ne pas suivre le tutoriel soi-même : le point de blocage → ce que fait AiBOX
+  why: {
+    title: 'Pourquoi ne pas suivre le tutoriel soi-même ?',
+    lede: 'Parce que chaque tutoriel est écrit pour une machine déjà prête. Voici les trois endroits où les gens bloquent vraiment — et ce qu’AiBOX fait à la place.',
+    cards: [
+      {
+        h: 'Les tutoriels supposent la machine prête',
+        p: 'Quel environnement d’exécution, quelle version, quel chemin, quelle variable — et si une ancienne version est déjà installée ? AiBOX lit d’abord la machine, repère ce qui manque et n’installe que ça. Le Node, le Python et le Git que vous utilisez déjà restent exactement comme ils sont.',
+      },
+      {
+        h: 'Une coche verte ne veut pas dire que ça marche',
+        p: 'AiBOX envoie une vraie requête à travers l’application qu’il vient de configurer, et c’est seulement là qu’il la considère finie. Si rien ne revient, il nomme l’étape qui a échoué — en mots simples, pas dans un journal technique qu’il vous faudrait décrypter.',
+      },
+      {
+        h: 'Quand ça casse, le rapport tient en un clic',
+        p: 'Version, étape, code d’erreur : vous voyez le texte complet avant que quoi que ce soit soit envoyé, et nous recevons des chiffres au lieu d’un « ça ne marche pas ». Une personne le lit, et le correctif part dans la version suivante.',
+      },
+    ],
   },
   catalog: {
     title: 'Catalogue d’applications',
@@ -92,8 +115,8 @@ const dictFr = {
     },
   },
   footer: {
-    note: 'Site statique, sans backend, sans cookies.',
-    copy: '© 2026 AiBOX.im · données issues de GitHub, servies en HTML statique.',
+    note: 'Aucun compte nécessaire. Pas de cookies de suivi.',
+    copy: '© 2026 AiBOX.im · données du catalogue issues de GitHub, pages générées en HTML statique.',
     independent:
       'AiBOX est un projet communautaire indépendant, sans lien avec les éditeurs officiels des applications présentées.',
     github: 'GitHub',
@@ -146,7 +169,7 @@ const dictFr = {
     },
     about: {
       title: 'À propos d’AiBOX - un projet communautaire indépendant | aibox.im',
-      desc: 'Ce qu’AiBOX est et n’est pas : un installateur portable, indépendant et open source, qui fait vraiment fonctionner les outils d’IA de bureau.',
+      desc: 'Ce qu’AiBOX est et n’est pas : un projet communautaire indépendant, portable, dont le code source est public — et qui fait vraiment fonctionner les outils d’IA de bureau.',
     },
     feedback: {
       title: 'Votre avis - tickets GitHub et e-mail | aibox.im',

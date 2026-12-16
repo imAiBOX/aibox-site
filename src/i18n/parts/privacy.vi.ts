@@ -21,7 +21,7 @@ const part: Pick<PagesPartial, 'privacy'> = {
       },
       {
         h: 'Trang tải',
-        p: 'Phiên bản và mã kiểm tra hiển thị trên trang tải do trình duyệt lấy ẩn danh từ API công khai của GitHub, lưu đệm cục bộ 5 phút. GitHub chỉ thấy một yêu cầu công khai bình thường; chúng tôi không thấy gì.',
+        p: 'Phiên bản và mã kiểm tra trên trang tải được lấy từ API công khai của GitHub qua một dịch vụ trung chuyển nhỏ của chúng tôi, dịch vụ này lưu đệm vài phút và không ghi lại ai đã hỏi. GitHub chỉ thấy một yêu cầu công khai bình thường; phía chúng tôi cũng không giữ bản ghi nào về khách truy cập.',
       },
       {
         h: 'Nhật ký và chẩn đoán',

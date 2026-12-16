@@ -31,9 +31,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Tips: lampirkan diagnostik',
+    diagH: 'Tips: biarkan AiBOX yang mengirim',
     diag:
-      'Kalau AiBOX menawarkan untuk mengekspor diagnostik, lakukan — di dalam berkas itu data rahasia sudah dihapus, dan isinya menunjukkan apa yang terjadi di komputer Anda. Lampirkan ke issue Anda.',
+      'Saat AiBOX menampilkan galat, layar itu sekarang punya tombol “kirim laporan”. Anda melihat isi persisnya sebelum apa pun keluar dari komputer Anda, data rahasia sudah dihapus, dan tidak ada yang terkirim sendiri. Mengekspor berkas diagnostik lalu melampirkannya sendiri juga tetap bisa.',
   },
 };
 export default part;

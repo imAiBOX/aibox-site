@@ -16,7 +16,7 @@ import part8 from './parts/collections.vi.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Tải AiBOX',
-    lede: 'Một tệp duy nhất. Nhấp đúp là chạy — không phải cài đặt, không cần quyền quản trị, không thay đổi gì trên hệ thống của bạn.',
+    lede: 'Một tệp duy nhất. Nhấp đúp là chạy — không phải cài đặt, không cần quyền quản trị, không thay đổi gì trên hệ thống của bạn. Lần chạy đầu tiên sẽ hỏi một mã kích hoạt: một mã mở khoá một máy, và bạn có thể xin mã ở trang góp ý.',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64-bit · chạy trực tiếp',
@@ -73,7 +73,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Có an toàn không? Có bị lấy khoá API của tôi không?',
-        a: 'Khoá của bạn được ghi thẳng vào tệp cấu hình của chính ứng dụng đó trên máy bạn. Nó không bao giờ đi qua chúng tôi — chúng tôi còn không có máy chủ nào có thể thấy nó. Bộ cài là mã nguồn mở nên ai cũng kiểm tra được.',
+        a: 'Khoá của bạn được ghi thẳng vào tệp cấu hình của chính ứng dụng đó trên máy bạn, rồi chính ứng dụng nói chuyện trực tiếp với nhà cung cấp của bạn. AiBOX không bao giờ tải nó lên và không máy chủ nào của AiBOX cần đến nó — chúng tôi có muốn đọc cũng không đọc được. Mã nguồn là công khai nên ai cũng kiểm tra được điều đó.',
       },
       {
         q: 'Có cần quyền quản trị không?',
@@ -110,11 +110,20 @@ const dict: PagesPartial = {
       },
       {
         q: 'Giá bao nhiêu?',
-        a: 'Miễn phí. AiBOX miễn phí và mã nguồn mở. Bạn chỉ trả tiền cho nhà cung cấp AI mà bạn đã có khoá API.',
+        a: 'Bản tải về là miễn phí, nhưng để mở khoá trên một máy cần một mã kích hoạt (mỗi thiết bị một mã — xin ở trang góp ý). Không thuê bao và không phải gia hạn gì: bạn chỉ trả tiền cho nhà cung cấp mô hình đứng sau khoá API của chính bạn, còn đường dùng Ollama cục bộ thì không mất gì. Mã nguồn là công khai.',
+      },
+      {
+        q: 'Có dùng lại cùng một mã cho máy thứ hai được không?',
+        a: 'Một mã mở khoá một máy. Nếu bạn chuyển sang PC mới, hãy viết cho chúng tôi qua trang góp ý để chuyển mã sang — bạn không phải mua thêm mã thứ hai cho chính mình.',
+        link: { href: '/feedback/', label: 'Xin chuyển mã' },
+      },
+      {
+        q: 'Làm sao chuyển một tệp từ điện thoại sang PC?',
+        a: 'Mở Thiết lập → Điện thoại trong AiBOX (0.1.69 trở lên), màn hình sẽ hiện mã QR. Quét bằng camera điện thoại, mở cryptokey.im trong trình duyệt điện thoại, hai bên kết nối qua chính mạng Wi-Fi của bạn — tệp đi thẳng từ điện thoại sang PC và không bao giờ được tải lên máy chủ của chúng tôi.',
       },
       {
         q: 'Có gì đó không ổn — giờ phải làm sao?',
-        a: 'Xuất thông tin chẩn đoán từ AiBOX (đã lọc sạch dữ liệu nhạy cảm) rồi mở issue, hoặc chỉ cần gửi email. Có người thật đọc những tin này.',
+        a: 'Khi AiBOX báo lỗi, hãy nhấn “gửi báo lỗi” ngay trên màn hình đó: bạn xem trước nội dung sẽ gửi, và thông tin nhạy cảm đã được lọc sạch. Bạn cũng có thể xuất tệp chẩn đoán rồi mở issue, hoặc chỉ cần gửi email. Có người thật đọc những tin này.',
         link: { href: '/feedback/', label: 'Cách báo lỗi' },
       },
     ],

@@ -31,9 +31,9 @@ const part: Pick<PagesPartial, 'feedback'> = {
         href: 'mailto:hi@aibox.im',
       },
     ],
-    diagH: 'Astuce : joindre un diagnostic',
+    diagH: 'Astuce : laisser AiBOX envoyer le rapport',
     diag:
-      'Si AiBOX propose d\'exporter un diagnostic, faites-le : le fichier est nettoyé des secrets et nous montre ce que votre machine a vu. Joignez-le à votre ticket.',
+      'Quand AiBOX affiche une erreur, cet écran a maintenant un bouton « Envoyer le rapport » : vous voyez le texte exact avant que quoi que ce soit ne quitte votre machine, les secrets sont déjà effacés, et rien ne part jamais tout seul. Exporter le fichier de diagnostic et le joindre à la main marche toujours aussi.',
   },
 };
 export default part;

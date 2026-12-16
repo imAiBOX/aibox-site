@@ -17,20 +17,43 @@ const dictPt = {
   },
   hero: {
     title: 'Instalado até funcionar.',
-    lede: 'O AiBOX instala ferramentas de desktop para você — de um PC novinho até a primeira resposta real de um modelo. Sem terminal, sem direitos de administrador e sem ficar adivinhando o que digitar.',
+    lede: 'Quase toda ferramenta de IA entrega um tutorial escrito para quem já vive no terminal. O AiBOX faz essa parte no seu lugar: lê a sua máquina, instala o que falta na ordem certa, grava a sua chave — e continua até o app responder de verdade.',
     cta: 'Baixar o AiBOX',
-    ctaHint: 'Windows · macOS · portátil, sem instalação',
+    ctaHint: 'Windows 10/11 · macOS 12+ · portátil, sem direitos de administrador, sem cadastro',
     secondary: 'Ver o catálogo de apps',
     logoAlt: 'Logotipo do AiBOX.im — rosto de robô em pixels acima do nome AiBOX.im',
   },
   steps: {
-    title: 'Três passos. Só isso.',
+    title: 'Quatro passos. Só isso.',
     items: [
       { t: 'Baixe o AiBOX', d: 'Um arquivo portátil por plataforma. Dê dois cliques e ele roda — sem instalador, sem pedido de administrador.' },
+      {
+        t: 'Libere uma vez',
+        d: 'Um código de ativação libera uma máquina. Cole uma vez: sem conta, sem assinatura, nada para renovar depois.',
+      },
       { t: 'Escolha um app', d: 'Escolha no catálogo. O AiBOX confere o que a sua máquina já tem antes de mexer em qualquer coisa.' },
-      { t: 'Siga os cliques', d: 'Ele instala na ordem certa, preenche sua chave de API e verifica se o app responde de verdade.' },
+      { t: 'Siga os cliques', d: 'Ele instala na ordem certa, preenche a sua chave de API e só dá por concluído quando o app responde de verdade.' },
     ],
     done: 'concluído',
+  },
+  // Por que não seguir o tutorial e instalar sozinho: os três pontos onde as pessoas travam
+  why: {
+    title: 'Por que não simplesmente seguir o tutorial?',
+    lede: 'Porque todo tutorial foi escrito para uma máquina que já está pronta. Estes são os três pontos em que as pessoas realmente travam — e o que o AiBOX faz no lugar.',
+    cards: [
+      {
+        h: 'O tutorial supõe que a máquina já está pronta',
+        p: 'Qual runtime, qual versão, em que pasta, qual variável — e se já houver uma versão antiga instalada? O AiBOX primeiro lê a máquina, descobre o que falta e instala só isso. O Node, o Python e o Git que você já usa ficam exatamente como estão.',
+      },
+      {
+        h: 'Um sinal verde não é um app funcionando',
+        p: 'O AiBOX envia um pedido de verdade pelo app que acabou de configurar e só então dá o serviço por terminado. Se nada voltar, ele diz qual passo falhou — em palavras simples, não num arquivo de log que você teria de ler.',
+      },
+      {
+        h: 'Quando dá problema, o relato é um clique',
+        p: 'Versão, passo, código de erro — você vê o texto completo antes de qualquer coisa ser enviada, e nós recebemos números em vez de um “não funciona”. Uma pessoa lê isso, e a correção sai na próxima versão.',
+      },
+    ],
   },
   catalog: {
     title: 'Catálogo de apps',
@@ -85,8 +108,8 @@ const dictPt = {
     },
   },
   footer: {
-    note: 'Site estático, sem backend e sem cookies.',
-    copy: '© 2026 AiBOX.im · dados do GitHub, servidos como HTML estático.',
+    note: 'Não precisa de conta. Sem cookies de rastreamento.',
+    copy: '© 2026 AiBOX.im · dados do catálogo vêm do GitHub, páginas geradas como HTML estático.',
     independent:
       'O Aibox é um projeto comunitário independente e não tem vínculo com os apps oficiais listados.',
     github: 'GitHub',
@@ -142,7 +165,7 @@ const dictPt = {
     },
     about: {
       title: 'Sobre o AiBOX - um projeto comunitário independente | aibox.im',
-      desc: 'O que o AiBOX é e o que não é: um instalador independente, de código aberto e portátil, que faz as ferramentas de IA para desktop funcionarem de verdade.',
+      desc: 'O que o AiBOX é e o que não é: um projeto comunitário independente, portátil, com código-fonte público, que faz as ferramentas de IA para desktop funcionarem de verdade.',
     },
     feedback: {
       title: 'Comentários - issues no GitHub e e-mail | aibox.im',

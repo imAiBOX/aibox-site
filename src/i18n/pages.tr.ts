@@ -17,7 +17,7 @@ import part8 from './parts/collections.tr.ts';
 const dict: PagesPartial = {
   download: {
     title: 'AiBOX’u indirin',
-    lede: 'Tek dosya. Çift tıklayın, çalışsın — kurulum yok, yönetici hakkı yok, sisteminizde hiçbir değişiklik yok. İlk kullanım için bir etkinleştirme kodu gerekiyor (kod başına bir cihaz; geri bildirim sayfasından isteyin).',
+    lede: 'Tek dosya. Çift tıklayın, çalışsın — kurulum yok, yönetici hakkı yok, sisteminizde hiçbir değişiklik yok. İlk çalıştırmada tek bir etkinleştirme kodu istenir: bir kod bir makineyi açar; kodu geri bildirim sayfasından isteyebilirsiniz.',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bit · taşınabilir',
@@ -74,7 +74,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Güvenli mi? API anahtarımı çalar mı?',
-        a: 'Anahtarınız doğrudan kendi bilgisayarınızdaki uygulamanın yapılandırma dosyasına yazılır. Bizden hiç geçmez — onu görebilecek bir sunucumuz bile yok. Yükleyici açık kaynak, herkes denetleyebilir.',
+        a: 'Anahtarınız doğrudan kendi bilgisayarınızdaki uygulamanın kendi yapılandırma dosyasına yazılır; sonra uygulama sağlayıcınızla doğrudan konuşur. AiBOX onu hiçbir yere yüklemez ve hiçbir AiBOX sunucusuna gerek yoktur — istesek de okuyamazdık. Kaynak kodu herkese açık, bu iddiayı herkes denetleyebilir.',
       },
       {
         q: 'Yönetici hakkı gerekiyor mu?',
@@ -111,11 +111,20 @@ const dict: PagesPartial = {
       },
       {
         q: 'Ne kadar tutuyor?',
-        a: 'İndirme ücretsiz, ancak bir makinede açmak için bir etkinleştirme kodu gerekiyor (kod başına bir cihaz — geri bildirim sayfasından isteyebilirsiniz). Abonelik yok: yalnızca kendi API anahtarınızın arkasındaki model sağlayıcısına ödeme yaparsınız, yerel Ollama yolunda hiçbir şey. Kaynak kodu herkese açık.',
+        a: 'İndirme ücretsiz, ancak bir makinede açmak için bir etkinleştirme kodu gerekiyor (kod başına bir makine — geri bildirim sayfasından isteyebilirsiniz). Abonelik yok, yenilenecek bir şey de yok: yalnızca kendi API anahtarınızın arkasındaki model sağlayıcısına ödeme yaparsınız, yerel Ollama yolunda ise hiçbir şey. Kaynak kodu herkese açık.',
+      },
+      {
+        q: 'Aynı kodu ikinci bir bilgisayarda kullanabilir miyim?',
+        a: 'Bir kod bir makineyi açar. Yeni bir bilgisayara geçerseniz geri bildirim sayfasından bize yazın, kodu oraya taşıyoruz — kendiniz için ikinci bir kod almanız gerekmez.',
+        link: { href: '/feedback/', label: 'Kodu taşımamızı isteyin' },
+      },
+      {
+        q: 'Telefondaki bir dosyayı bilgisayara nasıl aktarırım?',
+        a: 'AiBOX içinde Ayarlar → Telefon bölümünü açın (0.1.69 ve sonrası); bir QR kodu gösterir. Telefonun kamerasıyla okutun, telefonun tarayıcısında cryptokey.im adresini açın; iki cihaz kendi Wi-Fi ağınız üzerinden eşleşir — dosya doğrudan telefondan bilgisayara gider, bize hiçbir yere yüklenmez.',
       },
       {
         q: 'Bir şeyler ters gitti — şimdi ne olacak?',
-        a: 'AiBOX’tan tanılamayı dışa aktarın (hassas bilgiler oradan ayıklanmıştır) ve bir sorun kaydı açın, ya da bize e-posta yazın. Bunları bir insan okuyor.',
+        a: 'AiBOX bir hata gösterdiğinde, o ekranda “tek tıkla sorun bildir” düğmesine basın: neyin gönderileceğini önce görürsünüz ve hassas bilgiler önceden ayıklanmıştır. Tanılama dosyasını dışa aktarıp bir sorun kaydı da açabilir, ya da doğrudan bize e-posta yazabilirsiniz. Bunları bir insan okuyor.',
         link: { href: '/feedback/', label: 'Sorun nasıl bildirilir' },
       },
     ],

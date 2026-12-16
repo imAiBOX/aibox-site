@@ -16,7 +16,7 @@ import part8 from './parts/collections.pt.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Baixar o AiBOX',
-    lede: 'Um arquivo só. Clique duas vezes e ele roda — nada para instalar, sem direitos de administrador e sem mexer no seu sistema. O primeiro uso pede um código de ativação (um código por dispositivo, peça na página de feedback).',
+    lede: 'Um arquivo só. Clique duas vezes e ele roda — nada para instalar, sem direitos de administrador e sem mexer no seu sistema. No primeiro uso ele pede um código de ativação: um código libera uma máquina, e você pode pedir o seu pela página de feedback.',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bits · portátil',
@@ -73,7 +73,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'É seguro? Vai roubar minha API key?',
-        a: 'Sua chave é gravada direto no arquivo de configuração do próprio app, no seu computador. Ela nunca passa por nós — nós nem temos um servidor que pudesse vê-la. O instalador é de código aberto, então qualquer pessoa pode conferir.',
+        a: 'Sua chave é gravada direto no arquivo de configuração do próprio app, no seu computador, e é o app que fala com o seu provedor. O AiBOX nunca envia essa chave, e nenhum servidor do AiBOX precisa dela — não teríamos como lê-la nem se quiséssemos. O código-fonte é público, então qualquer pessoa pode conferir isso.',
       },
       {
         q: 'Precisa de direitos de administrador?',
@@ -110,11 +110,20 @@ const dict: PagesPartial = {
       },
       {
         q: 'Quanto custa?',
-        a: 'O download é grátis, mas para desbloquear num computador é preciso um código de ativação (um código por dispositivo — peça na página de feedback). Sem assinatura: você só paga o provedor do modelo da sua própria API key, e nada no caminho com Ollama local. O código-fonte é público.',
+        a: 'O download é grátis, mas para liberar num computador é preciso um código de ativação (um código por dispositivo — peça na página de feedback). Sem assinatura e nada para renovar: você só paga o provedor do modelo por trás da sua própria API key, e nada no caminho com o Ollama local. O código-fonte é público.',
+      },
+      {
+        q: 'Posso usar o mesmo código num segundo computador?',
+        a: 'Um código libera uma máquina. Se você for para um PC novo, escreva para a gente pela página de feedback e transferimos o código — você não precisa comprar outro para você mesmo.',
+        link: { href: '/feedback/', label: 'Pedir a transferência' },
+      },
+      {
+        q: 'Como passo um arquivo do celular para o PC?',
+        a: 'Abra Configurações → Celular dentro do AiBOX (0.1.69 e mais recente) e ele mostra um QR code. Escaneie com a câmera do celular, abra cryptokey.im no navegador do celular e os dois se ligam pela sua própria rede Wi-Fi — o arquivo vai direto do celular para o PC e nunca é enviado para nós.',
       },
       {
         q: 'Deu algo errado — e agora?',
-        a: 'Exporte o diagnóstico do AiBOX (ele sai sem nenhum segredo) e abra uma issue, ou simplesmente mande um e-mail. Uma pessoa lê essas mensagens.',
+        a: 'Quando o AiBOX mostra um erro, pressione “enviar relato” naquela tela: você vê antes o que vai ser enviado, e os dados sensíveis já foram apagados. Você também pode exportar o arquivo de diagnóstico e abrir uma issue, ou simplesmente mandar um e-mail. Uma pessoa lê essas mensagens.',
         link: { href: '/feedback/', label: 'Como relatar um problema' },
       },
     ],

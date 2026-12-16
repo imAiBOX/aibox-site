@@ -9,11 +9,15 @@ const part: Pick<PagesPartial, 'docs'> = {
   docs: {
     title: 'Cara memakai AiBOX',
     description:
-      'Pilih app, biarkan AiBOX mengunduh dan memeriksanya, lalu mulai pakai. Panduan tiap app ada di sini.',
-    stepsTitle: 'Tiga langkah',
-    step1: 'Buka AiBOX dan pilih app yang Anda inginkan dari daftar.',
-    step2: 'Klik Mulai pasang. AiBOX mengunduh berkasnya dan memeriksa bahwa isinya benar-benar sesuai.',
-    step3: 'Buka app yang sudah terpasang dan ikuti panduan pengaturannya sendiri.',
+      'Aktifkan sekali, pilih aplikasi, biarkan AiBOX mengunduh dan memeriksanya, lalu mulai pakai. Panduan tiap aplikasi ada di sini.',
+    stepsTitle: 'Empat langkah',
+    step1:
+      'Buka AiBOX dan tempel kode aktivasi Anda. Satu kode membuka satu komputer — mintalah lewat halaman masukan.',
+    step2: 'Pilih aplikasi yang Anda inginkan dari katalog.',
+    step3:
+      'Klik Mulai pasang. AiBOX mengunduh berkasnya, memeriksa bahwa isinya benar-benar sesuai, dan memasang yang kurang dalam urutan yang benar.',
+    step4:
+      'Buka aplikasi yang sudah terpasang dan ikuti panduan pengaturannya sendiri — kuncinya sudah ditulis di tempat yang seharusnya.',
     appsTitle: 'Panduan app',
     appsDesc: 'Setiap app punya halaman sendiri dengan tutorial langkah demi langkah.',
     guidesTitle: 'Tanya jawab',

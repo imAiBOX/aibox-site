@@ -17,7 +17,7 @@ import part8 from './parts/collections.fr.ts';
 const dict: PagesPartial = {
   download: {
     title: 'Télécharger AiBOX',
-    lede: 'Un seul fichier. Double-cliquez, ça démarre — rien à installer, pas de droits administrateur, aucune modification de votre système. La première utilisation demande un code d’activation (un code par appareil, à demander depuis la page de retour).',
+    lede: 'Un seul fichier. Double-cliquez, ça démarre — rien à installer, pas de droits administrateur, aucune modification de votre système. La première utilisation demande un code d’activation : un code débloque une machine, et vous pouvez en demander un depuis la page de retour.',
     win: {
       label: 'Windows',
       note: 'Windows 10/11 · 64 bits · portable',
@@ -74,7 +74,7 @@ const dict: PagesPartial = {
       },
       {
         q: 'Est-ce sûr ? Est-ce que ça vole ma clé API ?',
-        a: 'Votre clé est écrite directement dans le fichier de configuration de l’application, sur votre propre ordinateur. Elle ne passe jamais par nous — nous n’avons même pas de serveur qui pourrait la voir. L’installeur est open source, chacun peut vérifier.',
+        a: 'Votre clé est écrite directement dans le fichier de configuration de l’application, sur votre propre ordinateur, et c’est ensuite l’application qui parle directement à votre fournisseur. AiBOX ne l’envoie jamais et aucun serveur d’AiBOX n’en a besoin — nous ne pourrions pas la lire même si nous le voulions. Le code source est public, donc chacun peut vérifier.',
       },
       {
         q: 'Faut-il des droits administrateur ?',
@@ -111,11 +111,20 @@ const dict: PagesPartial = {
       },
       {
         q: 'Combien ça coûte ?',
-        a: 'Le téléchargement est gratuit, mais l’activation sur une machine demande un code d’activation (un code par appareil — à demander depuis la page de retour). Pas d’abonnement : vous ne payez que le fournisseur du modèle derrière votre propre clé API, et rien du tout avec Ollama en local. Le code source est public.',
+        a: 'Le téléchargement est gratuit, mais l’activation sur une machine demande un code d’activation (un code par appareil — à demander depuis la page de retour). Sans abonnement et rien à renouveler : vous ne payez que le fournisseur du modèle derrière votre propre clé API, et rien du tout avec Ollama en local. Le code source est public.',
+      },
+      {
+        q: 'Puis-je utiliser le même code sur un deuxième ordinateur ?',
+        a: 'Un code débloque une machine. Si vous passez à un nouvel ordinateur, écrivez-nous depuis la page de retour et nous transférons le code — vous n’avez pas à en acheter un second pour vous-même.',
+        link: { href: '/feedback/', label: 'Demander le transfert' },
+      },
+      {
+        q: 'Comment envoyer un fichier de mon téléphone vers l’ordinateur ?',
+        a: 'Ouvrez Réglages → Téléphone dans AiBOX (0.1.69 et versions suivantes) : un QR code s’affiche. Scannez-le avec l’appareil photo du téléphone, ouvrez cryptokey.im dans le navigateur du téléphone, et les deux se relient sur votre propre Wi-Fi — le fichier passe directement du téléphone à l’ordinateur et ne nous est jamais envoyé.',
       },
       {
         q: 'Quelque chose a mal tourné — et maintenant ?',
-        a: 'Exportez les diagnostics depuis AiBOX (ils sont expurgés des secrets) et ouvrez un ticket, ou écrivez-nous simplement un e-mail. Une personne lit vraiment ces messages.',
+        a: 'Quand AiBOX affiche une erreur, appuyez sur « Envoyer le rapport » dans cet écran : vous voyez d’abord ce qui sera envoyé, et les secrets en sont déjà retirés. Vous pouvez aussi exporter le fichier de diagnostic et ouvrir un ticket, ou simplement nous écrire un e-mail. Une personne lit vraiment ces messages.',
         link: { href: '/feedback/', label: 'Comment signaler un problème' },
       },
     ],

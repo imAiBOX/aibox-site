@@ -15,15 +15,19 @@ const part: Pick<PagesPartial, 'about'> = {
         p: 'Um programa portátil e pequeno para Windows e macOS. Você escolhe um app no catálogo, o AiBOX verifica sua máquina, instala em ordem o que falta, preenche sua chave de API e então confirma que o app responde de verdade. Se algo atrapalhar, ele resolve — em linguagem simples, um passo por vez.',
       },
       {
+        h: 'O que ele faz hoje',
+        p: 'Instala mais de 40 apps de IA para desktop a partir de um catálogo cujos downloads e checksums são conferidos a cada versão. Um código de ativação por máquina — sem conta, sem assinatura, nada para renovar. Uma central de mensagens para avisos e recados do suporte. Transferência de arquivos do celular para o PC pela sua própria rede Wi-Fi. Relato de problemas com um clique. Canal de atualização próprio, para você nunca ficar preso numa versão antiga só porque uma fonte de download está lenta.',
+      },
+      {
         h: 'O que não é',
-        p: 'O AiBOX não é uma loja, nem um serviço na nuvem, nem um assistente para conversar. É uma caixa de ferramentas: deixa suas ferramentas instaladas e funcionando e depois sai do caminho.',
+        p: 'O AiBOX não é uma loja, nem um serviço na nuvem, nem um app de conversa. É uma caixa de ferramentas: deixa suas ferramentas instaladas e funcionando e depois sai do caminho.',
       },
       {
         h: 'Independente',
         p: 'O AiBOX é um projeto comunitário independente e não tem vínculo com os apps oficiais do catálogo. Os nomes e as marcas pertencem aos seus donos. Nós só instalamos.',
       },
       {
-        h: 'Código aberto',
+        h: 'Código-fonte público',
         p: 'O instalador, este site e os dados do catálogo ficam em repositórios públicos do GitHub da organização imAiBOX. Leia o código, confira as somas de verificação, envie um pull request.',
       },
     ],

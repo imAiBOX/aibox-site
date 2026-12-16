@@ -9,11 +9,12 @@ const part: Pick<PagesPartial, 'docs'> = {
   docs: {
     title: 'AiBOX 怎麼用',
     description:
-      '挑一個 app，讓 AiBOX 下載並檢查，然後開始用。每個 app 的教學都在這裡。',
-    stepsTitle: '三個步驟',
-    step1: '打開 AiBOX，從清單裡挑你要的 app。',
-    step2: '點「開始安裝」。AiBOX 會下載檔案，並確認它跟該有的完全一樣。',
-    step3: '打開裝好的 app，照它自己的設定教學走。',
+      '先啟用一次，挑一個 app，讓 AiBOX 下載並檢查它，然後開始用。每個 app 的教學都在這裡。',
+    stepsTitle: '四個步驟',
+    step1: '打開 AiBOX，填入激活碼。一組碼解鎖一台電腦——可在回饋頁申請。',
+    step2: '從清單裡挑一個你要的 app。',
+    step3: '點「開始安裝」。AiBOX 會把檔案下載下來、確認它跟該有的完全一樣，再按正確順序把缺的東西補齊。',
+    step4: '打開裝好的 app，照它自己的設定教學走一次——key 已經寫在它該在的位置了。',
     appsTitle: '各 app 教學',
     appsDesc: '每個 app 都有專屬頁面，一步一步教你。',
     guidesTitle: '常見問題',
