@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.68",
-  "version": "0.1.68",
-  "publishedAt": "2026-12-15T05:47:56Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.68",
-  "notes": "新增「一键上报」：报错界面直接上报，发之前能看到要发的全部内容（脱敏后），平时不上报也不自动上报；本地网关的渠道配置改成 24 小时自动保鲜，不再卡在旧端口。",
+  "tag": "v0.1.69",
+  "version": "0.1.69",
+  "publishedAt": "2026-12-16T10:54:09Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.69",
+  "notes": "手机传文件到电脑现在能用了：设置 › 手机 → 手机扫码 → 选照片/视频 → 文件落到「下载 / AiBOX Phone」（各语种同一目录名）。这一版修好两处「手机说发完了、电脑上没有文件」：参数名不匹配导致第一块就报错，以及手机报告完成时电脑把正在写的半成品删掉——现在会先等写完再收摊。传输日志只记字节数与错误码，不记文件名。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.68-windows-x64.exe",
-      "size": 22039552,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.68-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.68/AiBOX-v0.1.68-windows-x64.exe",
-      "sha256": "b5c3710ad58e1630a885d8ec8fa16f4a66f14839fd27b9c20ebf4e84e2395869"
+      "name": "AiBOX-v0.1.69-windows-x64.exe",
+      "size": 22234112,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.69-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.69/AiBOX-v0.1.69-windows-x64.exe",
+      "sha256": "f04483c8da2f194fd80e7c7ad20035bc097d5b51b9b956e6c051e7a1b3eff700"
     },
     {
-      "name": "AiBOX-v0.1.68-macos-universal.dmg",
-      "size": 17286205,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.68-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.68/AiBOX-v0.1.68-macos-universal.dmg",
-      "sha256": "68c7eb58035d66cdc0d33fa25cc308e92a870fc24635a4969df3fa48400b69c6"
+      "name": "AiBOX-v0.1.69-macos-universal.dmg",
+      "size": 17383441,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.69-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.69/AiBOX-v0.1.69-macos-universal.dmg",
+      "sha256": "ee5ad72d115b059ea26e8edede58fde17d27a4265865179b8842db5d648c79a7"
     }
   ]
 }
