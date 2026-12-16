@@ -1,23 +1,23 @@
 {
-  "tag": "v0.1.70",
-  "version": "0.1.70",
-  "publishedAt": "2026-12-16T13:26:54Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.70",
-  "notes": "设置 › 网络与安全 新增「一眼看明白」体检：能否上网、域名解析（DNS）通不通、哪些端口对局域网开放、远程登录是否开着；端口清单能看是谁、用了多久，并可结束（系统服务不允许）。DNS 修复：很多代理软件改了系统 DNS 会上不了网——先查，不通才给「恢复自动」或「改用公共 DNS」，改前保存原值可还原。",
+  "tag": "v0.1.71",
+  "version": "0.1.71",
+  "publishedAt": "2026-12-16T14:38:10Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.71",
+  "notes": "网络与安全 › 解析域名：DNS 修复成功后不再显示会把 DNS 改回坏值的「还原」按钮（只有修之前是你自己设的正常地址时才保留）。其余同 v0.1.70。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.70-windows-x64.exe",
-      "size": 22557184,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.70-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.70/AiBOX-v0.1.70-windows-x64.exe",
-      "sha256": "29596017bee060db748fa9b6339601c4457981601e80b98c49c906045e1b029f"
+      "name": "AiBOX-v0.1.71-windows-x64.exe",
+      "size": 22558720,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.71-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.71/AiBOX-v0.1.71-windows-x64.exe",
+      "sha256": "b4109b2e5e7c52d7d56a7b3bec9448a8a2de356334bea692e73278269750f0e9"
     },
     {
-      "name": "AiBOX-v0.1.70-macos-universal.dmg",
-      "size": 17586160,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.70-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.70/AiBOX-v0.1.70-macos-universal.dmg",
-      "sha256": "f434424ad74766aa5fc10e68c41602e1036bb7922d6a07ea8d4c0cb2fdd981ab"
+      "name": "AiBOX-v0.1.71-macos-universal.dmg",
+      "size": 17586246,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.71-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.71/AiBOX-v0.1.71-macos-universal.dmg",
+      "sha256": "cddf80adc1fb0f8e1c5f9826ac6ba6fa923e317b8edbc57dd426e5fb48c8ede2"
     }
   ]
 }
