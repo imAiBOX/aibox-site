@@ -1,28 +1,28 @@
 {
-  "tag": "v0.1.74",
-  "version": "0.1.74",
-  "publishedAt": "2026-12-17T10:01:35Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-releases/releases/tag/v0.1.74",
-  "notes": "修复 Windows 上 WSL 组件安装失败（EXEC_EXIT_1 / AIBOX_CACHE_MISS）；一键上报附带失败组件名并读取对应任务日志；换机迁移按上游最新契约执行。",
+  "tag": "v0.1.75",
+  "version": "0.1.75",
+  "publishedAt": "2026-12-17T10:36:28Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-releases/releases/tag/v0.1.75",
+  "notes": "修复已激活设备追加新积分卡时误报凭证失效；一键上报压缩超长命令并保留任务日志头尾；Windows WSL 安装修复与组件名上报。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.74-macos-universal.dmg",
-      "size": 17605216,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.74-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.74/AiBOX-v0.1.74-macos-universal.dmg",
-      "sha256": "858fa99cf4ee68ce2ee8ad8d32aaa82e2121260740ba00a5764bc3a393f80e1f",
+      "name": "AiBOX-v0.1.75-macos-universal.dmg",
+      "size": 17606359,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.75-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.75/AiBOX-v0.1.75-macos-universal.dmg",
+      "sha256": "91c80e7ca80cbc3d0581958329527a168ab61c4eaf65d6f28c37bc50d32b67db",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.74/AiBOX-v0.1.74-macos-universal.dmg"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.75/AiBOX-v0.1.75-macos-universal.dmg"
       ]
     },
     {
-      "name": "AiBOX-v0.1.74-windows-x64.exe",
+      "name": "AiBOX-v0.1.75-windows-x64.exe",
       "size": 22590464,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.74-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.74/AiBOX-v0.1.74-windows-x64.exe",
-      "sha256": "464a04ccfac65e7e40ac3aac179612a633333c57a586ae675e8bbee59b210783",
+      "url": "https://aibox.im/dl/AiBOX-v0.1.75-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.75/AiBOX-v0.1.75-windows-x64.exe",
+      "sha256": "14e19f01af9b42a6a783250d31722f34f64f5a11b405ba99f1b6870aabf6f174",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.74/AiBOX-v0.1.74-windows-x64.exe"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.75/AiBOX-v0.1.75-windows-x64.exe"
       ]
     }
   ]
