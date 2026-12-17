@@ -9,7 +9,7 @@
 // 2. 我们把 `deviceId` 换成 `HMAC(RELAY_ID_KEY, deviceId)` 前 32 hex，**只认 relay_devices 里
 //    真实存在且 active 的那一行** —— 没有「兑换成功过」的设备拿不到任何授权；
 // 3. `relay_license_claims` 是该设备的**一次性领取记录**：一个兑换来的设备只能换一张授权，
-//    且绑定第一次领取时那个 `deviceHash`（换机要重新兑换/走换机工单）。
+//    且绑定第一次领取时那个 `deviceHash`（换机后的授权按激活码流程单独处理；积分迁移另按迁移码规则）。
 //
 // 为什么不要求客户端上传上游 `device_token`：站点没有渠道 secret，验不了上游签名；而
 // `device.id` 是随机 UUID，猜不出来，`device_hmac` 又只有服务端能算。真正防滥用的是「一设备一张」。
@@ -153,7 +153,7 @@ export const onRequest: PagesFunction<ClaimEnv> = async ({ request, env }) => {
     const existing = await readClaim(db, hmac);
     if (existing) {
       // 这台兑换设备已经领过授权：同一个指纹 → 幂等续票；换了指纹 → 拒绝。
-      // （一个兑换来的会员资格只对应一台机器；换机要走运营，不能靠再点一次换走。）
+      // （一个兑换来的会员资格只对应一台机器；换机涉及授权与积分两条独立规则，不能靠再点一次换走。）
       if (existing.device_hash !== deviceHash) return fail('device-already-active');
       return await claimBody(env, existing, now);
     }
