@@ -1,28 +1,28 @@
 {
-  "tag": "v0.1.72",
-  "version": "0.1.72",
-  "publishedAt": "2026-12-16T16:29:51Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.72",
-  "notes": "诊断报告改为预填邮件发往 hi@aibox.im；设置 › 更新只保留内置下载通道（aibox.im）；校验说明改指下载页。其余同 v0.1.71。",
+  "tag": "v0.1.73",
+  "version": "0.1.73",
+  "publishedAt": "2026-12-17T01:13:09Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.73",
+  "notes": "更新下载增加备用镜像：主通道（aibox.im/dl）不可用时自动切换公开镜像源，下载后仍强制校验 SHA-256（不符即丢弃并换下一个源）。其余同 v0.1.72。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.72-windows-x64.exe",
-      "size": 22557184,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.72-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-windows-x64.exe",
-      "sha256": "6404f9e574338366f7f97da62be1c86df12f84567af8090eda942cd31b645281",
+      "name": "AiBOX-v0.1.73-macos-universal.dmg",
+      "size": 17595221,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.73-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.73/AiBOX-v0.1.73-macos-universal.dmg",
+      "sha256": "344512a151871859745016ad9db7682a0bbff7581b20d1100eda7b359035a04e",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.72/AiBOX-v0.1.72-windows-x64.exe"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.73/AiBOX-v0.1.73-macos-universal.dmg"
       ]
     },
     {
-      "name": "AiBOX-v0.1.72-macos-universal.dmg",
-      "size": 17584092,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.72-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-macos-universal.dmg",
-      "sha256": "6b0cd40e336401d976578b430d5061e78b01332a673dba0649e7f8eee179f9f4",
+      "name": "AiBOX-v0.1.73-windows-x64.exe",
+      "size": 22572544,
+      "url": "https://aibox.im/dl/AiBOX-v0.1.73-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.73/AiBOX-v0.1.73-windows-x64.exe",
+      "sha256": "0fa1dea2f94e5db7e8648882c56906a050e9d5abb27042c49e4a7d1673e28afd",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.72/AiBOX-v0.1.72-macos-universal.dmg"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.73/AiBOX-v0.1.73-windows-x64.exe"
       ]
     }
   ]
