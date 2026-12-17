@@ -25,7 +25,7 @@ const dictVi = {
   },
   shots: {
     title: 'Xem tận mắt khi mở lên trông thế nào.',
-    lede: 'Hai ảnh chụp màn hình AiBOX 0.1.70 trên macOS, không chỉnh sửa. Trên Windows cũng là giao diện đó.',
+    lede: 'Hai ảnh chụp màn hình AiBOX 0.1.73 trên macOS, không chỉnh sửa. Trên Windows cũng là giao diện đó.',
     catalogAlt: 'Màn hình “Chọn ứng dụng” của AiBOX: ô tìm kiếm, bộ lọc danh mục kèm số lượng, và dòng trên cùng ghi 44 ứng dụng — tất cả được mở khoá bằng một mã kích hoạt.',
     catalogCap: 'Chọn ứng dụng. Mỗi danh mục có số lượng cập nhật; một mã kích hoạt mở khoá cả danh mục.',
     netsecAlt: 'Thiết lập › Mạng & bảo mật của AiBOX trên macOS: một bản kiểm tra bốn dòng báo lỗi phân giải DNS, bên dưới có nút Khôi phục tự động (khuyến nghị) và Dùng DNS công cộng.',

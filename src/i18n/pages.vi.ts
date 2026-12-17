@@ -55,11 +55,16 @@ const dict: PagesPartial = {
       heading: 'Cách biết tệp là thật',
       body: 'Mỗi tệp phát hành đều có mã kiểm tra SHA-256 công khai, hiển thị ở trên. AiBOX cũng đối chiếu mọi bản tải về với bản kê trong ứng dụng trước khi cài.',
     },
-    mirror: {
-      label: 'GitHub không mở được? Dùng bản lưu ngay tại đây:',
-      win: 'Bản Windows',
-      mac: 'Bản macOS',
-      note: 'Cùng một tệp, cùng SHA-256, phục vụ từ aibox.im.',
+    sources: {
+      heading: 'Ba nơi để tải về, chọn chỗ nào cũng được',
+      lede: 'Cả ba nơi đều cùng một tệp, cùng một SHA-256. Cứ thử GitHub trước; nếu chậm hoặc không mở được thì chọn một trong hai nơi còn lại.',
+      default: 'Mặc định',
+      github: 'GitHub',
+      githubNote: 'Mặc định: lấy trực tiếp từ trang GitHub Releases công khai của chúng tôi.',
+      zenodo: 'Zenodo',
+      zenodoNote: 'Kho lưu trữ khoa học mở, giữ một bản sao có DOI vĩnh viễn.',
+      official: 'aibox.im',
+      officialNote: 'Máy chủ của chúng tôi — bản sao lưu đặt ngay trên trang này.',
     },
   },
 

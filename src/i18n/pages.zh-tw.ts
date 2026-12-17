@@ -56,11 +56,16 @@ const dict: PagesPartial = {
       heading: '怎麼確認檔案是真的',
       body: '每個發布檔案都有公開的 SHA-256 校驗碼，就在本頁上方。AiBOX 在安裝前也會自動校驗每一次下載。',
     },
-    mirror: {
-      label: 'GitHub 打不開？用本站準備的備援下載：',
-      win: 'Windows 版',
-      mac: 'macOS 版',
-      note: '同一個檔案、同一個 SHA-256，直接從 aibox.im 下載。',
+    sources: {
+      heading: '三個下載來源，任選一個',
+      lede: '三處提供的是同一個檔案、同一個 SHA-256。優先使用 GitHub；如果存取很慢或打不開，就換另外兩個。',
+      default: '預設',
+      github: 'GitHub',
+      githubNote: '預設管道：來自我們公開的 GitHub Releases 頁面。',
+      zenodo: 'Zenodo',
+      zenodoNote: '開放科學典藏平台，提供永久 DOI 備份。',
+      official: 'aibox.im',
+      officialNote: '本站伺服器上的備用副本。',
     },
   },
 

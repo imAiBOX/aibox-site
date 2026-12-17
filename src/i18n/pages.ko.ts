@@ -56,11 +56,16 @@ const dict: PagesPartial = {
       heading: '이 파일이 진짜인지 확인하는 방법',
       body: '모든 릴리스 파일에는 공개된 SHA-256 체크섬이 있고, 이 페이지 위쪽에 적혀 있습니다. AiBOX도 설치 전에 앱 내 매니페스트와 대조해 내려받을 때마다 자동으로 검증합니다.',
     },
-    mirror: {
-      label: 'GitHub가 열리지 않나요? 여기에 준비한 사본을 쓰세요:',
-      win: 'Windows 빌드',
-      mac: 'macOS 빌드',
-      note: '같은 파일, 같은 SHA-256입니다. aibox.im에서 바로 받으세요.',
+    sources: {
+      heading: '세 곳에서 다운로드할 수 있습니다',
+      lede: '세 곳 모두 같은 파일, 같은 SHA-256을 제공합니다. 먼저 GitHub를 이용해 보시고, 느리거나 열리지 않으면 나머지 두 곳 중 하나를 고르세요.',
+      default: '기본',
+      github: 'GitHub',
+      githubNote: '기본 경로: 저희가 공개한 GitHub Releases 페이지에서 직접 받습니다.',
+      zenodo: 'Zenodo',
+      zenodoNote: '영구 DOI 사본을 보관하는 오픈 사이언스 아카이브입니다.',
+      official: 'aibox.im',
+      officialNote: '이 사이트 서버에 있는 예비 사본입니다.',
     },
   },
 

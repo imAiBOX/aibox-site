@@ -25,7 +25,7 @@ const dictPt = {
   },
   shots: {
     title: 'Veja como fica de verdade.',
-    lede: 'Duas capturas de tela sem edição do AiBOX 0.1.70 no macOS. A mesma interface está no Windows.',
+    lede: 'Duas capturas de tela sem edição do AiBOX 0.1.73 no macOS. A mesma interface está no Windows.',
     catalogAlt: 'Tela “Escolher um app” do AiBOX: campo de busca, filtros de categoria com contagens e, no topo, 44 apps — todos liberados por um único código de ativação.',
     catalogCap: 'Escolha um app. Cada categoria traz uma contagem ao vivo; um único código de ativação libera o catálogo inteiro.',
     netsecAlt: 'Configurações › Rede e segurança do AiBOX no macOS: uma verificação em quatro linhas mostrando falha na resolução de DNS, com os botões Restaurar automático (recomendado) e Usar DNS público logo abaixo.',

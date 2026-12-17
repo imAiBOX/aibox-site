@@ -25,7 +25,7 @@ const dictDe = {
   },
   shots: {
     title: 'So sieht es wirklich aus.',
-    lede: 'Zwei unbearbeitete Screenshots von AiBOX 0.1.70 unter macOS. Dieselbe Oberfläche kommt auch unter Windows.',
+    lede: 'Zwei unbearbeitete Screenshots von AiBOX 0.1.73 unter macOS. Dieselbe Oberfläche kommt auch unter Windows.',
     catalogAlt: 'AiBOX-Bildschirm „App auswählen“: ein Suchfeld, Kategorie-Filter mit Anzahlen und eine Kopfzeile mit 44 Apps – alle mit einem einzigen Aktivierungscode freigeschaltet.',
     catalogCap: 'App auswählen. Jede Kategorie zeigt eine live aktuelle Anzahl; ein einziger Aktivierungscode schaltet den ganzen Katalog frei.',
     netsecAlt: 'AiBOX Einstellungen › Netzwerk & Sicherheit unter macOS: eine Prüfung in vier Zeilen, die einen DNS-Auflösungsfehler meldet, darunter die Schaltflächen „Automatisch wiederherstellen (empfohlen)“ und „Öffentliches DNS verwenden“.',

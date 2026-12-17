@@ -7,6 +7,7 @@ import StatsBadge from '../../components/StatsBadge.astro';
 import { releaseSnapshot as snapshot } from '../../data/release';
 import { pt, type Lang } from '../../i18n/pages';
 import { t } from '../../i18n/dict';
+import { downloadSourceRows, preferredAssetUrl } from '../../data/download-sources.mjs';
 
 interface Props {
   lang: Lang;
@@ -22,16 +23,31 @@ const RELEASE_URL = `https://aibox.im/${lang}/download/`;
 // 平台按钮直达对应安装包（构建时快照里有真实 tag + 资产直链）。
 // 旧行为两个按钮都跳 releases/latest 泛页 —— 小白点「Download for macOS」
 // 后还要自己在资产列表里找 .dmg，容易拿错文件。
-const winAsset = snapshot.assets.find((a) => /\.exe$/i.test(a.name));
-const macAsset = snapshot.assets.find((a) => /\.dmg$/i.test(a.name));
-const winHref = winAsset?.url ?? RELEASE_URL;
-const macHref = macAsset?.url ?? RELEASE_URL;
+const sourceRows = downloadSourceRows(snapshot.assets);
+const sourceMeta = {
+  github: { label: c.sources.github, note: c.sources.githubNote },
+  zenodo: { label: c.sources.zenodo, note: c.sources.zenodoNote },
+  official: { label: c.sources.official, note: c.sources.officialNote },
+};
+const sourceItems = sourceRows
+  .filter((row) => row.win || row.mac)
+  .map((row) => ({ ...row, ...sourceMeta[row.id] }));
+// 大按钮走默认源 GitHub；某平台 GitHub 镜像缺失时按 Zenodo → 官网顺序回落。
+const firstHref = (key) => sourceRows.find((row) => row[key])?.[key] ?? RELEASE_URL;
+const winHref = firstHref('win');
+const macHref = firstHref('mac');
 // githubUrl 只给 CI 拉包用，不进页面岛（私仓地址不外发）。
+// 页面岛里资产链接与默认下载源一致（GitHub → Zenodo → 官网）。
 const publicSnapshot = {
   tag: snapshot.tag,
   version: snapshot.version,
   publishedAt: snapshot.publishedAt,
-  assets: snapshot.assets.map(({ name, size, sha256, url }) => ({ name, size, sha256, url })),
+  assets: snapshot.assets.map((asset) => ({
+    name: asset.name,
+    size: asset.size,
+    sha256: asset.sha256,
+    url: preferredAssetUrl(asset) ?? asset.url,
+  })),
 };
 
 ---
@@ -43,7 +59,7 @@ const publicSnapshot = {
     <p role="note" class="mb-5 max-w-3xl rounded border border-aibox-line px-4 py-3 text-sm text-aibox-cream">
       {d.notice.downloadUpgrade}
     </p>
-    <!-- 双平台大按钮（两列不等宽）——各自直达对应安装包，资产缺失时回落 release 页。
+    <!-- 双平台大按钮（两列不等宽）——默认走 GitHub 公开镜像，资产缺失时回落 release 页。
          data-stat-download：匿名下载计数（aibox 自身，BaseLayout 委托监听，不阻塞跳转） -->
     <div class="grid max-w-3xl gap-4 md:grid-cols-[1.3fr_1fr]">
       <a class="btn-platform" href={winHref} rel="noopener noreferrer" data-stat-download="aibox">
@@ -61,6 +77,45 @@ const publicSnapshot = {
         </span>
       </a>
     </div>
+
+    <!-- 三处下载源：GitHub（默认）→ Zenodo（可选）→ 本官网（最后）。
+         三处是同一个文件、同一个 SHA-256；平台按钮直接指向对应来源的安装包。 -->
+    <section class="mt-8 max-w-3xl" aria-labelledby="download-sources-heading">
+      <h2 id="download-sources-heading" class="m-0 mb-2 font-[family-name:var(--font-display)] text-xl font-semibold text-aibox-cream">
+        {c.sources.heading}
+      </h2>
+      <p class="m-0 mb-4 text-sm text-aibox-text2">{c.sources.lede}</p>
+      <ol class="m-0 grid list-none gap-3 p-0">
+        {sourceItems.map((row, i) => (
+          <li class="panel" data-download-source={row.id}>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs text-aibox-text2">0{i + 1}</span>
+                  <h3 class="m-0 font-[family-name:var(--font-display)] text-lg font-semibold text-aibox-cream">
+                    {row.label}
+                  </h3>
+                  {row.isDefault && <span class="badge badge-green">{c.sources.default}</span>}
+                </div>
+                <p class="mt-1 mb-0 text-xs leading-relaxed text-aibox-text2">{row.note}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                {row.win && (
+                  <a class="btn-ghost" href={row.win} rel="noopener noreferrer" data-stat-download="aibox">
+                    {c.win.label} ↓
+                  </a>
+                )}
+                {row.mac && (
+                  <a class="btn-ghost" href={row.mac} rel="noopener noreferrer" data-stat-download="aibox">
+                    {c.mac.label} ↓
+                  </a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <!-- 官网自身浏览/下载计数（点按钮次数）。桌面端安装/活跃数不在公开页面展示。 -->
     <div class="mt-4 max-w-3xl">

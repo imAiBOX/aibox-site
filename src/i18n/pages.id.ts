@@ -55,11 +55,16 @@ const dict: PagesPartial = {
       heading: 'Cara memastikan berkasnya asli',
       body: 'Setiap berkas rilis punya checksum SHA-256 publik, tertera di atas. AiBOX juga memeriksa setiap unduhan terhadap manifes di dalam aplikasi sebelum memasangnya.',
     },
-    mirror: {
-      label: 'GitHub tidak terbuka? Pakai salinan yang di-host di sini:',
-      win: 'Versi Windows',
-      mac: 'Versi macOS',
-      note: 'Berkas sama, SHA-256 sama, disajikan dari aibox.im.',
+    sources: {
+      heading: 'Tiga tempat untuk mengunduh',
+      lede: 'Ketiganya menyajikan berkas yang sama dengan SHA-256 yang sama. Mulai dari GitHub; kalau lambat atau diblokir, pilih salah satu dari dua lainnya.',
+      default: 'Default',
+      github: 'GitHub',
+      githubNote: 'Default. Langsung dari halaman GitHub Releases publik kami.',
+      zenodo: 'Zenodo',
+      zenodoNote: 'Arsip sains terbuka yang menyimpan salinan permanen dengan DOI.',
+      official: 'aibox.im',
+      officialNote: 'Server kami sendiri — salinan cadangan yang di-host di situs ini.',
     },
   },
 

@@ -56,11 +56,16 @@ const dict: PagesPartial = {
       heading: 'Dosyanın gerçek olduğunu nasıl anlarsınız',
       body: 'Her sürüm dosyasının herkese açık bir SHA-256 sağlama toplamı vardır, yukarıda görünür. AiBOX ayrıca her indirmeyi kurmadan önce kendisi denetler.',
     },
-    mirror: {
-      label: 'GitHub açılmıyor mu? Buradaki kopyayı kullanın:',
-      win: 'Windows derlemesi',
-      mac: 'macOS derlemesi',
-      note: 'Aynı dosya, aynı SHA-256, aibox.im üzerinden sunulur.',
+    sources: {
+      heading: 'İndirmek için üç yer, hangisi uygun olursa',
+      lede: 'Üçü de aynı dosyayı, aynı SHA-256 ile verir. Önce GitHub’ı deneyin; yavaşsa ya da açılmıyorsa diğer ikisinden birini seçin.',
+      default: 'Varsayılan',
+      github: 'GitHub',
+      githubNote: 'Varsayılan: herkese açık GitHub Releases sayfamızdan doğrudan.',
+      zenodo: 'Zenodo',
+      zenodoNote: 'Kalıcı DOI’li bir kopya tutan açık bilim arşivi.',
+      official: 'aibox.im',
+      officialNote: 'Kendi sunucumuz — bu sitede duran yedek kopya.',
     },
   },
 

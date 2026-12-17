@@ -56,11 +56,16 @@ const dict: PagesPartial = {
       heading: '本物のファイルか確かめる方法',
       body: '公開するファイルにはすべて SHA-256 チェックサムを用意し、本ページ上部に掲載しています。AiBOX も、インストール前にアプリ内のマニフェストと照らし合わせてダウンロードのたびに自動で検証します。',
     },
-    mirror: {
-      label: 'GitHub が開けない場合は、こちらで用意した控えをお使いください：',
-      win: 'Windows 版',
-      mac: 'macOS 版',
-      note: '同じファイル、同じ SHA-256 を aibox.im から直接お届けします。',
+    sources: {
+      heading: 'ダウンロード先は 3 か所',
+      lede: '3 か所とも同じファイル、同じ SHA-256 を配信しています。まずは GitHub をご利用ください。遅い場合や開けない場合は、残り 2 か所からお選びください。',
+      default: 'デフォルト',
+      github: 'GitHub',
+      githubNote: 'デフォルトの配布元：私たちが公開している GitHub Releases ページから直接お届けします。',
+      zenodo: 'Zenodo',
+      zenodoNote: 'オープンサイエンス向けのアーカイブで、DOI 付きの恒久的なコピーを保管しています。',
+      official: 'aibox.im',
+      officialNote: 'このサイトのサーバーにある予備のコピーです。',
     },
   },
 

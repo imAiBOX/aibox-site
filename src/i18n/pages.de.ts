@@ -56,11 +56,16 @@ const dict: PagesPartial = {
       heading: 'So erkennen Sie, ob die Datei echt ist',
       body: 'Jede Release-Datei hat eine öffentliche SHA-256-Prüfsumme, oben auf dieser Seite. Außerdem prüft AiBOX jeden Download vor der Installation gegen das Manifest in der App.',
     },
-    mirror: {
-      label: 'GitHub lädt nicht? Nehmen Sie die Kopie hier:',
-      win: 'Windows-Build',
-      mac: 'macOS-Build',
-      note: 'Dieselbe Datei, dieselbe SHA-256, ausgeliefert von aibox.im.',
+    sources: {
+      heading: 'Drei Download-Quellen',
+      lede: 'Alle drei liefern dieselbe Datei mit derselben SHA-256. Beginnen Sie mit GitHub; wenn es langsam ist oder blockiert wird, nehmen Sie eine der beiden anderen.',
+      default: 'Standard',
+      github: 'GitHub',
+      githubNote: 'Standard: direkt von unserer öffentlichen GitHub-Releases-Seite.',
+      zenodo: 'Zenodo',
+      zenodoNote: 'Ein Archiv für Open Science, das eine dauerhafte Kopie mit DOI aufbewahrt.',
+      official: 'aibox.im',
+      officialNote: 'Unser eigener Server – die Ersatzkopie auf dieser Website.',
     },
   },
 

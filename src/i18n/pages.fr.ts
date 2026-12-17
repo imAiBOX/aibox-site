@@ -56,11 +56,16 @@ const dict: PagesPartial = {
       heading: 'Comment savoir si le fichier est authentique',
       body: 'Chaque fichier de version a une somme SHA-256 publique, affichée ci-dessus. AiBOX contrôle aussi chaque téléchargement par rapport au manifeste intégré avant de lancer l’installation.',
     },
-    mirror: {
-      label: 'GitHub ne charge pas ? Utilisez la copie hébergée ici :',
-      win: 'Version Windows',
-      mac: 'Version macOS',
-      note: 'Le même fichier, la même somme SHA-256, servi depuis aibox.im.',
+    sources: {
+      heading: 'Trois sources de téléchargement au choix',
+      lede: 'Les trois proposent le même fichier, avec la même somme SHA-256. Commencez par GitHub ; si c’est lent ou bloqué, prenez l’une des deux autres.',
+      default: 'Par défaut',
+      github: 'GitHub',
+      githubNote: 'Par défaut. Directement depuis notre page publique GitHub Releases.',
+      zenodo: 'Zenodo',
+      zenodoNote: 'Une plateforme d’archivage scientifique ouverte qui garde une copie permanente avec DOI.',
+      official: 'aibox.im',
+      officialNote: 'Notre propre serveur — la copie de secours hébergée sur ce site.',
     },
   },
 

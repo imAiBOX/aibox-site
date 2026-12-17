@@ -25,7 +25,7 @@ const dictFr = {
   },
   shots: {
     title: 'À quoi ça ressemble vraiment.',
-    lede: 'Deux captures d’écran non retouchées d’AiBOX 0.1.70 sur macOS. La même interface est livrée sur Windows.',
+    lede: 'Deux captures d’écran non retouchées d’AiBOX 0.1.73 sur macOS. La même interface est livrée sur Windows.',
     catalogAlt: 'Écran « Choisir une application » d’AiBOX : une zone de recherche, des filtres par catégorie avec leur nombre, et un en-tête indiquant 44 applications, toutes débloquées par un seul code d’activation.',
     catalogCap: 'Choisir une application. Chaque catégorie affiche un nombre en direct ; un seul code d’activation couvre tout le catalogue.',
     netsecAlt: 'AiBOX Réglages › Réseau et sécurité sur macOS : une vérification en quatre lignes signalant un échec de résolution DNS, avec en dessous les boutons « Rétablir le paramétrage automatique (recommandé) » et « Utiliser un DNS public ».',

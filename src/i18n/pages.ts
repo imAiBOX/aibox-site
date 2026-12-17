@@ -61,11 +61,16 @@ const en = {
       heading: 'How to know the file is real',
       body: 'Every release file has a public SHA-256 checksum, shown above. AiBOX also checks every download against the in-app manifest before installing it.',
     },
-    mirror: {
-      label: 'GitHub not loading? Use the copy hosted here:',
-      win: 'Windows build',
-      mac: 'macOS build',
-      note: 'Same file, same SHA-256, served from aibox.im.',
+    sources: {
+      heading: 'Three places to download from',
+      lede: 'All three serve the same file with the same SHA-256. Start with GitHub; if it is slow or blocked, pick one of the other two.',
+      default: 'Default',
+      github: 'GitHub',
+      githubNote: 'Default. Direct from our public GitHub Releases page.',
+      zenodo: 'Zenodo',
+      zenodoNote: 'An open-science archive that keeps a permanent DOI copy.',
+      official: 'aibox.im',
+      officialNote: 'Our own server — the backup copy hosted on this site.',
     },
   },
 
@@ -864,11 +869,16 @@ const zh: PagesDict = {
       heading: '怎么确认文件是真的',
       body: '每个发布文件都有公开的 SHA-256 校验值，就在本页上方。AiBOX 安装前也会自动核对每一次下载。',
     },
-    mirror: {
-      label: 'GitHub 打不开？用本站的备用下载：',
-      win: 'Windows 版',
-      mac: 'macOS 版',
-      note: '同一个文件、同一个 SHA-256，从 aibox.im 直接下。',
+    sources: {
+      heading: '三个下载源，任选其一',
+      lede: '三处提供的是同一个文件、同一个 SHA-256。优先用 GitHub；如果访问慢或打不开，换另外两个。',
+      default: '默认',
+      github: 'GitHub',
+      githubNote: '默认渠道：来自我们公开的 GitHub Releases 页面。',
+      zenodo: 'Zenodo',
+      zenodoNote: '开放科学归档平台，提供永久 DOI 备份。',
+      official: 'aibox.im',
+      officialNote: '本站服务器上的备用副本。',
     },
   },
 

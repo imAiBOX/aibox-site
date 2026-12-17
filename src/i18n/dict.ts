@@ -57,7 +57,7 @@ const en = {
   // 首页产品截图区（2026-12-16 加入）：两张 macOS 0.1.70 真机截图，已裁掉会暴露本机应用/进程的区域
   shots: {
     title: 'What it actually looks like.',
-    lede: 'Two unedited screenshots of AiBOX 0.1.70 on macOS. The same screens ship on Windows.',
+    lede: 'Two unedited screenshots of AiBOX 0.1.73 on macOS. The same screens ship on Windows.',
     catalogAlt: 'AiBOX Pick an app screen: a search box, category filters with counts, and a header reading 44 apps, all unlocked by one activation code.',
     catalogCap: 'Pick an app. Every category carries a live count; one activation code covers the whole catalog.',
     netsecAlt: 'AiBOX Settings › Network & security on macOS: a four-line check reporting DNS resolution failure, with Restore automatic (recommended) and Use public DNS buttons below.',
@@ -286,7 +286,7 @@ const zh: DeepPartial<Dict> = {
   },
   shots: {
     title: '先看看它打开是什么样。',
-    lede: '两张 macOS 上 AiBOX 0.1.70 的界面实拍，没有修图。Windows 上是同一套界面。',
+    lede: '两张 macOS 上 AiBOX 0.1.73 的界面实拍，没有修图。Windows 上是同一套界面。',
     catalogAlt: 'AiBOX「选择应用」界面：搜索框、带数量的类别筛选标签，顶部写着 44 个应用 · 一组激活码全部解锁。',
     catalogCap: '选择应用：按类别挑，每一类标着数量；一组激活码解锁整个目录。',
     netsecAlt: 'AiBOX 设置 › 网络与安全（macOS）：四行体检显示「DNS 不通 — 通常是代理软件改了 DNS」，下方有「恢复自动（推荐）」和「改用公共 DNS」按钮。',
