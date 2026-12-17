@@ -29,3 +29,9 @@ test("登录配置缺失判 fail、功能降级只判 warn", () => {
 test("巡检不把后台域名写进输出（日志会被转发/贴进工单）", () => {
   assert.ok(!/console\.log\([^)]*ADMIN\b/.test(src), "输出里不要打印后台地址");
 });
+
+test("兑换后置链路只做只读探测（GET→405，不触发写库）", () => {
+  assert.match(src, /\/api\/relay\/register/);
+  assert.match(src, /\/api\/license\/from-relay/);
+  assert.match(src, /status === 405/);
+});

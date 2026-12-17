@@ -195,6 +195,25 @@ if (!relayProbe.ok) {
   }
 }
 
+// ── 3c. 兑换后置路由（只读探测：GET 应为 405，不写库、不耗额度）────────────
+//
+// 用户兑换成功之后还要走两条链路：台账上报（register）和领授权（from-relay）。
+// 这两条挂了不会让页面报红，只会让「积分到了但会员没到」或「后台看不到人」。
+// 用 GET 探活：路由在 → 405（POST-only），路由没部署 → 404；全程不写库、不消耗额度。
+for (const [name, path] of [
+  ["积分台账接口", "/api/relay/register"],
+  ["兑换授权接口", "/api/license/from-relay"],
+]) {
+  const probe = await timed(() => httpGet(SITE + path, { accept: "application/json" }));
+  if (!probe.ok) {
+    record(name, "warn", `${path} 不可用：${probe.error.message}`);
+  } else if (probe.value.status === 405) {
+    record(name, "ok", "路由在线（GET→405，只读探测未写库）");
+  } else {
+    record(name, "warn", `${path} GET→HTTP ${probe.value.status}（应为 405；404 可能是没部署）`);
+  }
+}
+
 // ── 4/5. 站点发布快照（私仓后不再匿名读 GitHub Releases）────────────────────
 // 发布包是否真的存在、能不能下，统一由第 7 项的 `/api/release` + `/dl` 校验；
 // 这里只确认构建用的快照文件读得出来、资产数齐全。
