@@ -22,8 +22,19 @@ export const UPSTREAM_TIMEOUT_MS = 6000;
 /** Upstream statuses that mean "our quota is gone" — worth a short negative cache. */
 export const RATE_LIMITED_STATUSES: readonly number[] = [403, 429];
 
-/** Allowed upstream path prefixes (own repos only). */
-export const GITHUB_ALLOW_PREFIX: readonly string[] = ['repos/imAiBOX/'];
+/**
+ * Allowed upstream path prefixes (public repos only).
+ *
+ * `aibox-app` is private since 2026-12-16; proxying paths under it only produces
+ * anonymous 404s and leaks the private repo name in cache keys/logs. Keep this
+ * list to repos the site actually reads anonymously:
+ *   - `aibox-registry`: app catalog / live version contents
+ *   - `aibox-releases`: public binary mirror releases (fallback update metadata)
+ */
+export const GITHUB_ALLOW_PREFIX: readonly string[] = [
+  'repos/imAiBOX/aibox-registry/',
+  'repos/imAiBOX/aibox-releases/',
+];
 
 /** Is this upstream path allowed to be proxied? */
 export function isAllowedGithubPath(path: string): boolean {

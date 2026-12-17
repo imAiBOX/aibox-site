@@ -23,24 +23,24 @@ export const onRequest: PagesFunction = async ({ request }) => {
     },
     // Exact URL + headers of the failing cache-miss path (nonexistent tag → 404).
     'proxy-tags': {
-      url: 'https://api.github.com/repos/imAiBOX/aibox-app/releases/tags/definitely-not-a-tag-xyz',
+      url: 'https://api.github.com/repos/imAiBOX/aibox-releases/releases/tags/definitely-not-a-tag-xyz',
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'aibox-site-build', 'X-GitHub-Api-Version': '2022-11-28' },
     },
     // Real releases/latest with proxy headers (may hit GitHub rate limit → 403).
     'proxy-latest': {
-      url: 'https://api.github.com/repos/imAiBOX/aibox-app/releases/latest',
+      url: 'https://api.github.com/repos/imAiBOX/aibox-releases/releases/latest',
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'aibox-site-build', 'X-GitHub-Api-Version': '2022-11-28' },
     },
     // Full replica of github.ts's cache-miss tail: decide + a 502 JSON response.
     full: {
-      url: 'https://api.github.com/repos/imAiBOX/aibox-app/releases/tags/definitely-not-a-tag-xyz',
+      url: 'https://api.github.com/repos/imAiBOX/aibox-releases/releases/tags/definitely-not-a-tag-xyz',
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'aibox-site-build', 'X-GitHub-Api-Version': '2022-11-28' },
       replicate: true,
       fullTail: true,
     },
     // Replica of github.ts's cache-key + readCache stage (never throws there).
     readcache: {
-      url: 'https://api.github.com/repos/imAiBOX/aibox-app/releases/tags/definitely-not-a-tag-xyz',
+      url: 'https://api.github.com/repos/imAiBOX/aibox-releases/releases/tags/definitely-not-a-tag-xyz',
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'aibox-site-build', 'X-GitHub-Api-Version': '2022-11-28' },
       replicate: true,
     },
@@ -53,7 +53,7 @@ export const onRequest: PagesFunction = async ({ request }) => {
     if (target.replicate) {
       const tA = Date.now();
       try {
-        const cacheKey = new Request(`https://aibox.im/api/github?path=${encodeURIComponent('repos/imAiBOX/aibox-app/releases/tags/definitely-not-a-tag-xyz')}`, { method: 'GET' });
+        const cacheKey = new Request(`https://aibox.im/api/github?path=${encodeURIComponent('repos/imAiBOX/aibox-releases/releases/tags/definitely-not-a-tag-xyz')}`, { method: 'GET' });
         const hit = await caches.default.match(cacheKey);
         steps.push({ step: 'A.cacheKey+match', ms: Date.now() - tA, detail: hit ? `hit status=${hit.status}` : 'miss' });
       } catch (e) {

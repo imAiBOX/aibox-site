@@ -12,20 +12,22 @@ import {
   summarizeRatelimit,
 } from './github-proxy.ts';
 
-test('only own repos are proxied', () => {
-  assert.ok(isAllowedGithubPath('repos/imAiBOX/aibox-app/releases/latest'));
+test('only public own repos are proxied', () => {
+  assert.ok(isAllowedGithubPath('repos/imAiBOX/aibox-releases/releases/latest'));
   assert.ok(isAllowedGithubPath('/repos/imAiBOX/aibox-registry/contents/index.json'));
+  // aibox-app is private; proxy must not expose or cache paths under it.
+  assert.equal(isAllowedGithubPath('repos/imAiBOX/aibox-app/releases/latest'), false);
   assert.equal(isAllowedGithubPath('repos/evil/repo'), false);
   assert.equal(isAllowedGithubPath('../secrets'), false);
   assert.equal(isAllowedGithubPath(''), false);
 });
 
 test('the route is query-param only', () => {
-  const ok = resolveProxyPath('https://aibox.im/api/github?path=repos/imAiBOX/aibox-app/releases/latest');
-  assert.deepEqual(ok, { ok: true, rel: 'repos/imAiBOX/aibox-app/releases/latest' });
+  const ok = resolveProxyPath('https://aibox.im/api/github?path=repos/imAiBOX/aibox-releases/releases/latest');
+  assert.deepEqual(ok, { ok: true, rel: 'repos/imAiBOX/aibox-releases/releases/latest' });
 
   // The path form is a 404 on Pages (no wildcard file names) → must be rejected loudly.
-  const pathForm = resolveProxyPath('https://aibox.im/api/github/repos/imAiBOX/aibox-app/releases/latest');
+  const pathForm = resolveProxyPath('https://aibox.im/api/github/repos/imAiBOX/aibox-releases/releases/latest');
   assert.equal(pathForm.ok, false);
   assert.match(pathForm.ok ? '' : pathForm.reason, /missing path parameter/);
 

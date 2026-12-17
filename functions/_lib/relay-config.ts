@@ -25,7 +25,7 @@ export const RELAY_CONFIG_KEYS = [
   'relay.budgetMs',
 ] as const;
 
-/** 上游契约 v1.3.1 §13 的渠道开通参数（改动需双方书面确认，故写成常量而非随手可改的配置）。 */
+/** 上游契约 v1.4.3 §12 的渠道开通参数（改动需双方书面确认，故写成常量而非随手可改的配置）。 */
 export const RELAY_DEFAULTS = {
   channelKey: 'aibox',
   codePrefix: 'ABX',

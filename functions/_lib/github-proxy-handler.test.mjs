@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { onRequest } from '../api/github.ts';
 import { NEGATIVE_CACHE_SECONDS } from '../_lib/github-proxy.ts';
 
-const rel = 'repos/imAiBOX/aibox-app/releases/latest';
+const rel = 'repos/imAiBOX/aibox-releases/releases/latest';
 const req = (url) => onRequest({ request: new Request(url) });
 const url = `https://aibox.im/api/github?path=${rel}`;
 
