@@ -10,14 +10,20 @@
       "size": 22557184,
       "url": "https://aibox.im/dl/AiBOX-v0.1.72-windows-x64.exe",
       "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-windows-x64.exe",
-      "sha256": "6404f9e574338366f7f97da62be1c86df12f84567af8090eda942cd31b645281"
+      "sha256": "6404f9e574338366f7f97da62be1c86df12f84567af8090eda942cd31b645281",
+      "mirrors": [
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.72/AiBOX-v0.1.72-windows-x64.exe"
+      ]
     },
     {
       "name": "AiBOX-v0.1.72-macos-universal.dmg",
       "size": 17584092,
       "url": "https://aibox.im/dl/AiBOX-v0.1.72-macos-universal.dmg",
       "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.72/AiBOX-v0.1.72-macos-universal.dmg",
-      "sha256": "6b0cd40e336401d976578b430d5061e78b01332a673dba0649e7f8eee179f9f4"
+      "sha256": "6b0cd40e336401d976578b430d5061e78b01332a673dba0649e7f8eee179f9f4",
+      "mirrors": [
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.72/AiBOX-v0.1.72-macos-universal.dmg"
+      ]
     }
   ]
 }

@@ -269,6 +269,39 @@ if (!channelProbe.ok) {
       : problems.join("；"),
   );
   if (rangeWarn) record("更新通道·续传", "warn", rangeWarn);
+
+  // ── 7a. 附加下载镜像（清单 `assets[].mirrors`）────────────────────────────
+  // 主源活着不代表备用镜像没烂。镜像不是权威（字节以 sha256 校验），
+  // 所以这里只做 HEAD 可用性 + 大小核对；失败记 warn，不把整站体检判红。
+  const mirrorPairs = assets.flatMap((a) =>
+    (Array.isArray(a?.mirrors) ? a.mirrors : []).map((url) => ({ name: a.name, url, size: a.size })),
+  );
+  if (mirrorPairs.length === 0) {
+    record("下载镜像", "warn", "清单里还没有附加镜像（只有单一来源）");
+  } else {
+    const badMirrors = [];
+    let checked = 0;
+    for (const { name, url, size } of mirrorPairs) {
+      if (typeof url !== "string" || !/^https:\/\//.test(url)) {
+        badMirrors.push(`${name}: 非 https 地址`);
+        continue;
+      }
+      const head = await timed(() => httpHead(url));
+      checked += 1;
+      if (!head.ok) badMirrors.push(`${name}: ${head.error.message}`);
+      else if (head.value.status !== 200) badMirrors.push(`${name}: HTTP ${head.value.status}`);
+      else if (Number.isFinite(head.value.length) && typeof size === "number" && head.value.length !== size) {
+        badMirrors.push(`${name}: 大小 ${head.value.length}B ≠ 清单 ${size}B`);
+      }
+    }
+    record(
+      "下载镜像",
+      badMirrors.length === 0 ? "ok" : "warn",
+      badMirrors.length === 0
+        ? `${checked} 条镜像 URL 可达且大小一致`
+        : `${badMirrors.length}/${mirrorPairs.length} 条镜像异常：${badMirrors.join("；")}`,
+    );
+  }
 }
 
 // ── 7b. 容量水位（免费额度会不会先被打满）───────────────────────────────────────

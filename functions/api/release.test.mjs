@@ -29,6 +29,8 @@ test('200：契约字段齐全，资产 url 指向自有域名', async () => {
     assert.match(a.sha256, /^[0-9a-f]{64}$/);
     assert.ok(Number.isSafeInteger(a.size) && a.size > 0);
     assert.equal(a.githubUrl, undefined, 'githubUrl 只给 CI 拉包用，不外发');
+    assert.ok(Array.isArray(a.mirrors) && a.mirrors.length > 0, '附加镜像随清单下发');
+    for (const m of a.mirrors) assert.match(m, /^https:\/\//);
   }
 });
 

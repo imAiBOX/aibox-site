@@ -6,8 +6,9 @@
 // 所以「下载页给的版本」与「升级接口报的版本」天然是同一份数据，不会再漂移。
 //
 // 契约（客户端 `crates/aibox-core/src/selfupdate.rs::parse_manifest_body` 消费）：
-//   { tag, version, publishedAt, htmlUrl, notes, assets: [{ name, size, sha256, url }] }
+//   { tag, version, publishedAt, htmlUrl, notes, assets: [{ name, size, sha256, url, mirrors? }] }
 //   - `tag` 必填（`vX.Y.Z`）；`assets[].url` 指向 `https://aibox.im/dl/<name>`（自有域名）；
+//   - `assets[].mirrors` 可选：附加下载镜像（仅 https；客户端有独立白名单 + 下载后仍验 sha256）；
 //   - 字段原样输出，**不补默认值**：缺字段就是清单本身有问题，客户端会回落 GitHub。
 //
 // 缓存：Pages Function 不吃边缘缓存（`cf-cache-status: DYNAMIC`），所以自己带
@@ -15,7 +16,7 @@
 // 发版是人工动作，最坏情况多等 5 分钟让老客户端看到新版。
 import manifest from '../../src/data/verified-release.json' with { type: 'json' };
 
-type ManifestAsset = { name: string; size: number; sha256: string; url: string; githubUrl?: string };
+type ManifestAsset = { name: string; size: number; sha256: string; url: string; githubUrl?: string; mirrors?: string[] };
 type Manifest = {
   tag: string;
   version?: string;
@@ -38,6 +39,9 @@ function publicManifest(m: Manifest) {
       size: a.size,
       sha256: a.sha256,
       url: a.url,
+      ...(Array.isArray(a.mirrors) && a.mirrors.length > 0
+        ? { mirrors: a.mirrors.filter((u) => typeof u === 'string' && /^https:\/\//.test(u)) }
+        : {}),
     })),
   };
 }

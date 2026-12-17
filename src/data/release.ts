@@ -7,6 +7,8 @@ export type ReleaseAsset = {
   url: string;
   /** GitHub release 资产地址——CI 用它把包拉进 `public/dl/`（转私仓后需要 token） */
   githubUrl?: string;
+  /** 附加下载镜像（只作下载通道，字节仍以 sha256 校验；/api/release 原样输出） */
+  mirrors?: string[];
   sha256: string;
 };
 
