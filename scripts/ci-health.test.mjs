@@ -40,7 +40,7 @@ test('latestCompleted 只看已完成，并按 updated_at 取最新', () => {
   assert.equal(latestCompleted(runs).conclusion, 'failure');
   // 失败之后已经绿了 = 已修复，不报警。
   const fixed = [run({ conclusion: 'failure', updated_at: '2026-12-13T12:00:00Z' }), run({ conclusion: 'success', updated_at: '2026-12-13T13:00:00Z' })];
-  assert.equal(repoVerdict('imAiBOX/aibox-app', fixed, NOW).state, 'ok');
+  assert.equal(repoVerdict('imAiBOX/aibox-site', fixed, NOW).state, 'ok');
   assert.equal(latestCompleted([]), null);
   assert.equal(latestCompleted(undefined), null);
 });
@@ -69,13 +69,13 @@ test('ageHours / scheduleVerdict：36 小时没跑就提醒（GitHub 60 天无�
 });
 
 test('reposFrom：默认只查两个公开仓，私有仓只能从 secret 注入', () => {
-  assert.deepEqual([...DEFAULT_REPOS], ['imAiBOX/aibox-app', 'imAiBOX/aibox-site']);
+  assert.deepEqual([...DEFAULT_REPOS], ['imAiBOX/aibox-site', 'imAiBOX/aibox-registry']);
   assert.deepEqual(reposFrom(undefined), [...DEFAULT_REPOS]);
   assert.deepEqual(reposFrom(''), [...DEFAULT_REPOS]);
   // 去重 + 过滤非法项
   assert.deepEqual(reposFrom('imAiBOX/aibox-site, owner/extra-repo ,bad,/,x/y/z'), [
-    'imAiBOX/aibox-app',
     'imAiBOX/aibox-site',
+    'imAiBOX/aibox-registry',
     'owner/extra-repo',
   ]);
 });

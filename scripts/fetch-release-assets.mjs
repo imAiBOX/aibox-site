@@ -28,7 +28,7 @@ const TIMEOUT_MS = 180_000;
 
 /** 快照资产 → 下载计划（过滤掉不安全/超限的名字，纯函数便于离线单测）。
  *
- * 来源优先级：`githubUrl`（GitHub 资产地址）→ `url`（自有下载通道）。
+ * 来源优先级：`githubUrl`（公开镜像仓 aibox-releases 的资产地址）→ `url`（自有下载通道）。
  * 为什么要 `githubUrl`：`url` 现在是 `https://aibox.im/dl/<name>`（客户端下载走自有域名），
  * 而本脚本的职责恰恰是**填充** `public/dl/` —— 拿镜像当来源会变成自己拉自己（死循环）。
  */
@@ -68,7 +68,7 @@ export function verifyAsset(buf, asset) {
   return { ok: true, reason: '' };
 }
 
-/** 解析公开 Release 下载地址 → owner/repo/tag/name（私有仓要据此改走 API 资产端点）。 */
+/** 解析 Release 下载地址 → owner/repo/tag/name（带 token 时改走 API 资产端点）。 */
 export function parseGitHubReleaseDownloadUrl(url) {
   const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/download\/([^/?#]+)\/([^/?#]+)$/.exec(String(url ?? ''));
   if (!m) return null;
@@ -80,8 +80,8 @@ export function parseGitHubReleaseDownloadUrl(url) {
 }
 
 async function resolvePrivateAssetUrl(url, token) {
-  // 私有仓的 `github.com/.../releases/download/...` 即使带 token 也 404；
-  // 必须走 `/repos/.../releases/assets/:id` + Accept: octet-stream（会 302 到签名地址）。
+  // 私有仓（旧版 aibox-app）的 release 下载地址即使带 token 也 404；
+  // 带 token 时统一走 `/repos/.../releases/assets/:id` + Accept: octet-stream（会 302 到签名地址，公开仓同样适用）。
   const parsed = parseGitHubReleaseDownloadUrl(url);
   if (!parsed) return url;
   const releaseUrl = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/releases/tags/${encodeURIComponent(parsed.tag)}`;
@@ -102,7 +102,7 @@ async function resolvePrivateAssetUrl(url, token) {
 
 async function download(url) {
   const headers = { accept: 'application/octet-stream', 'user-agent': 'aibox-site-mirror' };
-  // 源码仓为私有后，release 资产对匿名请求 404 → CI 里必须带 token（GH_TOKEN / GITHUB_TOKEN）。
+  // 公开镜像仓匿名可下；CI 仍可能带 token（GH_TOKEN / GITHUB_TOKEN）用于旧私有仓路径。
   // token 只在内存里拼请求头：不落盘、不打印。
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
   let target = url;

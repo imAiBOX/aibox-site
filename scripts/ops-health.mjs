@@ -29,7 +29,7 @@ const SITE = process.env.AIBOX_SITE ?? "https://aibox.im";
 // 后台域名**不写进这个仓**（公仓，pre-push 扫描会拒）：从环境变量读，没配就跳过这项。
 // 运维脚本在本机 cron 里跑，`AIBOX_ADMIN=https://<后台域名>` 写在自己的 crontab/`.envrc` 里。
 const ADMIN = process.env.AIBOX_ADMIN ?? "";
-const REPO = process.env.AIBOX_REPO ?? "imAiBOX/aibox-app";
+const REPO = process.env.AIBOX_REPO ?? "imAiBOX/aibox-releases";
 const TIMEOUT_MS = Number(process.env.OPS_TIMEOUT_MS ?? 12_000);
 
 const results = [];

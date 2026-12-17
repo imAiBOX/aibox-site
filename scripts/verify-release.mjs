@@ -2,7 +2,7 @@
 // 一次发布是否「四处一致」—— `node scripts/verify-release.mjs [--tag vX.Y.Z] [--json]`
 //
 // 四处：
-//   1. GitHub release（api.github.com/repos/imAiBOX/aibox-app/releases/tags/<tag>；无 tag 用 /latest）
+//   1. GitHub release（api.github.com/repos/imAiBOX/aibox-releases/releases/tags/<tag>；无 tag 用 /latest）
 //      资产名 / 大小 / digest（GitHub 自己算的 sha256，比本地 shasum 可信）
 //   2. 站点快照 src/data/verified-release.json（下载页 = 构建时快照，钉错版本 = 用户下到旧包）
 //   3. 线上下载通道 https://aibox.im/dl/<asset>（静态资产 / R2 二选一，支持 Range，>24MiB 跳过）
@@ -22,7 +22,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const DEFAULT_REPO = "imAiBOX/aibox-app";
+export const DEFAULT_REPO = "imAiBOX/aibox-releases";
 export const DEFAULT_DL_BASE = "https://aibox.im";
 /** Cloudflare Pages 直传单文件上限 25 MiB，留 1 MiB 余量（与 fetch-release-assets.mjs 同口径）。 */
 export const MIRROR_MAX_BYTES = 24 * 1024 * 1024;

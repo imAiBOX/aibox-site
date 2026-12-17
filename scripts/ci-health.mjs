@@ -21,7 +21,7 @@
 import { spawnSync } from 'node:child_process';
 
 /** 默认巡检的仓库：都是公开仓库，无需鉴权即可读 actions 运行。 */
-export const DEFAULT_REPOS = Object.freeze(['imAiBOX/aibox-app', 'imAiBOX/aibox-site']);
+export const DEFAULT_REPOS = Object.freeze(['imAiBOX/aibox-site', 'imAiBOX/aibox-registry']);
 
 /**
  * 解析要巡检的仓库列表。

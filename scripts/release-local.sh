@@ -38,7 +38,7 @@ MAC_HOST="${MAC_HOST:-mac@192.168.1.10}"
 MAC_KEY="${MAC_KEY:-$HOME/.ssh/aibox_mac}"
 RELNOTE="${RELNOTE:-/tmp/relnote.md}"
 OUT_DIR="${OUT_DIR:-$(cd "$SITE_DIR/.." && pwd)/tmp/release}"
-GH_REPO="imAiBOX/aibox-app"
+GH_REPO="imAiBOX/aibox-releases"
 export GH_PROMPT_DISABLED=1 # 没登录时直接报错，而不是挂着等输入
 
 usage() {
@@ -357,7 +357,7 @@ STATE="dmg 已回传并核对，但还没发布——GitHub / 站点都没变，
 note "--target main：不能传 sha（v0.1.52 实测 422 target_commitish is invalid）"
 # --repo 绝对不能省：`gh release create` 不给 --repo 时按「当前目录所属仓库」解析，
 #   而本脚本是从 aibox-site 里跑的 → v0.1.61 实测把 AiBOX 的 dmg 发进了 imAiBOX/aibox-site
-#   （release + tag 都建在站点仓，随后 gh api 查 aibox-app 的 tag 直接 404）。
+#   （release + tag 都建在站点仓，随后 gh api 查 aibox-releases 的 tag 直接 404）。
 run gh release create "$TAG" --repo "$GH_REPO" --target main --title "AiBOX $TAG" --notes-file "$RELNOTE" "$LOCAL_DMG"
 STATE="release $TAG 已发布（mac 包在），但 digest 还没核对 / Windows exe 和站点钉版本还没跟上"
 
@@ -410,7 +410,7 @@ cat <<EOF
        call corepack.cmd pnpm@11.20.0 install --frozen-lockfile
        call corepack.cmd pnpm@11.20.0 exec tauri build --no-bundle
      产物 target\release\AiBOX.exe → 改名 $EXE → 上传：
-       gh release upload $TAG $EXE --repo imAiBOX/aibox-app   # 同样必须带 --repo（脚本工作目录在站点仓）
+       gh release upload $TAG $EXE --repo ${GH_REPO}   # 同样必须带 --repo（脚本工作目录在站点仓）
      版本核对（PowerShell）：(Get-Item .\\AiBOX.exe).VersionInfo.ProductVersion
 
   2) 站点钉版本（aibox-site，决定下载页 + /api/release 两边一起变）：

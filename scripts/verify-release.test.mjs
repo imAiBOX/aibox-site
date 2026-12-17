@@ -37,7 +37,7 @@ const manifestOf = (over = {}) => ({
   tag: 'v0.1.59',
   version: '0.1.59',
   publishedAt: '2026-12-10T17:25:00Z',
-  htmlUrl: 'https://github.com/imAiBOX/aibox-app/releases/tag/v0.1.59',
+  htmlUrl: 'https://github.com/imAiBOX/aibox-releases/releases/tag/v0.1.59',
   notes: '',
   assets: [
     { name: EXE, size: 1000, sha256: shaA, url: `https://aibox.im/dl/${EXE}` },
@@ -108,7 +108,7 @@ test('全一致：四处对齐 → ok，且确实查了清单与 HEAD /dl/', asy
   );
   assert.equal(r.manifest.tag, 'v0.1.59');
   // 缺省 tag 走 /releases/tags/v0.1.59，不是 /latest
-  assert.match(fetchImpl.calls[0].url, /\/releases\/tags\/v0\.1\.59$/);
+  assert.match(fetchImpl.calls[0].url, /\/repos\/imAiBOX\/aibox-releases\/releases\/tags\/v0\.1\.59$/);
   assert.match(formatReport(r), /四处一致/);
   assert.match(formatReport(r), /api\/release → v0\.1\.59 · 2 个资产/);
 });
@@ -297,7 +297,7 @@ test('清单 sha256 与快照不符 → manifest-digest-mismatch（客户端会�
 
 test('清单 url 指向 GitHub / 非 https → manifest-url（转私仓后 404）', async () => {
   const toGh = manifestOf().assets.map((a) =>
-    a.name === EXE ? { ...a, url: `https://github.com/imAiBOX/aibox-app/releases/download/v0.1.59/${EXE}` } : a,
+    a.name === EXE ? { ...a, url: `https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.59/${EXE}` } : a,
   );
   const r = await verifyRelease({ pinned, fetchImpl: mockFetch({ manifest: manifestOf({ assets: toGh }) }) });
   assert.equal(r.ok, false);

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const verified = JSON.parse(readFileSync(new URL('./verified-release.json', import.meta.url), 'utf8'));
 test('verified download snapshot contains both platform assets and checksums', () => {
   assert.match(verified.tag, /^v\d+\.\d+\.\d+$/);
-  const releaseBase = 'https://github.com/imAiBOX/aibox-app/releases';
+  const releaseBase = 'https://github.com/imAiBOX/aibox-releases/releases';
   assert.equal(verified.tag, `v${verified.version}`, 'version 必须与 tag 对应（/api/release 契约）');
   assert.equal(typeof verified.notes, 'string');
   assert.equal(verified.htmlUrl, `${releaseBase}/tag/${verified.tag}`);
