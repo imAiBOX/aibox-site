@@ -12,7 +12,8 @@
       "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.73/AiBOX-v0.1.73-macos-universal.dmg",
       "sha256": "344512a151871859745016ad9db7682a0bbff7581b20d1100eda7b359035a04e",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.73/AiBOX-v0.1.73-macos-universal.dmg"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.73/AiBOX-v0.1.73-macos-universal.dmg",
+        "https://zenodo.org/records/25312354/files/AiBOX-v0.1.73-macos-universal.dmg?download=1"
       ]
     },
     {
@@ -22,7 +23,8 @@
       "githubUrl": "https://github.com/imAiBOX/aibox-app/releases/download/v0.1.73/AiBOX-v0.1.73-windows-x64.exe",
       "sha256": "0fa1dea2f94e5db7e8648882c56906a050e9d5abb27042c49e4a7d1673e28afd",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.73/AiBOX-v0.1.73-windows-x64.exe"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.73/AiBOX-v0.1.73-windows-x64.exe",
+        "https://zenodo.org/records/25312354/files/AiBOX-v0.1.73-windows-x64.exe?download=1"
       ]
     }
   ]
