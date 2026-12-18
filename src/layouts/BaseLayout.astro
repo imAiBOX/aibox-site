@@ -27,6 +27,22 @@ interface Props {
 }
 const { lang, title, description, jsonLd = [], noindex = false, preloadLcp = false } = Astro.props;
 const d = t(lang);
+// 「智能盒子」按页面语种翻译（不要在任何语种硬编码中文名）；JSON-LD alternateName 同样按语种给出。
+const brandAltName: Record<string, string> = {
+  en: 'Smart Box',
+  zh: '智能盒子',
+  'zh-tw': '智能盒子',
+  ja: 'スマートボックス',
+  ko: '스마트 박스',
+  hi: 'स्मार्ट बॉक्स',
+  vi: 'Hộp thông minh',
+  tr: 'Akıllı Kutu',
+  pt: 'caixa inteligente',
+  id: 'kotak pintar',
+  fr: 'boîte intelligente',
+  de: 'intelligente Box',
+  es: 'caja inteligente',
+};
 // 语种元数据：`translated=false` 的语种整页回落英文 → 不声明 hreflang、加 noindex、顶部提示条
 const meta = langMeta(lang);
 const isTranslated = meta?.translated === true;
@@ -47,7 +63,7 @@ const websiteLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'AiBOX.im',
-  alternateName: ['AiBOX', '智能盒子'],
+  alternateName: ['AiBOX', brandAltName[lang] ?? 'Smart Box'],
   url: SITE,
   // 只声明真实存在的翻译版本（未翻译语种不冒充本地化）
   inLanguage: translatedLangs.map((l) => l.bcp47),

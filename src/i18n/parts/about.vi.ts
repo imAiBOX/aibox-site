@@ -8,7 +8,7 @@ import type { PagesPartial } from '../pages.ts';
 const part: Pick<PagesPartial, 'about'> = {
   about: {
     title: 'Về AiBOX',
-    lede: 'AiBOX (tên tiếng Trung: 智能盒子) cài các công cụ AI cho máy tính, dành cho những người chỉ muốn mọi thứ chạy được.',
+    lede: 'AiBOX (Hộp thông minh) cài các công cụ AI cho máy tính, dành cho những người chỉ muốn mọi thứ chạy được.',
     blocks: [
       {
         h: 'Đây là gì',

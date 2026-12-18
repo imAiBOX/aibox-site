@@ -8,7 +8,7 @@ import type { PagesPartial } from '../pages.ts';
 const part: Pick<PagesPartial, 'about'> = {
   about: {
     title: '關於 AiBOX',
-    lede: 'AiBOX（中文名：智能盒子）替「只想讓它直接能用」的人，安裝桌面上的 AI 工具。',
+    lede: 'AiBOX（智能盒子）替「只想讓它直接能用」的人，安裝桌面上的 AI 工具。',
     blocks: [
       {
         h: '這是什麼',

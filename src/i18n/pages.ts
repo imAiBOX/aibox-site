@@ -142,7 +142,7 @@ const en = {
 
   about: {
     title: 'About AiBOX',
-    lede: 'AiBOX (中文名：智能盒子) installs desktop AI tools for people who want them to work — and it does not call it done until they do.',
+    lede: 'AiBOX (Smart Box) installs desktop AI tools for people who want them to work — and it does not call it done until they do.',
     blocks: [
       {
         h: 'What it is',
@@ -950,7 +950,7 @@ const zh: PagesDict = {
 
   about: {
     title: '关于 AiBOX',
-    lede: 'AiBOX（中文名：智能盒子）——给只想「装好能用」的人做的桌面 AI 工具安装助手；在应用真的能用之前，它不会说「装完了」。',
+    lede: 'AiBOX（智能盒子）——给只想「装好能用」的人做的桌面 AI 工具安装助手；在应用真的能用之前，它不会说「装完了」。',
     blocks: [
       {
         h: '它是什么',

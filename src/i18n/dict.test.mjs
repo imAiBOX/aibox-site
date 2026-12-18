@@ -90,6 +90,14 @@ test('zh falls back per key, not per block', () => {
   assert.equal(t('en').hero.title, 'Installed until it works.');
 });
 
+test('non-Chinese site dict does not hardcode the Chinese brand nickname', () => {
+  for (const route of SITE_LANGS.map((l) => l.route)) {
+    if (route === 'zh' || route === 'zh-tw') continue;
+    assert.ok(!JSON.stringify(t(route)).includes('智能盒子'), `${route} 的文案仍硬编码「智能盒子」`);
+    assert.ok(!JSON.stringify(t(route)).includes('中文名'), `${route} 的文案仍包含「中文名」标签`);
+  }
+});
+
 test('no leaf in any supported language resolves to undefined', () => {
   for (const lang of LANGS) {
     const merged = leaves(t(lang));

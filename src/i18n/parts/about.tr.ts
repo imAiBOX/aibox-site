@@ -8,7 +8,7 @@ import type { PagesPartial } from '../pages.ts';
 const part: Pick<PagesPartial, 'about'> = {
   about: {
     title: 'AiBOX hakkında',
-    lede: 'AiBOX (Çince adı: 智能盒子), bilgisayardaki AI araçlarının yalnızca çalışmasını isteyenler için onları kurar — ve çalıştığını görmeden bitmiş saymaz.',
+    lede: 'AiBOX (Akıllı Kutu), bilgisayardaki AI araçlarının yalnızca çalışmasını isteyenler için onları kurar — ve çalıştığını görmeden bitmiş saymaz.',
     blocks: [
       {
         h: 'Nedir',

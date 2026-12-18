@@ -76,6 +76,18 @@ test('分组级合并：未交付的分组整组回落英文，不出现中英�
   }
 });
 
+test('不残留中文名标签/非中文页面不硬编码中文品牌名', () => {
+  for (const route of LANG_ROUTES) {
+    const content = JSON.stringify(pt(route));
+    assert.ok(!content.includes('中文名'), `${route} 仍包含「中文名」标签`);
+    if (route !== 'zh' && route !== 'zh-tw') {
+      assert.ok(!content.includes('智能盒子'), `${route} 仍硬编码中文「智能盒子」`);
+    }
+  }
+  assert.match(pt('en').about.lede, /Smart Box/);
+  assert.match(pt('en').about.lede, /^AiBOX \(Smart Box\)/);
+});
+
 test('未翻译语种整页回落英文（不会返回 undefined 或缺键）', () => {
   // 13 语种已全部就绪，这里用「不认识的标签」当反例（与 dict.test.mjs 同一约定）
   const dict = pt('xx-YY');

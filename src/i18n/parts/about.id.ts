@@ -8,7 +8,7 @@ import type { PagesPartial } from '../pages.ts';
 const part: Pick<PagesPartial, 'about'> = {
   about: {
     title: 'Tentang AiBOX',
-    lede: 'AiBOX (nama Mandarin: 智能盒子) memasang alat AI untuk komputer bagi orang yang cuma ingin semuanya langsung jalan.',
+    lede: 'AiBOX (kotak pintar) memasang alat AI untuk komputer bagi orang yang cuma ingin semuanya langsung jalan.',
     blocks: [
       {
         h: 'Apa ini',
