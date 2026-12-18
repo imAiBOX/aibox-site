@@ -1,28 +1,28 @@
 {
-  "tag": "v0.1.81",
-  "version": "0.1.81",
-  "publishedAt": "2026-12-18T12:56:54Z",
-  "htmlUrl": "https://github.com/imAiBOX/aibox-releases/releases/tag/v0.1.81",
-  "notes": "安装体统一为唯一的 AiBOX.app / AiBOX.exe（最新版），旧版本备份以 AiBOX-<版本>.app|exe 保留在隐藏的 versions 目录；自动清理同目录带版本号/数字的旧副本。包含 Windows 探针引号修复。",
+  "tag": "v0.1.82",
+  "version": "0.1.82",
+  "publishedAt": "2026-12-18T15:12:50Z",
+  "htmlUrl": "https://github.com/imAiBOX/aibox-releases/releases/tag/v0.1.82",
+  "notes": "修复下载统计：在计划确认页点击「开始安装」时上报下载计数（安装完成仍单独上报安装）；官网「先装这几个」与 AiBOX「为你推荐」统一由后台推荐位控制。",
   "assets": [
     {
-      "name": "AiBOX-v0.1.81-macos-universal.dmg",
-      "size": 17620059,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.81-macos-universal.dmg",
-      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.81/AiBOX-v0.1.81-macos-universal.dmg",
-      "sha256": "c6c4f24b5b5060c8ac2fd3977264f4b437549c896470317f59e138809bb8ca64",
+      "name": "AiBOX-v0.1.82-macos-universal.dmg",
+      "size": 17620456,
+      "sha256": "bd4c7e4159a58a305e376085c7e44a48c294e1099d5bbc2716261363b84473e0",
+      "url": "https://aibox.im/dl/AiBOX-v0.1.82-macos-universal.dmg",
+      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.82/AiBOX-v0.1.82-macos-universal.dmg",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.81/AiBOX-v0.1.81-macos-universal.dmg"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.82/AiBOX-v0.1.82-macos-universal.dmg"
       ]
     },
     {
-      "name": "AiBOX-v0.1.81-windows-x64.exe",
-      "size": 22629888,
-      "url": "https://aibox.im/dl/AiBOX-v0.1.81-windows-x64.exe",
-      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.81/AiBOX-v0.1.81-windows-x64.exe",
-      "sha256": "d67c0466ca03b758fc6a5b0703d933747895ee6fdc51ba17127c620ebea54825",
+      "name": "AiBOX-v0.1.82-windows-x64.exe",
+      "size": 22631936,
+      "sha256": "5e13bb37f5ccc28e065f6c3be904b669c532bee01932667b1d3b65fa0c28159a",
+      "url": "https://aibox.im/dl/AiBOX-v0.1.82-windows-x64.exe",
+      "githubUrl": "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.82/AiBOX-v0.1.82-windows-x64.exe",
       "mirrors": [
-        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.81/AiBOX-v0.1.81-windows-x64.exe"
+        "https://github.com/imAiBOX/aibox-releases/releases/download/v0.1.82/AiBOX-v0.1.82-windows-x64.exe"
       ]
     }
   ]
