@@ -99,6 +99,19 @@ function asCounts(v: unknown): StatsCounts {
  *   下一次 flush 起写出新形状（自动迁移，无需手工搬数据）。
  * 旧形状不可能与新形状混淆：app id 不会叫 views/downloads/installs，且旧值全是 number。
  */
+/** 对外展示口径的「下载数」：点击下载与安装完成是同一漏斗的两个事件，取二者较大值。
+ *  - 旧版客户端只上报 install：若 downloads 还是 0，按 installs 兜底显示，不把已装成的用户说成「0 下载」；
+ *  - 新版客户端在「开始安装」时上报 download、完成后上报 install：正常情况下 downloads ≥ installs，直接取 downloads；
+ *  - 取 max 而非相加：同一个安装绝不被算成两次下载（不重复计数）。
+ * 存储里仍保留各自原始计数（normalizeTotals/写回不动）。 */
+export function displayDownloads(downloads: StatsCounts, installs: StatsCounts): StatsCounts {
+  const out: StatsCounts = {};
+  for (const id of new Set([...Object.keys(downloads), ...Object.keys(installs)])) {
+    out[id] = Math.max(downloads[id] ?? 0, installs[id] ?? 0);
+  }
+  return out;
+}
+
 export function normalizeTotals(raw: unknown): StatsTotals {
   const empty: StatsTotals = { views: {}, downloads: {}, installs: {} };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return empty;

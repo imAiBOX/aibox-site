@@ -93,7 +93,7 @@ const dictFr = {
   home: {
     recommended: {
       title: 'Pour commencer',
-      lede: 'Sélectionné dans le catalogue selon la popularité et la facilité de mise en route.',
+      lede: "Les choix éditoriaux d'abord ; sinon, classés par téléchargements et installations réels.",
       count: (n: number) => `Ces ${n} applications pour démarrer`,
       cta: 'Voir toutes les applications',
       reasons: {

@@ -9,6 +9,7 @@ import {
   STATS_FLUSH_EVERY,
   STATS_KV_KEY,
   createStatsBuffer,
+  displayDownloads,
   normalizeTotals,
   parseStatsRequest,
 } from './stats.ts';
@@ -186,6 +187,28 @@ test('normalizeTotals handles legacy flat, new shape, and garbage', () => {
   assert.deepEqual(normalizeTotals('junk'), { views: {}, downloads: {}, installs: {} });
   // 脏值（负数/非数）被丢弃
   assert.deepEqual(normalizeTotals({ views: { a: -1, b: 'x', c: 2 } }).views, { c: 2 });
+});
+
+test('displayDownloads floors downloads at installs without double counting', () => {
+  // 旧版客户端只报 install（downloads=0, installs=2）→ 对外显示 2 下载
+  assert.deepEqual(displayDownloads({}, { aidog: 2 }), { aidog: 2 });
+  // 新版客户端开始安装报 download、完成报 install（downloads=5, installs=2）→ 取 downloads，不相加
+  assert.deepEqual(displayDownloads({ aidog: 5 }, { aidog: 2 }), { aidog: 5 });
+  // 两表并集、互不影响其他应用
+  assert.deepEqual(displayDownloads({ a: 1, b: 3 }, { a: 4, c: 2 }), { a: 4, b: 3, c: 2 });
+});
+
+test('GET endpoint exposes downloads floored at installs (old install-only data)', async () => {
+  const store = fakeStore({
+    [STATS_KV_KEY]: JSON.stringify({ views: { zed: 9 }, downloads: {}, installs: { zed: 3 } }),
+  });
+  const one = await (await get('?appId=zed', { stats: store })).json();
+  assert.equal(one.views, 9);
+  assert.equal(one.downloads, 3, 'downloads 对外用 displayDownloads 兜底');
+  assert.equal(one.installs, 3);
+  const all = await (await get('', { stats: store })).json();
+  assert.equal(all.downloads.zed, 3);
+  assert.equal(all.installs.zed, 3);
 });
 
 test('whitelist covers every current registry app id', () => {

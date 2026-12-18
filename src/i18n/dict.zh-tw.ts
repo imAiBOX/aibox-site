@@ -84,7 +84,7 @@ const dictZhTw = {
   home: {
     recommended: {
       title: '先從這幾個開始',
-      lede: '依熱門程度和上手難易度從目錄裡挑的，裝好就能用。',
+      lede: '營運推薦優先；未設定時依真實下載與安裝熱度排序。',
       count: (n: number) => `先看這 ${n} 個應用程式`,
       cta: '查看全部應用程式',
       reasons: {

@@ -86,7 +86,7 @@ const dictPt = {
   home: {
     recommended: {
       title: 'Comece por estes',
-      lede: 'Escolhidos do catálogo pela popularidade e pela facilidade de colocar para rodar.',
+      lede: 'Escolhas editoriais primeiro; caso contrário, ordenadas por downloads e instalações reais.',
       count: (n: number) => `${n} apps para começar`,
       cta: 'Ver todos os apps',
       reasons: {

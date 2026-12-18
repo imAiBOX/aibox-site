@@ -2,6 +2,7 @@
 // 容错红线：registry 仓刚建/内容由并行任务填充，任何失败（404/超时/格式不符）
 // 必须降级为内置占位数据，**构建绝不允许炸**。
 import { contentLang } from '../lib/content-lang.ts';
+import { normalizeRecommend } from './home-sections.ts';
 
 export type RegistryApp = {
   id: string;
@@ -165,6 +166,8 @@ function normalize(data: unknown): RegistryApp[] | null {
   return null;
 }
 
+export type RegistryRecommend = { pin: string[]; hide: string[] };
+
 export type RegistryResult = {
   apps: RegistryApp[];
   live: boolean;
@@ -174,6 +177,11 @@ export type RegistryResult = {
    * 缺失/脏值 → undefined，调用方回落 `CATEGORY_ORDER`（I1：构建永不因脏字段炸）。
    */
   categoriesOrder?: string[];
+  /**
+   * 运营推荐位（registry index 顶层 `recommend`）：官网「先装这几个」与 AiBOX「为你推荐」
+   * 共用同一份 pin/hide 名单；缺失/脏值归一为空名单。
+   */
+  recommend: RegistryRecommend;
 };
 
 // —— 应用详情（apps/<id>/app.json：落地页用 runtime/version/upstream/modelProviders） ——
@@ -371,10 +379,12 @@ export function fetchRegistry(): Promise<RegistryResult> {
             ? (data as { registryVersion: string }).registryVersion
             : undefined;
           const categoriesOrder = parseCategoriesOrder((data as { categoriesOrder?: unknown }).categoriesOrder);
+          const recommend = normalizeRecommend((data as { recommend?: unknown }).recommend);
           buildInfo = { live: true, source: url, version, apps: apps.length };
           console.log(`[registry] live source=${url} version=${version ?? 'unknown'} apps=${apps.length}` +
-            (categoriesOrder ? ` categoriesOrder=${categoriesOrder.length}` : ''));
-          return { apps, live: true, source: url, categoriesOrder };
+            (categoriesOrder ? ` categoriesOrder=${categoriesOrder.length}` : '') +
+            ` recommend=${recommend.pin.length}/${recommend.hide.length}`);
+          return { apps, live: true, source: url, categoriesOrder, recommend };
         }
       } catch {
         // 降级：换下一个源，全挂则用占位数据
@@ -382,7 +392,7 @@ export function fetchRegistry(): Promise<RegistryResult> {
     }
     buildInfo = { live: false, apps: FALLBACK_APPS.length };
     console.warn('[registry] WARNING: all sources unreachable — using fallback apps (stale content!)');
-    return { apps: FALLBACK_APPS, live: false };
+    return { apps: FALLBACK_APPS, live: false, recommend: { pin: [], hide: [] } };
   })();
   return pending;
 }

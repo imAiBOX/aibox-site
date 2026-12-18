@@ -118,7 +118,7 @@ const en = {
   home: {
     recommended: {
       title: 'Start with these',
-      lede: 'Picked from the catalog by popularity and how easy they are to get running.',
+      lede: 'Editorial picks first; otherwise ranked by real downloads and installs.',
       count: (n: number) => `${n} apps to start with`,
       cta: 'See all apps',
       reasons: {
@@ -346,7 +346,7 @@ const zh: DeepPartial<Dict> = {
   home: {
     recommended: {
       title: '先装这几个',
-      lede: '按热门度和上手难度从目录里挑的，装完就能用。',
+      lede: '运营推荐优先；未设置时按真实下载与安装热度排序。',
       count: (n: number) => `先看这 ${n} 个`,
       cta: '看全部应用',
       reasons: {

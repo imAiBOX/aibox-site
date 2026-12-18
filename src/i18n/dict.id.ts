@@ -93,7 +93,7 @@ const dictId = {
   home: {
     recommended: {
       title: 'Mulai dari sini',
-      lede: 'Dipilih dari katalog berdasarkan popularitas dan kemudahan menjalankannya.',
+      lede: 'Pilihan editorial lebih dulu; jika tidak ada, diurutkan berdasarkan unduhan dan pemasangan nyata.',
       count: (n: number) => `${n} aplikasi untuk memulai`,
       cta: 'Lihat semua aplikasi',
       reasons: {

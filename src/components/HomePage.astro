@@ -12,7 +12,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelRule from '../components/PixelRule.astro';
 import AppCard from '../components/AppCard.astro';
 import { fetchRegistry, landingHref, taglineFor } from '../data/registry';
-import { pickRecommended, groupByCategory, categoryEntries, normalizeCategoryOrder } from '../data/home-sections';
+import { fetchStatsSnapshot } from '../data/stats';
+import { pickRecommended, groupByCategory, categoryEntries, normalizeCategoryOrder, normalizeRecommend } from '../data/home-sections';
 import { t, type Lang } from '../i18n/dict';
 import { pt } from '../i18n/pages';
 
@@ -27,11 +28,14 @@ const categoryLabels = pt(lang).apps.categories as Record<string, string>;
 const labelFor = (key: string) => categoryLabels[key] ?? key;
 
 // I1 不变式：构建时拉 registry；失败自动降级为内置占位（fetchRegistry 内部容错，绝不抛）
-const registry = await fetchRegistry();
+// 同时拉主站真实计数（失败 = 全零，不阻塞构建）：未置顶时按 downloads+installs 热度排序。
+const [registry, stats] = await Promise.all([fetchRegistry(), fetchStatsSnapshot()]);
 const apps = registry.apps;
 
-// 推荐：最多 8 个（纯函数，确定性排序；理由只用 registry 真实字段）
-const recommended = pickRecommended(apps, 8);
+// 推荐：与 AiBOX「为你推荐」共用后台同一份 recommend 置顶/隐藏名单；
+// 官网最多 8 个：置顶在前（按后台顺序），不足按真实热度补满，无置顶则全按热度。
+const rec = normalizeRecommend(registry.recommend);
+const recommended = pickRecommended(apps, { max: 8, pin: rec.pin, hide: rec.hide, stats });
 // 分类顺序真源 = registry `categoriesOrder`（后台可改）；缺失/脏值回落 CATEGORY_ORDER，
 // 首页 chips 与目录页分组用同一份归一结果，两处顺序不会打架。
 const categoryOrder = normalizeCategoryOrder(registry.categoriesOrder);

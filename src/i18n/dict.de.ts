@@ -93,7 +93,7 @@ const dictDe = {
   home: {
     recommended: {
       title: 'Damit würden wir anfangen',
-      lede: 'Aus dem Katalog ausgewählt nach Beliebtheit und danach, wie leicht der Einstieg fällt.',
+      lede: 'Redaktionelle Empfehlungen zuerst; sonst nach echten Downloads und Installationen sortiert.',
       count: (n: number) => `Diese ${n} zum Start`,
       cta: 'Alle Apps ansehen',
       reasons: {

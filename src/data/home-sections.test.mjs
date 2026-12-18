@@ -8,6 +8,7 @@ import {
   hasOneKey,
   hasProvenPopularity,
   normalizeCategoryOrder,
+  normalizeRecommend,
   pickRecommended,
   recommendReason,
   recommendScore,
@@ -84,14 +85,62 @@ test('recommendations are capped at 8 and deterministic', () => {
   assert.deepEqual(pickRecommended(apps), first);
 });
 
-test('higher popularity and lower difficulty win; one-key support breaks ties upward', () => {
-  const apps = [
-    app('low', { popularity: 2, difficulty: 4 }),
-    app('hard', { popularity: 5, difficulty: 5 }),
-    app('easy', { popularity: 5, difficulty: 1 }),
-    app('onekey', { popularity: 5, difficulty: 1, keyProviders: ['TokensHubs', 'openai'] }),
-  ];
-  assert.deepEqual(pickRecommended(apps, 4).map((r) => r.app.id), ['onekey', 'easy', 'hard', 'low']);
+test('unpinned recommendations rank by downloads+installs heat, then views, then registry order', () => {
+  const apps = [app('a'), app('b'), app('c'), app('d')];
+  const stats = {
+    downloads: { a: 1, b: 2 },
+    installs: { a: 2, b: 1, c: 5 },
+    views: { a: 100, d: 10 },
+  };
+  // heat: c=5; a=3,b=3 → views a=100 > b=0; d=0
+  assert.deepEqual(
+    pickRecommended(apps, { max: 8, stats }).map((r) => r.app.id),
+    ['c', 'a', 'b', 'd'],
+  );
+  // 并列热度/浏览 → 保持 registry 原始顺序
+  assert.deepEqual(
+    pickRecommended(apps, { max: 8, stats: { downloads: { d: 1, b: 1 } } }).map((r) => r.app.id),
+    ['b', 'd', 'a', 'c'],
+  );
+});
+
+test('pinned apps come first in pin order; hidden/unknown/duplicate skipped; heat fills to max', () => {
+  const apps = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => app(id));
+  const stats = {
+    downloads: { b: 5, d: 4, e: 3, f: 1 },
+    installs: { c: 9 },
+    views: {},
+  };
+  const out = pickRecommended(apps, {
+    max: 4,
+    pin: ['e', 'ghost', 'e', 'a', 'c'],
+    hide: ['c'],
+    stats,
+  });
+  // pin 归一 → ['e','a']（c 被 hide 覆盖、ghost 不存在、重复 e 去掉）；余下按热度补满 b、d
+  assert.deepEqual(out.map((r) => r.app.id), ['e', 'a', 'b', 'd']);
+  // 携带推荐理由（真实字段）
+  assert.ok(out.every((r) => typeof r.reason === 'string' && r.reason.length > 0));
+  // 兼容旧调用：第二个参数传数字 = max
+  assert.deepEqual(pickRecommended(apps, 2).map((r) => r.app.id), ['a', 'b']);
+});
+
+test('hide removes an app from heat ranking; empty pin list = pure heat order', () => {
+  const apps = ['a', 'b', 'c'].map((id) => app(id));
+  const stats = { downloads: { c: 8, b: 3, a: 1 } };
+  assert.deepEqual(
+    pickRecommended(apps, { max: 8, pin: [], hide: ['c'], stats }).map((r) => r.app.id),
+    ['b', 'a'],
+  );
+});
+
+test('normalizeRecommend cleans junk, dedupes, and lets hide override pin', () => {
+  assert.deepEqual(normalizeRecommend(undefined), { pin: [], hide: [] });
+  assert.deepEqual(normalizeRecommend('junk'), { pin: [], hide: [] });
+  assert.deepEqual(
+    normalizeRecommend({ pin: [' a ', 'a', 42, '', 'b', 'c'], hide: ['c', 'c', null] }),
+    { pin: ['a', 'b'], hide: ['c'] },
+  );
 });
 
 test('recommendation reasons derive from real fields only', () => {
@@ -181,19 +230,7 @@ test('17 categories group in CATEGORY_ORDER (deterministic, other always last)',
   assert.deepEqual(keys, [...CATEGORY_ORDER]);
 });
 
-// ── 推荐降权：未标注 popularity 的新应用不挤掉已验证应用 ─────────────────
-test('apps without popularity are ranked below every proven app', () => {
-  const apps = [
-    // 未验证：字段看起来完美（难度 1 + 一个 key 通吃），但 registry 没给 popularity
-    app('untagged', { difficulty: 1, keyProviders: ['TokensHubs'] }),
-    app('weak-proven', { popularity: 1, difficulty: 5 }),
-    app('mid-proven', { popularity: 3, difficulty: 3 }),
-  ];
-  assert.deepEqual(pickRecommended(apps, 3).map((r) => r.app.id), ['mid-proven', 'weak-proven', 'untagged']);
-  // 未验证应用即使只有它一个也能被选（降权 ≠ 排除）
-  assert.deepEqual(pickRecommended([app('only-untagged', { difficulty: 1 })], 8).map((r) => r.app.id), ['only-untagged']);
-});
-
+// ── 推荐理由/兼容评分函数仍按真实 registry 字段计算 ──────────────────────
 test('recommendScore marks unproven apps lower than identical proven ones', () => {
   const proven = { popularity: 3, difficulty: 2 };
   const unproven = { difficulty: 2 };

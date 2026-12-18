@@ -93,7 +93,7 @@ const dictEs = {
   home: {
     recommended: {
       title: 'Empieza por aquí',
-      lede: 'Elegidas del catálogo por popularidad y facilidad de instalación.',
+      lede: 'Primero las recomendaciones editoriales; si no hay, ordenadas por descargas e instalaciones reales.',
       count: (n: number) => `Estas ${n}`,
       cta: 'Ver todas las aplicaciones',
       reasons: {

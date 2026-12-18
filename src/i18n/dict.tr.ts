@@ -92,7 +92,7 @@ const dictTr = {
   home: {
     recommended: {
       title: 'Bunlarla başlayın',
-      lede: 'Katalogdan popülerliğe ve kurulum kolaylığına göre seçildi.',
+      lede: 'Önce editoryal seçimler; ayarlanmadıysa gerçek indirme ve kurulum sayısına göre sıralanır.',
       count: (n: number) => `Başlamak için ${n} uygulama`,
       cta: 'Tüm uygulamaları gör',
       reasons: {

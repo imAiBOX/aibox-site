@@ -93,7 +93,7 @@ const dictVi = {
   home: {
     recommended: {
       title: 'Bắt đầu với những ứng dụng này',
-      lede: 'Được chọn từ danh mục theo mức phổ biến và độ dễ cài đặt.',
+      lede: 'Ưu tiên lựa chọn biên tập; nếu chưa đặt, sắp xếp theo lượt tải xuống và cài đặt thực tế.',
       count: (n: number) => `${n} ứng dụng để bắt đầu`,
       cta: 'Xem tất cả ứng dụng',
       reasons: {
