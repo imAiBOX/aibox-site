@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "Sudah diaktifkan",
     "unit": "kode",
     "dailyRule": "{{daily}} kode per hari · {{days}} hari",
-    "nextDrop": "Gelombang berikutnya: {{time}} (waktu Beijing)",
-    "startsAt": "Gelombang pertama: {{time}} (waktu Beijing)",
+    "nextDrop": "Gelombang berikutnya: {{time}}",
+    "startsAt": "Gelombang pertama: {{time}}",
     "latestClaimed": "Kode terakhir: diambil — menunggu aktivasi di AiBOX",
     "latestActivated": "Kode terakhir: diaktifkan ✓",
     "latestNone": "Belum ada yang mengklaim — jadilah yang pertama",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "Drop belum dimulai. Hitung mundur berjalan.",
     "liveNow": "Tersedia sekarang — ketuk untuk klaim",
     "waitNext": "Gelombang berikutnya dalam"
+  },
+  "timezones": {
+    "label": "Zona waktu tampilan",
+    "hint": "Acara diatur oleh pengelola dalam waktu Beijing; semua waktu di halaman ini dikonversi ke zona yang dipilih (default UTC).",
+    "utc": "UTC",
+    "beijing": "Beijing",
+    "tokyo": "Tokyo",
+    "london": "London",
+    "berlin": "Berlin",
+    "newYork": "New York",
+    "losAngeles": "Los Angeles",
+    "sydney": "Sydney"
   },
   "claim": {
     "badge": "Kamu dapat!",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "Cara kerja drop",
   "rules": [
-    "Setiap hari gelombang hari itu dilepas pada jadwal (waktu Beijing). Kode yang belum diambil tetap tersedia sampai habis.",
+    "Setiap hari gelombang hari itu dilepas pada jadwal (ditampilkan dalam zona waktu yang dipilih; default UTC). Kode yang belum diambil tetap tersedia sampai habis.",
     "Lulus verifikasi manusia, lalu ketuk \"Klaim satu kode\". Hanya orang yang mengklaim yang melihat kodenya.",
     "Satu kode membuka satu mesin — masukkan di AiBOX → Pengaturan → Aktivasi.",
     "Kode gratis adalah kode aktivasi AiBOX biasa dalam batch khusus; kode yang dibeli atau dibagikan normal tidak terpengaruh."
   ],
-  "footerNote": "Satu kode untuk satu mesin. Kode gratis adalah kode AiBOX biasa dari batch khusus dan tidak memengaruhi kode berbayar. Semua waktu adalah waktu Beijing (UTC+8).",
+  "footerNote": "Satu kode untuk satu mesin. Kode gratis adalah kode AiBOX biasa dari batch khusus dan tidak memengaruhi kode berbayar. Acara diatur dalam waktu Beijing; halaman ini mengonversi semua waktu ke zona yang dipilih (default UTC).",
   "back": "Kembali ke beranda"
 },
 };

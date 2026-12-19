@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "Já ativados",
     "unit": "códigos",
     "dailyRule": "{{daily}} códigos por dia · {{days}} dia(s)",
-    "nextDrop": "Próximo lote: {{time}} (horário de Pequim)",
-    "startsAt": "Primeiro lote: {{time}} (horário de Pequim)",
+    "nextDrop": "Próximo lote: {{time}}",
+    "startsAt": "Primeiro lote: {{time}}",
     "latestClaimed": "Último código: resgatado — aguardando ativação no AiBOX",
     "latestActivated": "Último código: ativado ✓",
     "latestNone": "Ninguém resgatou ainda — seja o primeiro",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "A rodada ainda não começou. A contagem regressiva está rodando.",
     "liveNow": "Disponível agora — toque para resgatar",
     "waitNext": "Próximo lote em"
+  },
+  "timezones": {
+    "label": "Fuso horário de exibição",
+    "hint": "O evento é configurado no horário de Pequim; todos os horários desta página são convertidos para o fuso escolhido (UTC por padrão).",
+    "utc": "UTC",
+    "beijing": "Pequim",
+    "tokyo": "Tóquio",
+    "london": "Londres",
+    "berlin": "Berlim",
+    "newYork": "Nova York",
+    "losAngeles": "Los Angeles",
+    "sydney": "Sydney"
   },
   "claim": {
     "badge": "Você conseguiu!",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "Como funciona a rodada",
   "rules": [
-    "Todo dia o lote é liberado no horário programado (horário de Pequim). Códigos não resgatados continuam disponíveis até acabarem.",
+    "Todo dia o lote é liberado no horário programado (exibido no fuso escolhido; UTC por padrão). Códigos não resgatados continuam disponíveis até acabarem.",
     "Passe pela verificação humana e toque em «Resgatar um código». Só quem resgata vê o código.",
     "Um código desbloqueia uma máquina: insira em AiBOX → Configurações → Ativação.",
     "Códigos gratuitos são códigos AiBOX normais de um lote próprio; não afetam códigos comprados ou distribuídos normalmente."
   ],
-  "footerNote": "Um código para uma máquina. Códigos gratuitos são códigos AiBOX normais de um lote próprio e não afetam os comprados. Todos os horários são de Pequim (UTC+8).",
+  "footerNote": "Um código para uma máquina. Códigos gratuitos são códigos AiBOX normais de um lote próprio e não afetam os comprados. O evento é configurado no horário de Pequim; esta página converte todos os horários para o fuso escolhido (UTC por padrão).",
   "back": "Voltar ao início"
 },
 };

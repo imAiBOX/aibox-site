@@ -178,6 +178,7 @@ Flow: Cloudflare Turnstile → click claim → only the winner receives the 8-ch
 - Campaigns/drops are configured in the private admin dashboard (`/giveaway`): daily count × days = total, first release time (Asia/Shanghai), optional public counts toggle (`show_counts`), pause/resume/end.
 - Codes are ordinary `license_codes` rows in a dedicated `free-<campaignId>` batch; the public page only reads the campaign pool (`giveaway_codes`), never normal/paid batches.
 - `GET /api/free/state` returns title/status/countdown/optional `{remaining, claimed, activated}` and latest claim/activation state — never any unclaimed code.
+- Schedule is configured in Beijing time in the private admin; the public page converts every displayed time into the visitor's selected time zone (default **UTC**; 8 chips: UTC / Beijing / Tokyo / London / Berlin / New York / Los Angeles / Sydney).
 - `POST /api/free/claim` verifies the Turnstile token server-side, enforces signed-cookie (1 claim per browser per campaign), hashed-IP cap (max 3 per campaign) and hourly rate buckets, then atomically claims one code with `UPDATE ... RETURNING`.
 - Env needed on the Pages project: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` (plus existing `LICENSE_SIGNING_KEY` for signing the claim cookie). Missing config degrades to “temporarily unavailable”.
 - Tables: `scripts/giveaway-schema.sql` (`giveaway_campaigns`, `giveaway_codes` in `aibox-telemetry`; only hashed cookie/IP identifiers are stored).

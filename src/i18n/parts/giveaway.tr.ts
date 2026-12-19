@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "Etkinleştirilen",
     "unit": "kod",
     "dailyRule": "Günde {{daily}} kod · {{days}} gün",
-    "nextDrop": "Sonraki parti: {{time}} (Pekin saati)",
-    "startsAt": "İlk parti: {{time}} (Pekin saati)",
+    "nextDrop": "Sonraki parti: {{time}}",
+    "startsAt": "İlk parti: {{time}}",
     "latestClaimed": "Son kod: alındı — AiBOX’ta etkinleştirme bekliyor",
     "latestActivated": "Son kod: etkinleştirildi ✓",
     "latestNone": "Henüz kimse almadı — ilk siz olun",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "Dağıtım henüz başlamadı. Geri sayım sürüyor.",
     "liveNow": "Şimdi açık — almak için dokunun",
     "waitNext": "Sonraki partiye kalan"
+  },
+  "timezones": {
+    "label": "Görüntüleme saat dilimi",
+    "hint": "Etkinlik düzenleyici tarafından Pekin saatine göre ayarlanır; bu sayfadaki tüm saatler seçtiğiniz dilime çevrilir (varsayılan UTC).",
+    "utc": "UTC",
+    "beijing": "Pekin",
+    "tokyo": "Tokyo",
+    "london": "Londra",
+    "berlin": "Berlin",
+    "newYork": "New York",
+    "losAngeles": "Los Angeles",
+    "sydney": "Sidney"
   },
   "claim": {
     "badge": "Kazandınız!",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "Dağıtım nasıl işler",
   "rules": [
-    "Her gün o günün partisi planlanan saatte açılır (Pekin saati). Alınmayan kodlar tükenene kadar kullanılabilir kalır.",
+    "Her gün o günün partisi planlanan saatte açılır (seçilen saat diliminde gösterilir; varsayılan UTC). Alınmayan kodlar tükenene kadar kullanılabilir kalır.",
     "İnsan doğrulamasını geçin, ardından «Bir kod al»a dokunun. Kodu yalnızca alan kişi görür.",
     "Bir kod yalnızca bir makineyi açar — AiBOX → Ayarlar → Etkinleştirme bölümüne girin.",
     "Ücretsiz kodlar kendi partisindeki normal AiBOX etkinleştirme kodlarıdır; normal satın alınan veya dağıtılan kodlar etkilenmez."
   ],
-  "footerNote": "Bir kod bir makine. Ücretsiz kodlar kendi partisindeki normal AiBOX kodlarıdır ve satın alınan kodları etkilemez. Tüm saatler Pekin saatidir (UTC+8).",
+  "footerNote": "Bir kod bir makine. Ücretsiz kodlar kendi partisindeki normal AiBOX kodlarıdır ve satın alınan kodları etkilemez. Etkinlik Pekin saatine göre ayarlanır; bu sayfa tüm saatleri seçtiğiniz dilime çevirir (varsayılan UTC).",
   "back": "Ana sayfaya dön"
 },
 };

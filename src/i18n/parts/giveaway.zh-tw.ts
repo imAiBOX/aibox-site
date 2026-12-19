@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "其中已兌換",
     "unit": "張",
     "dailyRule": "每天 {{daily}} 張 · 共 {{days}} 天",
-    "nextDrop": "下一批發放：{{time}}（北京時間）",
-    "startsAt": "首日發放：{{time}}（北京時間）",
+    "nextDrop": "下一批發放：{{time}}",
+    "startsAt": "首日發放：{{time}}",
     "latestClaimed": "最近一張：已被搶，等待在 AiBOX 中啟用",
     "latestActivated": "最近一張：已被兌換 ✓",
     "latestNone": "還沒有人搶，快來搶第一張",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "活動還沒開始，倒數中。",
     "liveNow": "現在可以搶",
     "waitNext": "下一批還有"
+  },
+  "timezones": {
+    "label": "時間顯示時區",
+    "hint": "活動由後台按北京時間設定；本頁所有時間會換算成你選擇的時區顯示（預設 UTC）。",
+    "utc": "UTC",
+    "beijing": "北京",
+    "tokyo": "東京",
+    "london": "倫敦",
+    "berlin": "柏林",
+    "newYork": "紐約",
+    "losAngeles": "洛杉磯",
+    "sydney": "雪梨"
   },
   "claim": {
     "badge": "搶到了！",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "活動規則",
   "rules": [
-    "每天按首日發放時間放出當天這一批（北京時間）；沒搶完的碼會留到後面繼續可搶，搶完為止。",
+    "每天按首日發放時間放出當天這一批（按頁面所選時區顯示，預設 UTC）；沒搶完的碼會留到後面繼續可搶，搶完為止。",
     "通過人機驗證後點擊「搶一張啟用碼」；碼只顯示給搶到的人。",
     "一張啟用碼只能解鎖一台機器：在 AiBOX → 設定 → 啟用 裡輸入。",
     "免費碼是獨立批次的普通 AiBOX 啟用碼，不影響正常購買或線下發放的啟用碼。"
   ],
-  "footerNote": "一碼一機。免費碼是獨立批次的普通 AiBOX 啟用碼，不影響正常購買/發放的碼。頁面時間均為北京時間（UTC+8）。",
+  "footerNote": "一碼一機。免費碼是獨立批次的普通 AiBOX 啟用碼，不影響正常購買/發放的碼。後台按北京時間設定活動，本頁會把所有時間換算成你選擇的時區（預設 UTC）。",
   "back": "返回首頁"
 },
 };

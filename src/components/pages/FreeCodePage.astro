@@ -23,6 +23,16 @@ const i18nJson = JSON.stringify({
   claim: c.claim,
   errors: c.errors,
 }).replace(/</g, '\\u003c');
+const tzOptions = [
+  { tz: 'UTC', label: c.timezones.utc },
+  { tz: 'Asia/Shanghai', label: c.timezones.beijing },
+  { tz: 'Asia/Tokyo', label: c.timezones.tokyo },
+  { tz: 'Europe/London', label: c.timezones.london },
+  { tz: 'Europe/Berlin', label: c.timezones.berlin },
+  { tz: 'America/New_York', label: c.timezones.newYork },
+  { tz: 'America/Los_Angeles', label: c.timezones.losAngeles },
+  { tz: 'Australia/Sydney', label: c.timezones.sydney },
+];
 ---
 
 <BaseLayout lang={lang} title={title} description={description}>
@@ -106,6 +116,24 @@ const i18nJson = JSON.stringify({
           <p id="free-error" class="free-error mt-3 mb-0 text-sm text-aibox-danger" role="alert" hidden></p>
 
           <div class="mt-5 border-t border-aibox-line pt-4">
+            <div class="free-tz-bar" role="group" aria-label={c.timezones.label}>
+              <span class="free-tz-label font-mono text-xs uppercase tracking-widest text-aibox-text2">{c.timezones.label}</span>
+              <div class="free-tz-chips">
+                {tzOptions.map((o) => (
+                  <button
+                    type="button"
+                    class={`free-tz-chip${o.tz === 'UTC' ? ' is-active' : ''}`}
+                    data-tz={o.tz}
+                    data-tz-label={o.label}
+                    aria-pressed={o.tz === 'UTC' ? 'true' : 'false'}
+                  >
+                    <span>{o.label}</span>
+                    <small class="free-tz-off" data-tz-off={o.tz}></small>
+                  </button>
+                ))}
+              </div>
+              <p class="free-tz-hint m-0 text-xs text-aibox-text2">{c.timezones.hint}</p>
+            </div>
             <p id="free-rule-line" class="m-0 font-mono text-xs text-aibox-text2"></p>
             <p id="free-time-line" class="mt-1 mb-0 font-mono text-xs text-aibox-text2"></p>
           </div>
@@ -182,6 +210,9 @@ const i18nJson = JSON.stringify({
 
     let state: any = null;
     let offsetMs = 0;
+    /** 前端显示时区：始终默认 UTC；后台按北京时间配置，所有时间只做展示换算。 */
+    let selectedTz = 'UTC';
+    const tzButtons = Array.from(root.querySelectorAll('.free-tz-chip[data-tz]')) as HTMLButtonElement[];
     let turnstileToken = '';
     let widgetId: any = null;
     let turnstileKey = '';
@@ -195,20 +226,66 @@ const i18nJson = JSON.stringify({
     function fill(tpl: string, vars: Record<string, string | number>): string {
       return String(tpl || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => (k in vars ? String(vars[k]) : ''));
     }
+    function tzAbbr(tz: string, ms: number): string {
+      try {
+        const parts = new Intl.DateTimeFormat(bcp47, { timeZone: tz, timeZoneName: 'short' }).formatToParts(new Date(ms));
+        return parts.find((p) => p.type === 'timeZoneName')?.value || tz;
+      } catch {
+        return tz;
+      }
+    }
     function fmtTime(ms: number): string {
       if (!ms) return '—';
       try {
-        return new Intl.DateTimeFormat(bcp47, {
-          timeZone: 'Asia/Shanghai',
+        const parts = new Intl.DateTimeFormat(bcp47, {
+          timeZone: selectedTz,
+          year: 'numeric',
           month: '2-digit',
           day: '2-digit',
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false,
-        }).format(new Date(ms));
+          hourCycle: 'h23',
+          timeZoneName: 'short',
+        }).formatToParts(new Date(ms));
+        const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
+        return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')} ${get('timeZoneName')}`.trim();
       } catch {
-        return new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+        return new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
       }
+    }
+    function renderTimeLines(): void {
+      if (!ruleLine || !timeLine) return;
+      const camp = state?.campaign;
+      if (!camp) {
+        ruleLine.textContent = '';
+        timeLine.textContent = '';
+        return;
+      }
+      ruleLine.textContent = fill(i18n.labels.dailyRule, { daily: camp.dailyCount, days: camp.days });
+      const bits: string[] = [];
+      if (camp.startAt) bits.push(fill(i18n.labels.startsAt, { time: fmtTime(camp.startAt) }));
+      if (camp.nextReleaseAt) bits.push(fill(i18n.labels.nextDrop, { time: fmtTime(camp.nextReleaseAt) }));
+      timeLine.textContent = bits.join(' · ');
+    }
+    function renderTzOffsets(): void {
+      const at = Date.now() + offsetMs;
+      for (const b of tzButtons) {
+        const off = b.querySelector<HTMLElement>('.free-tz-off');
+        if (!off) continue;
+        const tz = b.dataset.tz || 'UTC';
+        const label = (b.dataset.tzLabel || '').trim();
+        const abbr = tzAbbr(tz, at);
+        off.textContent = abbr.toLowerCase() === label.toLowerCase() ? '' : abbr;
+      }
+    }
+    function selectTimezone(tz: string): void {
+      selectedTz = tz || 'UTC';
+      for (const b of tzButtons) {
+        const on = (b.dataset.tz || 'UTC') === selectedTz;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      renderTimeLines();
     }
     function fmtCountdown(ms: number): string {
       const total = Math.max(0, Math.ceil(ms / 1000));
@@ -335,6 +412,7 @@ const i18nJson = JSON.stringify({
       if (activatedLine) activatedLine.hidden = true;
       if (latestEl) latestEl.hidden = true;
       countdownTarget = 0;
+      renderTimeLines();
       syncClaimButton();
     }
 
@@ -356,18 +434,15 @@ const i18nJson = JSON.stringify({
         if (turnstileWrap) turnstileWrap.hidden = true;
         if (maskedEl) maskedEl.textContent = '••••-••••';
         countdownTarget = 0;
+        renderTimeLines();
+        renderTzOffsets();
         void ensureTurnstile(data.turnstileSiteKey || '');
         syncClaimButton();
         return;
       }
       if (titleEl) titleEl.textContent = camp.title || i18n.claim.badge;
-      if (ruleLine) ruleLine.textContent = fill(i18n.labels.dailyRule, { daily: camp.dailyCount, days: camp.days });
-      if (timeLine) {
-        const bits: string[] = [];
-        if (camp.startAt) bits.push(fill(i18n.labels.startsAt, { time: fmtTime(camp.startAt) }));
-        if (camp.nextReleaseAt) bits.push(fill(i18n.labels.nextDrop, { time: fmtTime(camp.nextReleaseAt) }));
-        timeLine.textContent = bits.join(' · ');
-      }
+      renderTimeLines();
+      renderTzOffsets();
       // counts only when admin enabled
       const counts = camp.counts;
       if (counts) {
@@ -554,6 +629,9 @@ const i18nJson = JSON.stringify({
       });
     }
 
+    for (const b of tzButtons) {
+      b.addEventListener('click', () => selectTimezone(b.dataset.tz || 'UTC'));
+    }
     // 倒计时每秒刷新；状态每 20 秒（仅页面可见时）刷新一次，避免无谓请求
     window.setInterval(tickCountdown, 1000);
     window.setInterval(() => {
@@ -734,4 +812,41 @@ const i18nJson = JSON.stringify({
   @media (prefers-reduced-motion: reduce) {
     .free-spark, .free-claim { animation: none; }
   }
+  .free-tz-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px dashed var(--aibox-line);
+  }
+  .free-tz-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .free-tz-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--aibox-line);
+    border-radius: 4px;
+    background: #0a0c0f;
+    color: var(--aibox-text2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .free-tz-chip:hover { color: var(--aibox-text1); border-color: var(--aibox-green); }
+  .free-tz-chip.is-active {
+    color: var(--aibox-bg);
+    background: var(--aibox-green);
+    border-color: var(--aibox-green);
+    font-weight: 600;
+  }
+  .free-tz-chip .free-tz-off { font-size: 9px; opacity: 0.75; }
+  .free-tz-hint { line-height: 1.5; }
+  .free-tz-chip.is-active .free-tz-off { opacity: 0.85; }
 </style>

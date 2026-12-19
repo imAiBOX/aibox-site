@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "Déjà activés",
     "unit": "codes",
     "dailyRule": "{{daily}} codes par jour · {{days}} jour(s)",
-    "nextDrop": "Prochaine série : {{time}} (heure de Pékin)",
-    "startsAt": "Première série : {{time}} (heure de Pékin)",
+    "nextDrop": "Prochaine série : {{time}}",
+    "startsAt": "Première série : {{time}}",
     "latestClaimed": "Dernier code : pris — en attente d’activation dans AiBOX",
     "latestActivated": "Dernier code : activé ✓",
     "latestNone": "Aucun code pris pour l’instant — soyez le premier",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "La distribution n’a pas encore commencé. Compte à rebours en cours.",
     "liveNow": "Ouvert — cliquez pour prendre un code",
     "waitNext": "Prochaine série dans"
+  },
+  "timezones": {
+    "label": "Fuseau horaire d’affichage",
+    "hint": "L’opérateur règle l’événement à l’heure de Pékin ; toutes les heures de cette page sont converties dans le fuseau choisi (UTC par défaut).",
+    "utc": "UTC",
+    "beijing": "Pékin",
+    "tokyo": "Tokyo",
+    "london": "Londres",
+    "berlin": "Berlin",
+    "newYork": "New York",
+    "losAngeles": "Los Angeles",
+    "sydney": "Sydney"
   },
   "claim": {
     "badge": "Gagné !",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "Règles de la distribution",
   "rules": [
-    "Chaque jour, la série du jour est libérée à l’heure de la première distribution (heure de Pékin). Les codes non pris restent disponibles jusqu’à épuisement.",
+    "Chaque jour, la série du jour est libérée à l’heure de la première distribution (affichée dans le fuseau choisi ; UTC par défaut). Les codes non pris restent disponibles jusqu’à épuisement.",
     "Passez la vérification humaine puis cliquez sur « Prendre un code ». Seule la personne qui le prend voit le code.",
     "Un code débloque une seule machine : saisissez-le dans AiBOX → Réglages → Activation.",
     "Les codes gratuits sont des codes d’activation AiBOX ordinaires dans un lot dédié ; les codes achetés ou distribués normalement ne sont pas affectés."
   ],
-  "footerNote": "Un code pour une machine. Les codes gratuits sont des codes AiBOX ordinaires d’un lot dédié et n’affectent pas les codes achetés. Toutes les heures sont celles de Pékin (UTC+8).",
+  "footerNote": "Un code pour une machine. Les codes gratuits sont des codes AiBOX ordinaires d’un lot dédié et n’affectent pas les codes achetés. L’opérateur règle l’événement à l’heure de Pékin ; cette page convertit toutes les heures dans le fuseau choisi (UTC par défaut).",
   "back": "Retour à l’accueil"
 },
 };

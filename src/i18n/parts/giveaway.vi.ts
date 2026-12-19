@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "Đã kích hoạt",
     "unit": "mã",
     "dailyRule": "{{daily}} mã mỗi ngày · {{days}} ngày",
-    "nextDrop": "Đợt tiếp theo: {{time}} (giờ Bắc Kinh)",
-    "startsAt": "Đợt đầu tiên: {{time}} (giờ Bắc Kinh)",
+    "nextDrop": "Đợt tiếp theo: {{time}}",
+    "startsAt": "Đợt đầu tiên: {{time}}",
     "latestClaimed": "Mã gần nhất: đã nhận — chờ kích hoạt trong AiBOX",
     "latestActivated": "Mã gần nhất: đã kích hoạt ✓",
     "latestNone": "Chưa ai nhận mã — hãy là người đầu tiên",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "Đợt phát chưa bắt đầu. Đang đếm ngược.",
     "liveNow": "Đang mở — nhấn để nhận",
     "waitNext": "Đợt tiếp theo sau"
+  },
+  "timezones": {
+    "label": "Múi giờ hiển thị",
+    "hint": "Đơn vị tổ chức đặt theo giờ Bắc Kinh; mọi thời gian trên trang này được quy đổi sang múi giờ bạn chọn (mặc định UTC).",
+    "utc": "UTC",
+    "beijing": "Bắc Kinh",
+    "tokyo": "Tokyo",
+    "london": "Luân Đôn",
+    "berlin": "Berlin",
+    "newYork": "New York",
+    "losAngeles": "Los Angeles",
+    "sydney": "Sydney"
   },
   "claim": {
     "badge": "Bạn đã nhận được!",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "Cách thức hoạt động",
   "rules": [
-    "Mỗi ngày suất của ngày đó được mở đúng giờ đã định (giờ Bắc Kinh). Mã chưa nhận vẫn tiếp tục nhận được cho đến khi hết.",
+    "Mỗi ngày suất của ngày đó được mở đúng giờ đã định (hiển thị theo múi giờ đã chọn; mặc định UTC). Mã chưa nhận vẫn tiếp tục nhận được cho đến khi hết.",
     "Vượt qua xác minh con người rồi nhấn “Nhận một mã kích hoạt”. Chỉ người nhận mới thấy mã.",
     "Một mã mở khóa một máy — nhập vào AiBOX → Cài đặt → Kích hoạt.",
     "Mã miễn phí là mã kích hoạt AiBOX thông thường trong lô riêng; không ảnh hưởng đến mã mua hoặc phát thông thường."
   ],
-  "footerNote": "Một mã cho một máy. Mã miễn phí là mã AiBOX thông thường trong lô riêng, không ảnh hưởng đến mã mua. Mọi thời gian đều là giờ Bắc Kinh (UTC+8).",
+  "footerNote": "Một mã cho một máy. Mã miễn phí là mã AiBOX thông thường trong lô riêng, không ảnh hưởng đến mã mua. Đơn vị tổ chức đặt theo giờ Bắc Kinh; trang này quy đổi mọi thời gian sang múi giờ bạn chọn (mặc định UTC).",
   "back": "Quay lại trang chủ"
 },
 };

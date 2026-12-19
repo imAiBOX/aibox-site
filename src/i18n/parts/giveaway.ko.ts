@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "사용 완료",
     "unit": "장",
     "dailyRule": "하루 {{daily}}장 · 총 {{days}}일",
-    "nextDrop": "다음 배포: {{time}} (베이징 시간)",
-    "startsAt": "첫 배포: {{time}} (베이징 시간)",
+    "nextDrop": "다음 배포: {{time}}",
+    "startsAt": "첫 배포: {{time}}",
     "latestClaimed": "최근 코드: 받음 — AiBOX 활성화 대기 중",
     "latestActivated": "최근 코드: 사용 완료 ✓",
     "latestNone": "아직 아무도 받지 않았습니다. 첫 장을 받아가세요",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "드롭이 아직 시작되지 않았습니다. 카운트다운 중입니다.",
     "liveNow": "지금 받을 수 있습니다",
     "waitNext": "다음 배포까지"
+  },
+  "timezones": {
+    "label": "시간 표시 시간대",
+    "hint": "이벤트는 베이징 시간으로 설정됩니다. 이 페이지의 시간은 선택한 시간대로 변환되어 표시됩니다(기본 UTC).",
+    "utc": "UTC",
+    "beijing": "베이징",
+    "tokyo": "도쿄",
+    "london": "런던",
+    "berlin": "베를린",
+    "newYork": "뉴욕",
+    "losAngeles": "로스앤젤레스",
+    "sydney": "시드니"
   },
   "claim": {
     "badge": "받았습니다!",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "드롭 규칙",
   "rules": [
-    "매일 첫 배포 시각에 그날의 수량을 배포합니다(베이징 시간). 남은 코드는 나중에도 받을 수 있으며 소진될 때까지 계속됩니다.",
+    "매일 첫 배포 시각에 그날의 수량을 배포합니다(시간은 선택한 시간대로 표시, 기본 UTC). 남은 코드는 나중에도 받을 수 있으며 소진될 때까지 계속됩니다.",
     "사람 확인을 통과한 뒤 \"활성화 코드 받기\"를 누르세요. 코드는 받은 사람에게만 표시됩니다.",
     "코드 하나로 한 대만 활성화됩니다. AiBOX → 설정 → 활성화 에 입력하세요.",
     "무료 코드는 별도 배치의 일반 AiBOX 활성화 코드이며 정상 구매/지급 코드에는 영향을 주지 않습니다."
   ],
-  "footerNote": "코드 한 장에 기기 한 대. 무료 코드는 별도 배치의 일반 AiBOX 활성화 코드이며 구매 코드에는 영향이 없습니다. 모든 시간은 베이징 시간(UTC+8)입니다.",
+  "footerNote": "코드 한 장에 기기 한 대. 무료 코드는 별도 배치의 일반 AiBOX 활성화 코드이며 구매 코드에는 영향이 없습니다. 운영자는 베이징 시간으로 설정하고 이 페이지는 모든 시간을 선택한 시간대로 변환합니다(기본 UTC).",
   "back": "홈으로 돌아가기"
 },
 };

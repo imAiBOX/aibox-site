@@ -25,8 +25,8 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "activated": "Davon aktiviert",
     "unit": "Codes",
     "dailyRule": "{{daily}} Codes pro Tag · {{days}} Tag(e)",
-    "nextDrop": "Nächste Runde: {{time}} (Pekinger Zeit)",
-    "startsAt": "Erste Runde: {{time}} (Pekinger Zeit)",
+    "nextDrop": "Nächste Runde: {{time}}",
+    "startsAt": "Erste Runde: {{time}}",
     "latestClaimed": "Letzter Code: vergeben — wartet auf Aktivierung in AiBOX",
     "latestActivated": "Letzter Code: aktiviert ✓",
     "latestNone": "Noch kein Code vergeben — seien Sie die/der Erste",
@@ -36,6 +36,18 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "beforeStart": "Der Drop hat noch nicht begonnen. Der Countdown läuft.",
     "liveNow": "Jetzt verfügbar — zum Abholen tippen",
     "waitNext": "Nächste Runde in"
+  },
+  "timezones": {
+    "label": "Zeitzone der Anzeige",
+    "hint": "Die Aktion wird vom Betreiber in Pekinger Zeit eingestellt; alle Zeiten auf dieser Seite werden in die gewählte Zone umgerechnet (Standard UTC).",
+    "utc": "UTC",
+    "beijing": "Peking",
+    "tokyo": "Tokio",
+    "london": "London",
+    "berlin": "Berlin",
+    "newYork": "New York",
+    "losAngeles": "Los Angeles",
+    "sydney": "Sydney"
   },
   "claim": {
     "badge": "Erwischt!",
@@ -71,12 +83,12 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "rulesH": "So funktioniert der Drop",
   "rules": [
-    "Die Tagesrunde wird täglich zur geplanten Zeit freigegeben (Pekinger Zeit). Nicht abgeholte Codes bleiben verfügbar, bis sie weg sind.",
+    "Die Tagesrunde wird täglich zur geplanten Zeit freigegeben (Anzeige in der gewählten Zeitzone; Standard UTC). Nicht abgeholte Codes bleiben verfügbar, bis sie weg sind.",
     "Menschenprüfung bestehen, dann „Code abholen“ tippen. Nur die abholende Person sieht den Code.",
     "Ein Code schaltet einen Rechner frei – in AiBOX → Einstellungen → Aktivierung eingeben.",
     "Gratis-Codes sind normale AiBOX-Aktivierungscodes in einer eigenen Charge; normal gekaufte oder ausgegebene Codes bleiben unberührt."
   ],
-  "footerNote": "Ein Code für einen Rechner. Gratis-Codes sind normale AiBOX-Codes einer eigenen Charge und beeinflussen gekaufte Codes nicht. Alle Zeiten sind Pekinger Zeit (UTC+8).",
+  "footerNote": "Ein Code für einen Rechner. Gratis-Codes sind normale AiBOX-Codes einer eigenen Charge und beeinflussen gekaufte Codes nicht. Der Betreiber stellt die Aktion in Pekinger Zeit ein; diese Seite rechnet alle Zeiten in die gewählte Zeitzone um (Standard UTC).",
   "back": "Zurück zur Startseite"
 },
 };
