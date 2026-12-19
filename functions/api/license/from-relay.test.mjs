@@ -56,12 +56,13 @@ function fakeDb({
             const row = proofRows.get(params[0]);
             return row ? { device_hmac: row.device_hmac, batch: row.batch ?? '' } : null;
           }
-          if (/^SELECT 1 AS x FROM relay_redeem_codes WHERE batch = \? AND device_hmac = \? AND code_hash <> \? LIMIT 1$/.test(q)) {
+          if (/^SELECT COUNT\(\*\) AS n FROM relay_redeem_codes WHERE batch = \? AND device_hmac = \? AND code_hash <> \?$/.test(q)) {
             const [batch, hmac, proof] = params;
+            let n = 0;
             for (const [hash, row] of proofRows) {
-              if (hash !== proof && row.batch === batch && row.device_hmac === hmac) return { x: 1 };
+              if (hash !== proof && (row.batch ?? '') === batch && row.device_hmac === hmac) n += 1;
             }
-            return null;
+            return { n };
           }
           if (/^SELECT device_hmac, device_hash, code, issued_at FROM relay_license_claims/.test(q)) {
             return claimRows.get(params[0]) ?? null;
@@ -84,15 +85,15 @@ function fakeDb({
         async run() {
           if (fail) throw new Error('d1 down');
           if (/^UPDATE relay_redeem_codes SET device_hmac/.test(q)) {
-            const [hmac, , proof, batch] = params;
+            const [hmac, , proof, limit, batch] = params;
             const row = proofRows.get(proof);
             if (!row || row.device_hmac) return { meta: { changes: 0 } };
-            if (batch) {
+            if (limit > 0) {
+              let n = 0;
               for (const [hash, other] of proofRows) {
-                if (hash !== proof && (other.batch ?? '') === batch && other.device_hmac === hmac) {
-                  return { meta: { changes: 0 } };
-                }
+                if (hash !== proof && (other.batch ?? '') === batch && other.device_hmac === hmac) n += 1;
               }
+              if (n >= limit) return { meta: { changes: 0 } };
             }
             row.device_hmac = hmac;
             row.claimed_at = params[1];

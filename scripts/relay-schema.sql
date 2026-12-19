@@ -84,3 +84,10 @@ CREATE TABLE IF NOT EXISTS relay_redeem_codes (
   imported_at INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_relay_redeem_hmac ON relay_redeem_codes (device_hmac);
+
+-- 批次可选上限（0 = 不限制，默认；与 relay_redeem_batch_rules 查询同口径）
+CREATE TABLE IF NOT EXISTS relay_redeem_batch_rules (
+  batch          TEXT PRIMARY KEY,
+  max_per_device INTEGER NOT NULL DEFAULT 0,
+  updated_at     INTEGER NOT NULL DEFAULT 0
+);

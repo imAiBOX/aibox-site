@@ -8,7 +8,9 @@
 //
 // 安全边界：
 // - 拿到码（或已导入的摘要）才能绑定；偷不到码无法凭空造出有效摘要（码熵 ≥100 bit）。
-// - 一张码只绑一台设备；同一设备可绑多个**不同批次**的码（累计兑换），但**同一批次每台设备最多 1 张**；授权领取仍是一设备一张。
+// - 一张码只绑一台设备；同一设备可绑多个批次/多张码（累计兑换）；授权领取仍是一设备一张。
+// - 批次上限是**可选配置**（`relay_redeem_batch_rules.max_per_device`）：默认 0 = 不限制；
+//   后台按批次设置 N>0 后，同一设备在该批次最多绑定 N 张（例如 1 张或 2 张）。
 // - 我方数据库/日志/响应里都不出现明文兑换码，也不持有 `device_token`。
 
 import { changesOf, type LicenseDb } from './license-api.ts';
@@ -35,8 +37,9 @@ export type CodeProofResult = { ok: true } | { ok: false; reason: CodeProofReaso
  * 已有属主 → 必须是同一台设备才放行，否则 `code-used`（不回显属主是谁）。
  */
 const READ_PROOF_SQL = 'SELECT device_hmac, batch FROM relay_redeem_codes WHERE code_hash = ?';
-const OTHER_IN_BATCH_SQL =
-  'SELECT 1 AS x FROM relay_redeem_codes WHERE batch = ? AND device_hmac = ? AND code_hash <> ? LIMIT 1';
+const BATCH_LIMIT_SQL = 'SELECT max_per_device FROM relay_redeem_batch_rules WHERE batch = ?';
+const COUNT_IN_BATCH_SQL =
+  'SELECT COUNT(*) AS n FROM relay_redeem_codes WHERE batch = ? AND device_hmac = ? AND code_hash <> ?';
 
 interface ProofRow {
   device_hmac?: unknown;
@@ -47,13 +50,35 @@ async function readProofRow(db: LicenseDb, proof: string): Promise<ProofRow | nu
   return db.prepare(READ_PROOF_SQL).bind(proof).first<ProofRow>();
 }
 
-async function batchConflict(db: LicenseDb, batch: string, deviceHmac: string, proof: string): Promise<boolean> {
-  if (!batch) return false;
-  const row = await db
-    .prepare(OTHER_IN_BATCH_SQL)
-    .bind(batch, deviceHmac, proof)
-    .first<{ x?: unknown }>();
-  return Boolean(row?.x);
+/** 该批次的每设备上限；缺失/0/规则表未建/查不到 → 0（不限制，默认）。 */
+async function batchLimitFor(db: LicenseDb, batch: string): Promise<number> {
+  if (!batch) return 0;
+  try {
+    const row = await db.prepare(BATCH_LIMIT_SQL).bind(batch).first<{ max_per_device?: unknown }>();
+    const n = Number(row?.max_per_device ?? 0);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(Math.floor(n), 1000);
+  } catch {
+    return 0;
+  }
+}
+
+async function countOtherBoundInBatch(
+  db: LicenseDb,
+  batch: string,
+  deviceHmac: string,
+  proof: string,
+): Promise<number | null> {
+  try {
+    const row = await db
+      .prepare(COUNT_IN_BATCH_SQL)
+      .bind(batch, deviceHmac, proof)
+      .first<{ n?: unknown }>();
+    const n = Number(row?.n ?? 0);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -63,7 +88,7 @@ async function batchConflict(db: LicenseDb, batch: string, deviceHmac: string, p
  * - 码不存在 → not-found（未导入的码：客户端放行，保持原有「上游可兑、领授权 not-bound」路径）；
  * - 已绑定别的设备 → code-used；
  * - 已绑定本设备 → ok（幂等重试同一张码）；
- * - 未绑定但同一批次这台设备已经绑过另一张 → **batch-used**（批次限制：每台设备每批最多一张）。
+ * - 未绑定但该批次设置了每设备上限且本设备已绑数量达到上限 → **batch-used**（默认不限制）。
  */
 export async function checkCodeProofForDevice(
   db: LicenseDb,
@@ -78,7 +103,11 @@ export async function checkCodeProofForDevice(
     const owner = typeof row.device_hmac === 'string' ? row.device_hmac : '';
     if (owner) return owner === deviceHmac ? { ok: true } : { ok: false, reason: 'code-used' };
     const batch = typeof row.batch === 'string' ? row.batch.trim() : '';
-    if (await batchConflict(db, batch, deviceHmac, proof)) return { ok: false, reason: 'batch-used' };
+    const limit = await batchLimitFor(db, batch);
+    if (limit > 0) {
+      const otherCount = await countOtherBoundInBatch(db, batch, deviceHmac, proof);
+      if (otherCount !== null && otherCount >= limit) return { ok: false, reason: 'batch-used' };
+    }
     return { ok: true };
   } catch {
     return { ok: false, reason: 'unavailable' };
@@ -88,13 +117,14 @@ export async function checkCodeProofForDevice(
 const BIND_PROOF_SQL =
   'UPDATE relay_redeem_codes SET device_hmac = ?, claimed_at = ? ' +
   "WHERE code_hash = ? AND (device_hmac = '' OR device_hmac IS NULL) " +
-  "AND (? = '' OR NOT EXISTS (SELECT 1 FROM relay_redeem_codes r2 WHERE r2.batch = ? AND r2.device_hmac = ? AND r2.code_hash <> ?))";
+  'AND (? = 0 OR (SELECT COUNT(*) FROM relay_redeem_codes r2 WHERE r2.batch = ? AND r2.device_hmac = ? AND r2.code_hash <> ?) < ?)';
 
 /**
  * 原子绑定/校验：`code_hash` 必须已由运维导入；空属主 → 绑定到 `deviceHmac`；
  * 已有属主 → 必须是同一台设备才放行，否则 `code-used`（不回显属主是谁）。
- * **批次限制**：同一批次（`batch` 非空）一台设备最多绑定一张；并发下由条件 UPDATE 的
- * NOT EXISTS 子查询保证（单条语句内判 + 写，D1 串行执行）。
+ * **批次上限**（可选）：该批次在 `relay_redeem_batch_rules` 设了 `max_per_device > 0` 时，
+ * 同设备已绑该批次别的码数量达到上限 → `batch-used`；默认无规则 = 不限制。
+ * 并发下由条件 UPDATE 的 COUNT 子查询保证（单条语句内判 + 写，D1 串行执行）。
  */
 export async function claimCodeProof(
   db: LicenseDb,
@@ -110,11 +140,15 @@ export async function claimCodeProof(
     const owner = typeof row.device_hmac === 'string' ? row.device_hmac : '';
     if (owner) return owner === deviceHmac ? { ok: true } : { ok: false, reason: 'code-used' };
     const batch = typeof row.batch === 'string' ? row.batch.trim() : '';
-    if (await batchConflict(db, batch, deviceHmac, proof)) return { ok: false, reason: 'batch-used' };
+    const limit = await batchLimitFor(db, batch);
+    if (limit > 0) {
+      const otherCount = await countOtherBoundInBatch(db, batch, deviceHmac, proof);
+      if (otherCount !== null && otherCount >= limit) return { ok: false, reason: 'batch-used' };
+    }
 
     const res = await db
       .prepare(BIND_PROOF_SQL)
-      .bind(deviceHmac, nowMs, proof, batch, batch, deviceHmac, proof)
+      .bind(deviceHmac, nowMs, proof, limit, batch, deviceHmac, proof, limit)
       .run();
     if (changesOf(res) > 0) return { ok: true };
 

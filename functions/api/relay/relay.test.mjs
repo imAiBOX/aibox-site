@@ -16,7 +16,7 @@ const UUID = 'b1f0c2d4-5e6a-4b8c-9d0e-1f2a3b4c5d6e';
 const PROOF = 'a'.repeat(64);
 
 /** 假 D1：记录 upsert 写；另支持设备存在查询 / 摘要名单绑定。 */
-function makeDb({ rows = [], existing = [], proofs = {}, batches = {}, failQuery = false, failWrite = false } = {}) {
+function makeDb({ rows = [], existing = [], proofs = {}, batches = {}, batchRules = {}, failQuery = false, failWrite = false } = {}) {
   const exec = [];
   const deviceRows = new Set(existing);
   const proofRows = new Map(Object.entries(proofs));
@@ -39,12 +39,18 @@ function makeDb({ rows = [], existing = [], proofs = {}, batches = {}, failQuery
               ? { device_hmac: proofRows.get(args[0]), batch: batchOf(args[0]) }
               : null;
           }
-          if (/^SELECT 1 AS x FROM relay_redeem_codes WHERE batch = \? AND device_hmac = \? AND code_hash <> \? LIMIT 1$/.test(q)) {
+          if (/^SELECT max_per_device FROM relay_redeem_batch_rules WHERE batch = \?$/.test(q)) {
+            return Object.prototype.hasOwnProperty.call(batchRules, args[0])
+              ? { max_per_device: batchRules[args[0]] }
+              : null;
+          }
+          if (/^SELECT COUNT\(\*\) AS n FROM relay_redeem_codes WHERE batch = \? AND device_hmac = \? AND code_hash <> \?$/.test(q)) {
             const [batch, hmac, proof] = args;
+            let n = 0;
             for (const [hash, owner] of proofRows) {
-              if (hash !== proof && batchOf(hash) === batch && owner && owner === hmac) return { x: 1 };
+              if (hash !== proof && batchOf(hash) === batch && owner && owner === hmac) n += 1;
             }
-            return null;
+            return { n };
           }
           return null;
         },
@@ -55,12 +61,14 @@ function makeDb({ rows = [], existing = [], proofs = {}, batches = {}, failQuery
         async run() {
           if (failWrite) throw new Error('d1 down');
           if (/^UPDATE relay_redeem_codes SET device_hmac/.test(q)) {
-            const [hmac, , proof, batch] = args;
+            const [hmac, , proof, limit, batch] = args;
             if (!proofRows.has(proof) || proofRows.get(proof)) return { meta: { changes: 0 } };
-            if (batch) {
+            if (limit > 0) {
+              let n = 0;
               for (const [hash, owner] of proofRows) {
-                if (hash !== proof && batchOf(hash) === batch && owner === hmac) return { meta: { changes: 0 } };
+                if (hash !== proof && batchOf(hash) === batch && owner === hmac) n += 1;
               }
+              if (n >= limit) return { meta: { changes: 0 } };
             }
             proofRows.set(proof, hmac);
             return { meta: { changes: 1 } };
@@ -327,17 +335,25 @@ const postCheck = (db, body, env = { CFG_ENC_KEY: ENC_KEY, RELAY_ID_KEY: ID_KEY 
     env: { TELEMETRY_DB: db, ...env },
   });
 
-test('redeem-check：同批次本设备已绑一张 → batch-used；不写库', async () => {
+test('redeem-check：同批次默认不限制；后台设置上限后已满 → batch-used；不写库', async () => {
   const hmac = await deviceHmac(UUID, ID_KEY);
   const OTHER = 'b'.repeat(64);
   const db = makeDb({
     proofs: { [PROOF]: hmac, [OTHER]: '' },
     batches: { [PROOF]: 'Batch-A', [OTHER]: 'Batch-A' },
   });
-  const res = await postCheck(db, { deviceId: UUID, codeProof: OTHER });
+  // 没有规则行 → 默认不限制
+  assert.deepEqual(await (await postCheck(db, { deviceId: UUID, codeProof: OTHER })).json(), { ok: true });
+  // 设置上限 1 → batch-used
+  const limited = makeDb({
+    proofs: { [PROOF]: hmac, [OTHER]: '' },
+    batches: { [PROOF]: 'Batch-A', [OTHER]: 'Batch-A' },
+    batchRules: { 'Batch-A': 1 },
+  });
+  const res = await postCheck(limited, { deviceId: UUID, codeProof: OTHER });
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: false, reason: 'batch-used' });
-  assert.equal(db.proofRows.get(OTHER), '', '预检不得写绑定');
+  assert.equal(limited.proofRows.get(OTHER), '', '预检不得写绑定');
 });
 
 test('redeem-check：同码同设备幂等 ok；别的设备 code-used；未导入 not-found；坏参数 400', async () => {
