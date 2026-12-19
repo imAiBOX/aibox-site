@@ -48,6 +48,11 @@ const dict: PagesPartial = {
       allReleases: 'GitHub’daki tüm sürümler',
       shaNote: 'Bunu indirdiğiniz dosyayla karşılaştırın. İkisi tam olarak aynı olmalı — olmuyorsa dosyayı çalıştırmayın.',
     },
+    gatekeeper: {
+      heading: 'macOS uygulamayı açmıyor mu?',
+      body: 'Apple tarafından onaylanmamış bir uygulamayı Gatekeeper kontrol ediyor. Birkaç tıkla açılır, terminal gerekmez.',
+      cta: 'Adım adım kılavuzu gör',
+    },
     smartscreen: {
       heading: 'Windows “bilinmeyen yayımcı” mı diyor?',
       body: 'İndirdiğiniz bir dosyayı ilk kez çalıştırırken Windows bir kez daha kontrol etmenizi ister. Bu, AiBOX için bir virüs uyarısı değil. Dört tıklama, sonrasında içeridesiniz.',

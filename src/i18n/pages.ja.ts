@@ -48,6 +48,11 @@ const dict: PagesPartial = {
       allReleases: 'GitHub のすべてのリリース',
       shaNote: 'ダウンロードしたファイルと照らし合わせてください。完全に一致していない場合は、そのファイルを実行しないでください。',
     },
+    gatekeeper: {
+      heading: 'macOS でアプリが開けない？',
+      body: 'Apple の公証を受けていないアプリを Gatekeeper が確認しているだけです。数回クリックすれば開けます。コマンド入力は不要です。',
+      cta: '手順を見る',
+    },
     smartscreen: {
       heading: 'Windows に「不明な発行元」と出ましたか？',
       body: 'ネットからダウンロードしたファイルを初めて実行するとき、Windows は念のため確認を求めます。AiBOX がウイルスだという警告ではありません。4 回クリックすれば通れます。',

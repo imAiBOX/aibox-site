@@ -48,6 +48,11 @@ const dict: PagesPartial = {
       allReleases: 'GitHub 上的所有版本',
       shaNote: '請和你下載的檔案比對，必須完全一致——不一致就不要執行這個檔案。',
     },
+    gatekeeper: {
+      heading: 'macOS 提示無法開啟應用程式？',
+      body: '這是 Gatekeeper 在檢查尚未經過 Apple 公證的應用程式。幾個步驟就能開啟，不需要輸入指令。',
+      cta: '看圖文步驟',
+    },
     smartscreen: {
       heading: 'Windows 顯示「不明發行者」？',
       body: '第一次執行從網路下載的檔案時，Windows 會請你再確認一次。這不是在說 AiBOX 有病毒。點四下就能過。',

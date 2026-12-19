@@ -48,6 +48,11 @@ const dict: PagesPartial = {
       allReleases: 'Alle Versionen auf GitHub',
       shaNote: 'Vergleichen Sie diesen Wert mit Ihrer heruntergeladenen Datei. Beide müssen genau übereinstimmen – wenn nicht, starten Sie die Datei nicht.',
     },
+    gatekeeper: {
+      heading: 'macOS öffnet die App nicht?',
+      body: 'Das ist Gatekeeper bei einer App, die Apple noch nicht notariell geprüft hat. Mit wenigen Klicks ist sie offen – kein Terminal nötig.',
+      cta: 'Zur Schritt-für-Schritt-Anleitung',
+    },
     smartscreen: {
       heading: 'Windows meldet „unbekannter Herausgeber“?',
       body: 'Beim ersten Start einer heruntergeladenen Datei fragt Windows sicherheitshalber nach. Das ist keine Virenwarnung gegen AiBOX. Vier Klicks, dann sind Sie drin.',

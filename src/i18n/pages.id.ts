@@ -47,6 +47,11 @@ const dict: PagesPartial = {
       allReleases: 'Semua versi di GitHub',
       shaNote: 'Bandingkan dengan berkas yang Anda unduh. Keduanya harus sama persis — kalau tidak, jangan jalankan berkasnya.',
     },
+    gatekeeper: {
+      heading: 'macOS tidak mau membuka aplikasi?',
+      body: 'Ini Gatekeeper memeriksa aplikasi yang belum dinotarisasi Apple. Beberapa klik saja, tanpa terminal.',
+      cta: 'Lihat langkah-langkahnya',
+    },
     smartscreen: {
       heading: 'Windows bilang “penerbit tidak dikenal”?',
       body: 'Saat pertama kali menjalankan berkas unduhan, Windows minta Anda memastikannya sekali lagi. Itu bukan peringatan virus tentang AiBOX. Empat klik, selesai.',

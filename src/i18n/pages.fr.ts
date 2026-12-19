@@ -48,6 +48,11 @@ const dict: PagesPartial = {
       allReleases: 'Toutes les versions sur GitHub',
       shaNote: 'Comparez cette somme avec votre fichier téléchargé. Elles doivent être identiques au caractère près — sinon, n’exécutez pas le fichier.',
     },
+    gatekeeper: {
+      heading: 'macOS n’ouvre pas l’application ?',
+      body: 'C’est Gatekeeper qui vérifie une application qu’Apple n’a pas encore notariée. Quelques clics suffisent, sans terminal.',
+      cta: 'Voir les étapes',
+    },
     smartscreen: {
       heading: 'Windows affiche «éditeur inconnu» ?',
       body: 'La première fois que vous ouvrez un fichier téléchargé, Windows vous demande de vérifier. Ce n’est pas un avertissement de virus à propos d’AiBOX. Quatre clics et c’est réglé.',

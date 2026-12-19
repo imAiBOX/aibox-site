@@ -122,25 +122,27 @@ const publicSnapshot = {
       <StatsBadge appId="aibox" lang={lang} showInstalls={false} />
     </div>
 
-    <!-- macOS 打不开引导（放在栅格外侧，不放可聚焦链接在按钮块内，保持无障碍语义干净） -->
-    <p class="mt-3 max-w-3xl text-sm text-aibox-text2">
-      <a class="text-aibox-info hover:text-aibox-green" href={`/${lang}/guides/gatekeeper/`}>{c.mac.help} →</a>
-    </p>
-
     <!-- 下载按钮与校验值来自同一份已核验发布快照。 -->
     <div class="mt-8 max-w-3xl">
       <ReleaseInfo client:load snapshot={publicSnapshot} labels={c.release} />
     </div>
-  </section>
 
-  <!-- SmartScreen 引导（图文四步 → 专属教程页） -->
-  <section class="mx-auto max-w-6xl px-5 py-8" id="smartscreen">
-    <div class="panel max-w-3xl">
-      <h2 class="m-0 mb-3 font-[family-name:var(--font-display)] text-2xl font-semibold text-aibox-cream">
-        {c.smartscreen.heading}
-      </h2>
-      <p class="m-0 text-aibox-text2">{c.smartscreen.body}</p>
-      <a class="btn-ghost mt-4" href={`/${lang}/guides/smartscreen/`}>{c.smartscreen.cta} →</a>
+    <!-- 首次打开提示卡片：放在「当前版本」卡片下方，Gatekeeper 与 SmartScreen 同宽上下排列 -->
+    <div class="mt-6 grid max-w-3xl gap-4">
+      <section class="panel" id="gatekeeper" aria-labelledby="gatekeeper-heading">
+        <h2 id="gatekeeper-heading" class="m-0 mb-3 font-[family-name:var(--font-display)] text-2xl font-semibold text-aibox-cream">
+          {c.gatekeeper.heading}
+        </h2>
+        <p class="m-0 text-aibox-text2">{c.gatekeeper.body}</p>
+        <a class="btn-ghost mt-4" href={`/${lang}/guides/gatekeeper/`}>{c.gatekeeper.cta} →</a>
+      </section>
+      <section class="panel" id="smartscreen" aria-labelledby="smartscreen-heading">
+        <h2 id="smartscreen-heading" class="m-0 mb-3 font-[family-name:var(--font-display)] text-2xl font-semibold text-aibox-cream">
+          {c.smartscreen.heading}
+        </h2>
+        <p class="m-0 text-aibox-text2">{c.smartscreen.body}</p>
+        <a class="btn-ghost mt-4" href={`/${lang}/guides/smartscreen/`}>{c.smartscreen.cta} →</a>
+      </section>
     </div>
   </section>
 

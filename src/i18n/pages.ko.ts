@@ -48,6 +48,11 @@ const dict: PagesPartial = {
       allReleases: 'GitHub의 모든 릴리스',
       shaNote: '내려받은 파일과 비교해 보세요. 완전히 같아야 합니다. 다르면 그 파일을 실행하지 마세요.',
     },
+    gatekeeper: {
+      heading: 'macOS에서 앱이 열리지 않나요?',
+      body: 'Apple 공증을 받지 않은 앱을 Gatekeeper가 확인하는 것입니다. 몇 번 클릭하면 열 수 있고 명령어 입력은 필요 없습니다.',
+      cta: '단계별 안내 보기',
+    },
     smartscreen: {
       heading: 'Windows가 “알 수 없는 게시자”라고 하나요?',
       body: '인터넷에서 받은 파일을 처음 실행할 때 Windows가 한 번 더 확인을 요청합니다. AiBOX가 바이러스라는 경고가 아닙니다. 네 번만 클릭하면 넘어갑니다.',

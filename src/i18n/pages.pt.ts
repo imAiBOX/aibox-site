@@ -47,6 +47,11 @@ const dict: PagesPartial = {
       allReleases: 'Todas as versões no GitHub',
       shaNote: 'Compare com o arquivo que você baixou. Os dois têm de ser idênticos — se não forem, não execute o arquivo.',
     },
+    gatekeeper: {
+      heading: 'O macOS não abre o app?',
+      body: 'É o Gatekeeper conferindo um app que a Apple ainda não notarizou. Alguns cliques resolvem, sem terminal.',
+      cta: 'Ver o passo a passo',
+    },
     smartscreen: {
       heading: 'O Windows diz “editor desconhecido”?',
       body: 'Na primeira vez que você executa um arquivo baixado, o Windows pede uma confirmação. Não é um aviso de vírus sobre o AiBOX. Quatro cliques e pronto.',

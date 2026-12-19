@@ -47,6 +47,11 @@ const dict: PagesPartial = {
       allReleases: 'Tất cả bản phát hành trên GitHub',
       shaNote: 'Đối chiếu với tệp bạn đã tải. Hai mã phải giống hệt nhau — nếu không, đừng chạy tệp đó.',
     },
+    gatekeeper: {
+      heading: 'macOS không mở được ứng dụng?',
+      body: 'Đây là Gatekeeper đang kiểm tra ứng dụng chưa được Apple công chứng. Chỉ vài cú nhấp là mở được, không cần dòng lệnh.',
+      cta: 'Xem các bước',
+    },
     smartscreen: {
       heading: 'Windows báo “nhà phát hành không xác định”?',
       body: 'Lần đầu chạy một tệp tải về, Windows sẽ nhắc bạn xác nhận lại một lần. Đó không phải cảnh báo virus về AiBOX. Bốn cú nhấp là xong.',

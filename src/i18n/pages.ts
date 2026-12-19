@@ -52,6 +52,11 @@ const en = {
       allReleases: 'All releases on GitHub',
       shaNote: 'Compare this with your downloaded file. They must match exactly — if they do not, do not run the file.',
     },
+    gatekeeper: {
+      heading: 'macOS won’t open the app?',
+      body: 'That is Gatekeeper checking an app Apple has not notarized yet. A few clicks and you are in — no terminal needed.',
+      cta: 'Open the step-by-step guide',
+    },
     smartscreen: {
       heading: 'Windows says “unknown publisher”?',
       body: 'First time you run a downloaded file, Windows asks you to double-check. It is not a virus warning about AiBOX. Four taps and you are in.',
@@ -949,6 +954,11 @@ const zh: PagesDict = {
       unavailable: '暂时拿不到版本详情——上面的下载按钮照常可用。',
       allReleases: 'GitHub 上的全部版本',
       shaNote: '和你下载的文件比对，必须完全一致——不一致就别运行。',
+    },
+    gatekeeper: {
+      heading: 'macOS 提示打不开应用？',
+      body: '这是 Gatekeeper 在检查尚未经过 Apple 公证的应用。几步点击就能打开，不需要输命令。',
+      cta: '看图文步骤',
     },
     smartscreen: {
       heading: 'Windows 提示「未知发布者」？',
