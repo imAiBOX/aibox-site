@@ -41,6 +41,7 @@ const en = {
     topicLocalModels: 'Run models locally',
     topicChatClients: 'Chat clients',
     download: 'Download',
+    free: 'Free codes',
     faq: 'FAQ',
     about: 'About',
     feedback: 'Feedback',
@@ -215,6 +216,10 @@ const en = {
       title: 'Feedback - email and in-app report | aibox.im',
       desc: 'Hit a bug or an install that will not finish? Use the in-app one-click report or email hi@aibox.im — scrubbed diagnostics help most.',
     },
+    giveaway: {
+      title: 'Free activation code drop — claim a code for AiBOX | aibox.im',
+      desc: 'Claim a free AiBOX activation code drop: pass a quick human check, tap once — the code is shown only to the person who claims it. First come, first served.',
+    },
     privacy: {
       title: 'Privacy - no cookies, no account, your key never passes through us | aibox.im',
       desc: 'AiBOX privacy: no cookies, no account, your API key stays on your machine, logs stay local, and nothing here identifies you.',
@@ -271,6 +276,7 @@ const zh: DeepPartial<Dict> = {
     topicLocalModels: '本地跑模型',
     topicChatClients: '聊天客户端',
     download: '下载',
+    free: '免费抢码',
     faq: '常见问题',
     about: '关于',
     feedback: '反馈',
@@ -435,6 +441,10 @@ const zh: DeepPartial<Dict> = {
     feedback: {
       title: '反馈 - 邮件与客户端一键上报 | aibox.im',
       desc: '遇到 bug 或装不上？用客户端一键上报或发邮件到 hi@aibox.im，附上脱敏诊断更快。',
+    },
+    giveaway: {
+      title: '免费抢激活码 - 每天限量发放，先到先得 | aibox.im',
+      desc: 'AiBOX 免费抢激活码活动：通过人机验证后点击抢码，激活码只显示给抢到的人；每天限量发放，先到先得，抢完为止。',
     },
     privacy: {
       title: '隐私说明 - 零 Cookie、不需要账号、key 不经过我们 | aibox.im',

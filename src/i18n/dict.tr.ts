@@ -10,6 +10,7 @@ const dictTr = {
     topicLocalModels: 'Modelleri yerelde çalıştır',
     topicChatClients: 'Sohbet istemcileri',
     download: 'İndir',
+    free: 'Ücretsiz kod',
     faq: 'Sık sorulanlar',
     about: 'Hakkında',
     feedback: 'Geri bildirim',

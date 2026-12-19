@@ -10,6 +10,7 @@ const dictZhTw = {
     topicLocalModels: '在本機跑模型',
     topicChatClients: '聊天用戶端',
     download: '下載',
+    free: '免費搶碼',
     faq: '常見問題',
     about: '關於',
     feedback: '意見回饋',

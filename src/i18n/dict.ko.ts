@@ -10,6 +10,7 @@ const dictKo = {
     topicLocalModels: '로컬에서 모델 실행',
     topicChatClients: '채팅 클라이언트',
     download: '다운로드',
+    free: '무료 배포',
     faq: '자주 묻는 질문',
     about: '소개',
     feedback: '피드백',

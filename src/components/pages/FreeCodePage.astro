@@ -1,0 +1,737 @@
+---
+// 免费抢码公开页：Turnstile → 点击抢码 → 只有赢家看到 8 位激活码。
+// 氛围设计：大倒计时 / 票券式主面板 / 像素闪烁 / 抢到后整块高亮 + 大字码；抢完/未开始/暂停都有明确状态。
+// 数据接口：GET /api/free/state、POST /api/free/claim（均 no-store；state 不含任何码）。
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PixelRule from '../../components/PixelRule.astro';
+import { t } from '../../i18n/dict';
+import { pt } from '../../i18n/pages';
+import { bcp47Of } from '../../lib/langs';
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const c = pt(lang).giveaway;
+const title = d.seo.giveaway.title;
+const description = d.seo.giveaway.desc;
+const bcp47 = bcp47Of(lang);
+const i18nJson = JSON.stringify({
+  status: c.status,
+  labels: c.labels,
+  claim: c.claim,
+  errors: c.errors,
+}).replace(/</g, '\\u003c');
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <section class="mx-auto max-w-6xl px-5 pt-8 pb-4">
+    <div class="mb-5 flex items-center gap-3">
+      <span class="sq bg-aibox-green" aria-hidden="true"></span>
+      <span class="font-mono text-xs tracking-widest text-aibox-text2 uppercase">AiBOX.im / {c.title}</span>
+    </div>
+    <h1 class="hero-title m-0">{c.title}</h1>
+    <p class="mt-5 max-w-2xl text-lg text-aibox-text2">{c.lede}</p>
+  </section>
+  <div class="mx-auto max-w-6xl px-5">
+    <PixelRule length={24} every={4} />
+  </div>
+
+  <section
+    id="free-drop"
+    class="mx-auto max-w-6xl px-5 pt-10 pb-16"
+    data-lang={lang}
+    data-bcp47={bcp47}
+  >
+    <div class="free-stage">
+      <div class="free-main">
+        <div class="free-ticket" aria-live="polite">
+          <span class="free-spark s1" aria-hidden="true"></span>
+          <span class="free-spark s2" aria-hidden="true"></span>
+          <span class="free-spark s3" aria-hidden="true"></span>
+          <span class="free-spark s4" aria-hidden="true"></span>
+          <span class="free-spark s5" aria-hidden="true"></span>
+          <span class="free-spark s6" aria-hidden="true"></span>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="sq bg-aibox-green" aria-hidden="true"></span>
+              <span id="free-title" class="font-mono text-xs uppercase tracking-widest text-aibox-text2">{c.title}</span>
+            </div>
+            <span id="free-status-pill" class="badge">{c.status.loading}</span>
+          </div>
+
+          <p id="free-status-text" class="free-status-text mt-4 mb-0 text-aibox-cream">{c.status.loading}</p>
+
+          <div id="free-countdown-wrap" class="free-countdown-wrap" hidden>
+            <span id="free-countdown-label" class="font-mono text-xs uppercase tracking-widest text-aibox-text2"></span>
+            <strong id="free-countdown" class="free-countdown">--:--:--</strong>
+          </div>
+
+          <div id="free-counts" class="free-counts" hidden>
+            <div class="free-counter">
+              <span id="free-remaining-label" class="font-mono text-xs uppercase tracking-widest text-aibox-text2">{c.labels.remaining}</span>
+              <strong id="free-remaining" class="free-counter-num">0</strong>
+              <span id="free-unit-remaining" class="text-xs text-aibox-text2">{c.labels.unit}</span>
+            </div>
+            <div class="free-counter free-counter-claimed">
+              <span id="free-claimed-label" class="font-mono text-xs uppercase tracking-widest text-aibox-text2">{c.labels.claimed}</span>
+              <strong id="free-claimed" class="free-counter-num">0</strong>
+              <span id="free-unit-claimed" class="text-xs text-aibox-text2">{c.labels.unit}</span>
+            </div>
+          </div>
+          <p id="free-activated-line" class="mt-2 mb-0 text-xs text-aibox-text2" hidden></p>
+
+          <p id="free-latest" class="free-latest mt-4 mb-0 text-sm text-aibox-text2" hidden></p>
+
+          <div class="free-mask-box mt-6" aria-label={c.labels.masked}>
+            <p id="free-masked" class="free-masked m-0">••••-••••</p>
+            <p id="free-masked-hint" class="mt-2 mb-0 text-xs text-aibox-text2">{c.labels.maskedHint}</p>
+          </div>
+
+          <div id="free-turnstile-wrap" class="free-turnstile-wrap mt-5" hidden>
+            <div id="free-turnstile"></div>
+            <p id="free-turnstile-hint" class="mt-2 mb-0 text-xs text-aibox-text2">{c.labels.turnstileHint}</p>
+          </div>
+
+          <div class="free-actions mt-5">
+            <button id="free-claim" class="btn-cta free-claim" type="button" disabled>
+              <span id="free-claim-label">{c.claim.button}</span>
+              <span aria-hidden="true">⚡</span>
+            </button>
+          </div>
+
+          <p id="free-msg" class="free-msg mt-3 mb-0 text-sm text-aibox-text2" role="status"></p>
+          <p id="free-error" class="free-error mt-3 mb-0 text-sm text-aibox-danger" role="alert" hidden></p>
+
+          <div class="mt-5 border-t border-aibox-line pt-4">
+            <p id="free-rule-line" class="m-0 font-mono text-xs text-aibox-text2"></p>
+            <p id="free-time-line" class="mt-1 mb-0 font-mono text-xs text-aibox-text2"></p>
+          </div>
+        </div>
+
+        <div id="free-winner" class="free-winner" hidden aria-live="assertive">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="badge badge-green">✓ <span id="free-win-badge">{c.claim.badge}</span></span>
+            <span class="font-mono text-xs uppercase tracking-widest text-aibox-text2">{c.claim.codeLabel}</span>
+          </div>
+          <div id="free-code" class="free-code" data-code=""></div>
+          <button id="free-copy" type="button" class="btn-cta mt-2">{c.claim.copy}</button>
+          <p class="mt-3 mb-0 text-sm text-aibox-text2">{c.claim.codeHint}</p>
+          <h3 class="mt-6 mb-2 font-[family-name:var(--font-display)] text-lg text-aibox-cream">{c.claim.stepsH}</h3>
+          <ol class="free-steps pixel-list">
+            {c.claim.steps.map((step) => <li>{step}</li>)}
+          </ol>
+          <p class="free-warning mt-4 mb-0">{c.claim.warning}</p>
+        </div>
+      </div>
+
+      <aside class="free-side">
+        <div class="panel">
+          <h2 class="mt-0 mb-3 font-[family-name:var(--font-display)] text-xl text-aibox-cream">{c.rulesH}</h2>
+          <ul class="pixel-list m-0 text-sm text-aibox-text2">
+            {c.rules.map((rule) => <li class="mb-2">{rule}</li>)}
+          </ul>
+        </div>
+        <p class="mt-6 text-sm">
+          <a href={`/${lang}/`} class="text-aibox-info no-underline hover:text-aibox-green">← {c.back}</a>
+        </p>
+      </aside>
+    </div>
+    <p class="mt-8 mb-0 text-xs text-aibox-text2">{c.footerNote}</p>
+    <script type="application/json" id="free-drop-i18n" set:html={i18nJson}></script>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.getElementById('free-drop');
+  if (root) {
+    const rawI18n = document.getElementById('free-drop-i18n')?.textContent || '{}';
+    const i18n = JSON.parse(rawI18n);
+    const lang = root.dataset.lang || 'en';
+    const bcp47 = root.dataset.bcp47 || 'en';
+
+    const el = (id: string) => document.getElementById(id);
+    const ticket = root.querySelector('.free-ticket') as HTMLElement | null;
+    const statusPill = el('free-status-pill');
+    const statusText = el('free-status-text');
+    const titleEl = el('free-title');
+    const countdownWrap = el('free-countdown-wrap');
+    const countdownLabel = el('free-countdown-label');
+    const countdownEl = el('free-countdown');
+    const countsWrap = el('free-counts');
+    const remainingEl = el('free-remaining');
+    const claimedEl = el('free-claimed');
+    const activatedLine = el('free-activated-line');
+    const latestEl = el('free-latest');
+    const maskedEl = el('free-masked');
+    const maskedHint = el('free-masked-hint');
+    const turnstileWrap = el('free-turnstile-wrap');
+    const turnstileBox = el('free-turnstile');
+    const turnstileHint = el('free-turnstile-hint');
+    const claimBtn = el('free-claim') as HTMLButtonElement | null;
+    const claimLabel = el('free-claim-label');
+    const msgEl = el('free-msg');
+    const errEl = el('free-error');
+    const ruleLine = el('free-rule-line');
+    const timeLine = el('free-time-line');
+    const winnerEl = el('free-winner');
+    const codeEl = el('free-code');
+    const copyBtn = el('free-copy') as HTMLButtonElement | null;
+
+    let state: any = null;
+    let offsetMs = 0;
+    let turnstileToken = '';
+    let widgetId: any = null;
+    let turnstileKey = '';
+    let turnstileScript: Promise<any> | null = null;
+    let countdownTarget = 0;
+    let firedTarget = 0;
+    let refreshing = false;
+    let claimBusy = false;
+    let claimedCode = '';
+
+    function fill(tpl: string, vars: Record<string, string | number>): string {
+      return String(tpl || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => (k in vars ? String(vars[k]) : ''));
+    }
+    function fmtTime(ms: number): string {
+      if (!ms) return '—';
+      try {
+        return new Intl.DateTimeFormat(bcp47, {
+          timeZone: 'Asia/Shanghai',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date(ms));
+      } catch {
+        return new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+      }
+    }
+    function fmtCountdown(ms: number): string {
+      const total = Math.max(0, Math.ceil(ms / 1000));
+      const d = Math.floor(total / 86400);
+      const h = String(Math.floor((total % 86400) / 3600)).padStart(2, '0');
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const s = String(total % 60).padStart(2, '0');
+      return `${d > 0 ? `${d}d ` : ''}${h}:${m}:${s}`;
+    }
+    function setPill(text: string, tone = ''): void {
+      if (!statusPill) return;
+      statusPill.textContent = text;
+      statusPill.className = `badge${tone ? ` ${tone}` : ''}`;
+    }
+    function showError(text: string): void {
+      if (!errEl) return;
+      if (text) {
+        errEl.textContent = text;
+        errEl.hidden = false;
+      } else {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    }
+    function setMsg(text: string): void {
+      if (msgEl) msgEl.textContent = text || '';
+    }
+    function syncClaimButton(): void {
+      if (!claimBtn) return;
+      const camp = state?.campaign;
+      const can =
+        !claimBusy &&
+        !claimedCode &&
+        !!camp &&
+        camp.status === 'active' &&
+        camp.availableNow === true &&
+        !!state.turnstileSiteKey &&
+        !!turnstileToken;
+      claimBtn.disabled = !can;
+      if (claimLabel) claimLabel.textContent = claimBusy ? i18n.claim.busy : i18n.claim.button;
+    }
+    function loadTurnstileScript(): Promise<any> {
+      if ((window as any).turnstile) return Promise.resolve((window as any).turnstile);
+      if (turnstileScript) return turnstileScript;
+      turnstileScript = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true;
+        s.defer = true;
+        s.onload = () => ((window as any).turnstile ? resolve((window as any).turnstile) : reject(new Error('turnstile missing')));
+        s.onerror = () => reject(new Error('turnstile script failed'));
+        document.head.appendChild(s);
+      });
+      return turnstileScript;
+    }
+    function resetTurnstile(): void {
+      turnstileToken = '';
+      if (widgetId !== null && (window as any).turnstile) {
+        try {
+          (window as any).turnstile.reset(widgetId);
+        } catch {
+          /* ignore */
+        }
+      }
+      syncClaimButton();
+    }
+    async function ensureTurnstile(siteKey: string): Promise<void> {
+      if (!turnstileWrap || !turnstileBox) return;
+      if (!siteKey) {
+        turnstileWrap.hidden = true;
+        setPill(i18n.status.unavailable, 'badge-warn');
+        if (statusText) statusText.textContent = i18n.status.turnstileMissing;
+        syncClaimButton();
+        return;
+      }
+      turnstileWrap.hidden = false;
+      if (turnstileKey === siteKey && widgetId !== null) return;
+      if (turnstileHint) turnstileHint.textContent = i18n.status.turnstileLoading;
+      try {
+        const ts = await loadTurnstileScript();
+        if (widgetId !== null) {
+          try { ts.remove(widgetId); } catch { /* ignore */ }
+        }
+        turnstileKey = siteKey;
+        turnstileToken = '';
+        widgetId = ts.render(turnstileBox, {
+          sitekey: siteKey,
+          theme: 'dark',
+          action: 'free_claim',
+          language: lang === 'zh' ? 'zh-cn' : lang === 'zh-tw' ? 'zh-tw' : lang === 'en' ? 'en' : 'auto',
+          callback: (token: string) => {
+            turnstileToken = token;
+            showError('');
+            if (turnstileHint) turnstileHint.textContent = i18n.labels.verified;
+            syncClaimButton();
+          },
+          'expired-callback': () => {
+            turnstileToken = '';
+            if (turnstileHint) turnstileHint.textContent = i18n.labels.turnstileHint;
+            syncClaimButton();
+          },
+          'error-callback': () => {
+            turnstileToken = '';
+            syncClaimButton();
+            showError(i18n.errors['turnstile-failed']);
+          },
+        });
+        if (turnstileHint) turnstileHint.textContent = i18n.labels.turnstileHint;
+      } catch {
+        if (turnstileHint) turnstileHint.textContent = i18n.status.turnstileMissing;
+        turnstileWrap.hidden = true;
+        setPill(i18n.status.unavailable, 'badge-warn');
+        if (statusText) statusText.textContent = i18n.status.unavailable;
+        syncClaimButton();
+      }
+    }
+
+    function renderUnavailable(): void {
+      state = null;
+      setPill(i18n.status.unavailable, 'badge-warn');
+      if (statusText) statusText.textContent = i18n.status.unavailable;
+      if (countdownWrap) countdownWrap.hidden = true;
+      if (countsWrap) countsWrap.hidden = true;
+      if (activatedLine) activatedLine.hidden = true;
+      if (latestEl) latestEl.hidden = true;
+      countdownTarget = 0;
+      syncClaimButton();
+    }
+
+    function renderState(data: any): void {
+      if (!data || !data.ok) {
+        renderUnavailable();
+        return;
+      }
+      state = data;
+      offsetMs = Number(data.now || Date.now()) - Date.now();
+      const camp = data.campaign;
+      if (!camp) {
+        setPill(i18n.status.none);
+        if (statusText) statusText.textContent = i18n.status.none;
+        if (countdownWrap) countdownWrap.hidden = true;
+        if (countsWrap) countsWrap.hidden = true;
+        if (activatedLine) activatedLine.hidden = true;
+        if (latestEl) latestEl.hidden = true;
+        if (turnstileWrap) turnstileWrap.hidden = true;
+        if (maskedEl) maskedEl.textContent = '••••-••••';
+        countdownTarget = 0;
+        void ensureTurnstile(data.turnstileSiteKey || '');
+        syncClaimButton();
+        return;
+      }
+      if (titleEl) titleEl.textContent = camp.title || i18n.claim.badge;
+      if (ruleLine) ruleLine.textContent = fill(i18n.labels.dailyRule, { daily: camp.dailyCount, days: camp.days });
+      if (timeLine) {
+        const bits: string[] = [];
+        if (camp.startAt) bits.push(fill(i18n.labels.startsAt, { time: fmtTime(camp.startAt) }));
+        if (camp.nextReleaseAt) bits.push(fill(i18n.labels.nextDrop, { time: fmtTime(camp.nextReleaseAt) }));
+        timeLine.textContent = bits.join(' · ');
+      }
+      // counts only when admin enabled
+      const counts = camp.counts;
+      if (counts) {
+        if (countsWrap) countsWrap.hidden = false;
+        if (remainingEl) remainingEl.textContent = String(counts.remaining ?? 0);
+        if (claimedEl) claimedEl.textContent = String(counts.claimed ?? 0);
+        if (activatedLine) {
+          activatedLine.hidden = false;
+          activatedLine.textContent = `${i18n.labels.activated}: ${counts.activated ?? 0}`;
+        }
+      } else {
+        if (countsWrap) countsWrap.hidden = true;
+        if (activatedLine) activatedLine.hidden = true;
+      }
+      // latest claim/activation state
+      if (latestEl) {
+        latestEl.hidden = false;
+        latestEl.textContent = camp.latest
+          ? camp.latest.state === 'activated'
+            ? i18n.labels.latestActivated
+            : i18n.labels.latestClaimed
+          : i18n.labels.latestNone;
+      }
+      if (maskedHint) maskedHint.textContent = i18n.labels.maskedHint;
+      if (maskedEl) maskedEl.textContent = '••••-••••';
+      if (turnstileWrap && data.turnstileSiteKey) turnstileWrap.hidden = false;
+
+      countdownTarget = 0;
+      if (camp.status === 'scheduled') {
+        setPill(i18n.status.scheduled, 'badge-warn');
+        if (statusText) statusText.textContent = i18n.labels.beforeStart;
+        countdownTarget = camp.startAt || 0;
+        if (countdownLabel) countdownLabel.textContent = i18n.status.scheduled;
+        if (countdownWrap) countdownWrap.hidden = false;
+      } else if (camp.status === 'paused') {
+        setPill(i18n.status.paused, 'badge-warn');
+        if (statusText) statusText.textContent = i18n.status.paused;
+        if (countdownWrap) countdownWrap.hidden = true;
+      } else if (camp.status === 'ended') {
+        setPill(i18n.status.ended);
+        if (statusText) statusText.textContent = i18n.status.ended;
+        if (countdownWrap) countdownWrap.hidden = true;
+      } else if (camp.status === 'sold-out') {
+        setPill(i18n.status.soldOut, 'badge-warn');
+        if (statusText) statusText.textContent = i18n.status.soldOut;
+        if (countdownWrap) countdownWrap.hidden = true;
+      } else if (camp.availableNow) {
+        setPill(i18n.status.active, 'badge-green');
+        if (statusText) statusText.textContent = i18n.labels.liveNow;
+        if (countdownWrap) countdownWrap.hidden = true;
+      } else {
+        setPill(i18n.status.active, 'badge-green');
+        if (statusText) statusText.textContent = i18n.status.active;
+        countdownTarget = camp.nextReleaseAt || 0;
+        if (countdownLabel) countdownLabel.textContent = i18n.labels.waitNext;
+        if (countdownWrap) countdownWrap.hidden = !countdownTarget;
+      }
+      if (countdownTarget) tickCountdown();
+      void ensureTurnstile(data.turnstileSiteKey || '');
+      syncClaimButton();
+    }
+
+    function tickCountdown(): void {
+      if (!countdownTarget) return;
+      const remain = countdownTarget - (Date.now() + offsetMs);
+      if (countdownEl) countdownEl.textContent = fmtCountdown(remain);
+      if (remain <= 0) {
+        if (firedTarget !== countdownTarget) {
+          firedTarget = countdownTarget;
+          countdownTarget = 0;
+          if (countdownEl) countdownEl.textContent = '00:00:00';
+          void refreshState();
+        }
+      }
+    }
+
+    async function refreshState(): Promise<void> {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const res = await fetch('/api/free/state', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        const data = await res.json().catch(() => null);
+        renderState(data);
+      } catch {
+        renderUnavailable();
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    function showWinner(code: string): void {
+      claimedCode = code;
+      const pretty = `${code.slice(0, 4)}-${code.slice(4)}`;
+      if (codeEl) {
+        codeEl.textContent = pretty;
+        codeEl.dataset.code = code;
+      }
+      if (winnerEl) {
+        winnerEl.hidden = false;
+        winnerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      if (ticket) ticket.classList.add('is-claimed');
+      setMsg('');
+      showError('');
+    }
+
+    if (claimBtn) {
+      claimBtn.addEventListener('click', async () => {
+        if (claimBusy || claimedCode || !turnstileToken) return;
+        claimBusy = true;
+        syncClaimButton();
+        setMsg(i18n.claim.busy);
+        showError('');
+        try {
+          const res = await fetch('/api/free/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ turnstileToken }),
+          });
+          const data = await res.json().catch(() => null);
+          if (data?.ok && data.code) {
+            turnstileToken = '';
+            if (turnstileWrap) turnstileWrap.hidden = true;
+            showWinner(String(data.code));
+            if (data.campaign && state) {
+              state = { ...state, campaign: data.campaign, now: data.now || Date.now() };
+              renderState(state);
+              // renderState 会再次显示表单区，但保留已抢到的码卡片与禁用按钮
+              if (claimBtn) claimBtn.disabled = true;
+            }
+          } else {
+            const reason = String(data?.reason || 'generic');
+            let message = i18n.errors[reason] || i18n.errors.generic;
+            if (reason === 'rate-limited') {
+              const minutes = Math.max(1, Math.ceil(Number(data?.retryAfter || 60) / 60));
+              message = fill(message, { minutes });
+            }
+            setMsg('');
+            showError(message);
+            resetTurnstile();
+            void refreshState();
+          }
+        } catch {
+          setMsg('');
+          showError(i18n.errors.unavailable);
+          resetTurnstile();
+        } finally {
+          claimBusy = false;
+          syncClaimButton();
+        }
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const code = String(codeEl?.dataset.code || '');
+        if (!code) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(code);
+            ok = true;
+          }
+        } catch {
+          ok = false;
+        }
+        if (!ok && codeEl) {
+          const range = document.createRange();
+          range.selectNodeContents(codeEl);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+          try {
+            ok = document.execCommand('copy');
+          } catch {
+            ok = false;
+          }
+        }
+        const original = i18n.claim.copy;
+        copyBtn.textContent = ok ? i18n.claim.copied : i18n.claim.copy;
+        window.setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 1600);
+      });
+    }
+
+    // 倒计时每秒刷新；状态每 20 秒（仅页面可见时）刷新一次，避免无谓请求
+    window.setInterval(tickCountdown, 1000);
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshState();
+    }, 20_000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void refreshState();
+    });
+    void refreshState();
+  }
+</script>
+
+<style>
+  .free-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.85fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .free-stage { grid-template-columns: 1fr; }
+  }
+  .free-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+  .free-ticket {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--aibox-line);
+    background: #0e1115;
+    border-radius: 4px;
+    padding: 1.35rem 1.35rem 1.2rem;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  }
+  .free-ticket::before,
+  .free-ticket::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--aibox-line) 0 6px,
+      transparent 6px 14px
+    );
+    opacity: 0.65;
+  }
+  .free-ticket::before { left: 0; }
+  .free-ticket::after { right: 0; }
+  .free-ticket.is-claimed { border-color: rgba(182, 251, 80, 0.45); }
+  .free-spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--aibox-green);
+    opacity: 0.35;
+    pointer-events: none;
+    animation: freeBlink 2.8s ease-in-out infinite;
+  }
+  .free-spark.s1 { top: 14px; right: 26px; animation-delay: 0s; }
+  .free-spark.s2 { top: 34px; right: 46px; animation-delay: 0.5s; opacity: 0.18; }
+  .free-spark.s3 { bottom: 18px; left: 28px; animation-delay: 1s; opacity: 0.25; }
+  .free-spark.s4 { bottom: 42px; left: 46px; animation-delay: 1.5s; opacity: 0.15; }
+  .free-spark.s5 { top: 62px; right: 18px; animation-delay: 2s; width: 4px; height: 4px; }
+  .free-spark.s6 { bottom: 70px; left: 18px; animation-delay: 2.4s; width: 4px; height: 4px; }
+  @keyframes freeBlink {
+    0%, 100% { opacity: 0.15; transform: translateY(0); }
+    50% { opacity: 0.7; transform: translateY(-3px); }
+  }
+  .free-status-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .free-countdown-wrap {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .free-countdown {
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    color: var(--aibox-green);
+    font-variant-numeric: tabular-nums;
+  }
+  .free-counts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .free-counter {
+    border: 1px solid var(--aibox-line);
+    border-radius: 4px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: #0a0c0f;
+  }
+  .free-counter-claimed { border-color: rgba(182, 251, 80, 0.35); }
+  .free-counter-num {
+    font-family: var(--font-mono);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.1;
+    color: var(--aibox-green);
+    font-variant-numeric: tabular-nums;
+  }
+  .free-latest {
+    border-left: 3px solid var(--aibox-green);
+    padding-left: 0.7rem;
+  }
+  .free-mask-box {
+    border: 1px dashed var(--aibox-line);
+    border-radius: 4px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+    background: #0a0c0f;
+  }
+  .free-masked {
+    font-family: var(--font-mono);
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    letter-spacing: 0.28em;
+    color: var(--aibox-text2);
+  }
+  .free-turnstile-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 66px;
+  }
+  .free-actions { display: flex; }
+  .free-claim {
+    width: 100%;
+    justify-content: center;
+    font-size: 1.05rem;
+    padding: 0.9rem 1.1rem;
+    letter-spacing: 0.02em;
+    animation: freePulse 1.8s ease-in-out infinite;
+  }
+  .free-claim:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    animation: none;
+  }
+  @keyframes freePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(182, 251, 80, 0); }
+    50% { box-shadow: 0 0 0 5px rgba(182, 251, 80, 0.16); }
+  }
+  .free-side .panel { margin: 0; }
+  .free-winner {
+    border: 1px solid rgba(182, 251, 80, 0.55);
+    border-radius: 4px;
+    background: #0e1310;
+    padding: 1.25rem 1.35rem 1.35rem;
+  }
+  .free-code {
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 6vw, 3.1rem);
+    letter-spacing: 0.16em;
+    color: var(--aibox-green);
+    user-select: all;
+    word-break: break-all;
+  }
+  .free-steps { margin: 0; padding-left: 1.2rem; font-size: 0.95rem; color: var(--aibox-text1); }
+  .free-steps li { margin-bottom: 0.35rem; }
+  .free-warning {
+    border-left: 3px solid var(--aibox-danger);
+    padding-left: 0.7rem;
+    color: #fca5a5;
+    font-size: 0.85rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .free-spark, .free-claim { animation: none; }
+  }
+</style>

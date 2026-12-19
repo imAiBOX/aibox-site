@@ -10,6 +10,7 @@ const dictHi = {
     topicLocalModels: 'मॉडल लोकल चलाएँ',
     topicChatClients: 'चैट क्लाइंट',
     download: 'डाउनलोड',
+    free: 'मुफ़्त कोड',
     faq: 'सामान्य प्रश्न',
     about: 'AiBOX के बारे में',
     feedback: 'फ़ीडबैक',

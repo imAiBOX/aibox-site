@@ -168,3 +168,16 @@ node scripts/check-routes.mjs   # bilingual parity check
 - [ ] Email Routing: verify destination address + forward `hi@` / `support@` (dashboard; current catch-all drops mail)
 - [ ] Download button island: runtime fetch of GitHub Releases latest (5-minute cache) — snapshot fallback is in place
 - [ ] Content expansion: per-app tutorials, screenshots, blog
+
+
+## Free code drop (`/api/free/*`)
+
+Public giveaway page: `https://aibox.im/zh/free/` (and `/en/free/` + the other language routes).
+Flow: Cloudflare Turnstile → click claim → only the winner receives the 8-character code (`POST /api/free/claim`).
+
+- Campaigns/drops are configured in the private admin dashboard (`/giveaway`): daily count × days = total, first release time (Asia/Shanghai), optional public counts toggle (`show_counts`), pause/resume/end.
+- Codes are ordinary `license_codes` rows in a dedicated `free-<campaignId>` batch; the public page only reads the campaign pool (`giveaway_codes`), never normal/paid batches.
+- `GET /api/free/state` returns title/status/countdown/optional `{remaining, claimed, activated}` and latest claim/activation state — never any unclaimed code.
+- `POST /api/free/claim` verifies the Turnstile token server-side, enforces signed-cookie (1 claim per browser per campaign), hashed-IP cap (max 3 per campaign) and hourly rate buckets, then atomically claims one code with `UPDATE ... RETURNING`.
+- Env needed on the Pages project: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` (plus existing `LICENSE_SIGNING_KEY` for signing the claim cookie). Missing config degrades to “temporarily unavailable”.
+- Tables: `scripts/giveaway-schema.sql` (`giveaway_campaigns`, `giveaway_codes` in `aibox-telemetry`; only hashed cookie/IP identifiers are stored).

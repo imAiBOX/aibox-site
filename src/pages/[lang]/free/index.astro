@@ -1,0 +1,12 @@
+---
+// [lang] 路由薄壳（13 语种共用一份页面组件）：free（免费抢激活码）
+import FreeCodePage from '../../../components/pages/FreeCodePage.astro';
+import { LANG_ROUTES } from '../../../lib/langs';
+
+export function getStaticPaths() {
+  return LANG_ROUTES.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang ?? 'en';
+---
+
+<FreeCodePage lang={lang} />

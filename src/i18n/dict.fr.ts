@@ -10,6 +10,7 @@ const dictFr = {
     topicLocalModels: 'Faire tourner un modèle en local',
     topicChatClients: 'Clients de chat',
     download: 'Télécharger',
+    free: 'Codes gratuits',
     faq: 'FAQ',
     about: 'À propos',
     feedback: 'Votre avis',

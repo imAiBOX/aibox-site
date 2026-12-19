@@ -10,6 +10,7 @@ const dictVi = {
     topicLocalModels: 'Chạy mô hình cục bộ',
     topicChatClients: 'Ứng dụng trò chuyện',
     download: 'Tải xuống',
+    free: 'Mã miễn phí',
     faq: 'Câu hỏi thường gặp',
     about: 'Giới thiệu',
     feedback: 'Góp ý',

@@ -10,6 +10,7 @@ const dictDe = {
     topicLocalModels: 'Modelle lokal ausführen',
     topicChatClients: 'Chat-Clients',
     download: 'Download',
+    free: 'Gratis-Codes',
     faq: 'Häufige Fragen',
     about: 'Über AiBOX',
     feedback: 'Rückmeldung',

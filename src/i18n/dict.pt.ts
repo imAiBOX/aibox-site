@@ -10,6 +10,7 @@ const dictPt = {
     topicLocalModels: 'Rodar modelos localmente',
     topicChatClients: 'Clientes de chat',
     download: 'Baixar',
+    free: 'Códigos grátis',
     faq: 'Perguntas frequentes',
     about: 'Sobre',
     feedback: 'Comentários',

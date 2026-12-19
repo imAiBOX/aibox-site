@@ -10,6 +10,7 @@ const dictEs = {
     topicLocalModels: 'Ejecutar modelos en local',
     topicChatClients: 'Clientes de chat',
     download: 'Descargar',
+    free: 'Códigos gratis',
     faq: 'Preguntas frecuentes',
     about: 'Acerca de AiBOX',
     feedback: 'Opiniones',

@@ -10,6 +10,7 @@ const dictJa = {
     topicLocalModels: 'ローカルでモデルを動かす',
     topicChatClients: 'チャットクライアント',
     download: 'ダウンロード',
+    free: '無料配布',
     faq: 'よくあるご質問',
     about: 'AiBOX について',
     feedback: 'ご意見',

@@ -10,6 +10,7 @@ const dictId = {
     topicLocalModels: 'Jalankan model secara lokal',
     topicChatClients: 'Klien obrolan',
     download: 'Unduh',
+    free: 'Kode gratis',
     faq: 'Tanya jawab',
     about: 'Tentang',
     feedback: 'Masukan',
