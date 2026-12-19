@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "時間顯示時區",
-    "hint": "活動由後台按北京時間設定；本頁所有時間會換算成你選擇的時區顯示（預設 UTC）。",
+    "hint": "本頁所有時間依你選擇的時區顯示（預設 UTC）；點上方時區即可切換。",
     "utc": "UTC",
     "beijing": "北京",
     "tokyo": "東京",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "一張啟用碼只能解鎖一台機器：在 AiBOX → 設定 → 啟用 裡輸入。",
     "免費碼是獨立批次的普通 AiBOX 啟用碼，不影響正常購買或線下發放的啟用碼。"
   ],
-  "footerNote": "一碼一機。免費碼是獨立批次的普通 AiBOX 啟用碼，不影響正常購買/發放的碼。後台按北京時間設定活動，本頁會把所有時間換算成你選擇的時區（預設 UTC）。",
+  "footerNote": "一碼一機。免費碼是獨立批次的普通 AiBOX 啟用碼，不影響正常購買/發放的碼。頁面時間依你選擇的時區顯示（預設 UTC）。",
   "back": "返回首頁"
 },
 };

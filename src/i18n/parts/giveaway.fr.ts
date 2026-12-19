@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "Fuseau horaire d’affichage",
-    "hint": "L’opérateur règle l’événement à l’heure de Pékin ; toutes les heures de cette page sont converties dans le fuseau choisi (UTC par défaut).",
+    "hint": "Toutes les heures de cette page sont affichées dans le fuseau horaire choisi (UTC par défaut). Touchez une zone ci-dessus pour changer.",
     "utc": "UTC",
     "beijing": "Pékin",
     "tokyo": "Tokyo",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "Un code débloque une seule machine : saisissez-le dans AiBOX → Réglages → Activation.",
     "Les codes gratuits sont des codes d’activation AiBOX ordinaires dans un lot dédié ; les codes achetés ou distribués normalement ne sont pas affectés."
   ],
-  "footerNote": "Un code pour une machine. Les codes gratuits sont des codes AiBOX ordinaires d’un lot dédié et n’affectent pas les codes achetés. L’opérateur règle l’événement à l’heure de Pékin ; cette page convertit toutes les heures dans le fuseau choisi (UTC par défaut).",
+  "footerNote": "Un code pour une machine. Les codes gratuits sont des codes AiBOX ordinaires d’un lot dédié et n’affectent pas les codes achetés. Les heures de cette page sont affichées dans le fuseau horaire choisi (UTC par défaut).",
   "back": "Retour à l’accueil"
 },
 };

@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "Görüntüleme saat dilimi",
-    "hint": "Etkinlik düzenleyici tarafından Pekin saatine göre ayarlanır; bu sayfadaki tüm saatler seçtiğiniz dilime çevrilir (varsayılan UTC).",
+    "hint": "Bu sayfadaki tüm saatler seçtiğiniz saat diliminde gösterilir (varsayılan UTC). Değiştirmek için yukarıdaki bir dilime dokunun.",
     "utc": "UTC",
     "beijing": "Pekin",
     "tokyo": "Tokyo",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "Bir kod yalnızca bir makineyi açar — AiBOX → Ayarlar → Etkinleştirme bölümüne girin.",
     "Ücretsiz kodlar kendi partisindeki normal AiBOX etkinleştirme kodlarıdır; normal satın alınan veya dağıtılan kodlar etkilenmez."
   ],
-  "footerNote": "Bir kod bir makine. Ücretsiz kodlar kendi partisindeki normal AiBOX kodlarıdır ve satın alınan kodları etkilemez. Etkinlik Pekin saatine göre ayarlanır; bu sayfa tüm saatleri seçtiğiniz dilime çevirir (varsayılan UTC).",
+  "footerNote": "Bir kod bir makine. Ücretsiz kodlar kendi partisindeki normal AiBOX kodlarıdır ve satın alınan kodları etkilemez. Bu sayfadaki saatler seçtiğiniz saat diliminde gösterilir (varsayılan UTC).",
   "back": "Ana sayfaya dön"
 },
 };

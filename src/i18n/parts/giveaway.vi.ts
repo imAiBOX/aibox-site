@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "Múi giờ hiển thị",
-    "hint": "Đơn vị tổ chức đặt theo giờ Bắc Kinh; mọi thời gian trên trang này được quy đổi sang múi giờ bạn chọn (mặc định UTC).",
+    "hint": "Mọi thời gian trên trang này được hiển thị theo múi giờ bạn chọn (mặc định UTC). Chạm vào một múi giờ ở trên để đổi.",
     "utc": "UTC",
     "beijing": "Bắc Kinh",
     "tokyo": "Tokyo",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "Một mã mở khóa một máy — nhập vào AiBOX → Cài đặt → Kích hoạt.",
     "Mã miễn phí là mã kích hoạt AiBOX thông thường trong lô riêng; không ảnh hưởng đến mã mua hoặc phát thông thường."
   ],
-  "footerNote": "Một mã cho một máy. Mã miễn phí là mã AiBOX thông thường trong lô riêng, không ảnh hưởng đến mã mua. Đơn vị tổ chức đặt theo giờ Bắc Kinh; trang này quy đổi mọi thời gian sang múi giờ bạn chọn (mặc định UTC).",
+  "footerNote": "Một mã cho một máy. Mã miễn phí là mã AiBOX thông thường trong lô riêng, không ảnh hưởng đến mã mua. Thời gian trên trang này được hiển thị theo múi giờ bạn chọn (mặc định UTC).",
   "back": "Quay lại trang chủ"
 },
 };

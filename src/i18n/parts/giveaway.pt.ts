@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "Fuso horário de exibição",
-    "hint": "O evento é configurado no horário de Pequim; todos os horários desta página são convertidos para o fuso escolhido (UTC por padrão).",
+    "hint": "Todos os horários desta página são exibidos no fuso horário escolhido (UTC por padrão). Toque em uma zona acima para mudar.",
     "utc": "UTC",
     "beijing": "Pequim",
     "tokyo": "Tóquio",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "Um código desbloqueia uma máquina: insira em AiBOX → Configurações → Ativação.",
     "Códigos gratuitos são códigos AiBOX normais de um lote próprio; não afetam códigos comprados ou distribuídos normalmente."
   ],
-  "footerNote": "Um código para uma máquina. Códigos gratuitos são códigos AiBOX normais de um lote próprio e não afetam os comprados. O evento é configurado no horário de Pequim; esta página converte todos os horários para o fuso escolhido (UTC por padrão).",
+  "footerNote": "Um código para uma máquina. Códigos gratuitos são códigos AiBOX normais de um lote próprio e não afetam os comprados. Os horários desta página são exibidos no fuso horário escolhido (UTC por padrão).",
   "back": "Voltar ao início"
 },
 };

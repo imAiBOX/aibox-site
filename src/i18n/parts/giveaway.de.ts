@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "Zeitzone der Anzeige",
-    "hint": "Die Aktion wird vom Betreiber in Pekinger Zeit eingestellt; alle Zeiten auf dieser Seite werden in die gewählte Zone umgerechnet (Standard UTC).",
+    "hint": "Alle Zeiten auf dieser Seite werden in deiner gewählten Zeitzone angezeigt (Standard UTC). Tippe oben auf eine Zone, um zu wechseln.",
     "utc": "UTC",
     "beijing": "Peking",
     "tokyo": "Tokio",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "Ein Code schaltet einen Rechner frei – in AiBOX → Einstellungen → Aktivierung eingeben.",
     "Gratis-Codes sind normale AiBOX-Aktivierungscodes in einer eigenen Charge; normal gekaufte oder ausgegebene Codes bleiben unberührt."
   ],
-  "footerNote": "Ein Code für einen Rechner. Gratis-Codes sind normale AiBOX-Codes einer eigenen Charge und beeinflussen gekaufte Codes nicht. Der Betreiber stellt die Aktion in Pekinger Zeit ein; diese Seite rechnet alle Zeiten in die gewählte Zeitzone um (Standard UTC).",
+  "footerNote": "Ein Code für einen Rechner. Gratis-Codes sind normale AiBOX-Codes einer eigenen Charge und beeinflussen gekaufte Codes nicht. Zeiten auf dieser Seite werden in deiner gewählten Zeitzone angezeigt (Standard UTC).",
   "back": "Zurück zur Startseite"
 },
 };

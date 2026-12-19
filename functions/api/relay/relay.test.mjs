@@ -16,10 +16,11 @@ const UUID = 'b1f0c2d4-5e6a-4b8c-9d0e-1f2a3b4c5d6e';
 const PROOF = 'a'.repeat(64);
 
 /** 假 D1：记录 upsert 写；另支持设备存在查询 / 摘要名单绑定。 */
-function makeDb({ rows = [], existing = [], proofs = {}, failQuery = false, failWrite = false } = {}) {
+function makeDb({ rows = [], existing = [], proofs = {}, batches = {}, failQuery = false, failWrite = false } = {}) {
   const exec = [];
   const deviceRows = new Set(existing);
   const proofRows = new Map(Object.entries(proofs));
+  const batchOf = (proof) => (typeof batches[proof] === 'string' ? batches[proof] : '');
   const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   return {
     exec,
@@ -33,8 +34,17 @@ function makeDb({ rows = [], existing = [], proofs = {}, failQuery = false, fail
           if (/^SELECT device_hmac FROM relay_devices WHERE device_hmac = \?$/.test(q)) {
             return deviceRows.has(args[0]) ? { device_hmac: args[0] } : null;
           }
-          if (/^SELECT device_hmac FROM relay_redeem_codes WHERE code_hash = \?$/.test(q)) {
-            return proofRows.has(args[0]) ? { device_hmac: proofRows.get(args[0]) } : null;
+          if (/^SELECT device_hmac, batch FROM relay_redeem_codes WHERE code_hash = \?$/.test(q)) {
+            return proofRows.has(args[0])
+              ? { device_hmac: proofRows.get(args[0]), batch: batchOf(args[0]) }
+              : null;
+          }
+          if (/^SELECT 1 AS x FROM relay_redeem_codes WHERE batch = \? AND device_hmac = \? AND code_hash <> \? LIMIT 1$/.test(q)) {
+            const [batch, hmac, proof] = args;
+            for (const [hash, owner] of proofRows) {
+              if (hash !== proof && batchOf(hash) === batch && owner && owner === hmac) return { x: 1 };
+            }
+            return null;
           }
           return null;
         },
@@ -45,8 +55,13 @@ function makeDb({ rows = [], existing = [], proofs = {}, failQuery = false, fail
         async run() {
           if (failWrite) throw new Error('d1 down');
           if (/^UPDATE relay_redeem_codes SET device_hmac/.test(q)) {
-            const [hmac, , proof] = args;
+            const [hmac, , proof, batch] = args;
             if (!proofRows.has(proof) || proofRows.get(proof)) return { meta: { changes: 0 } };
+            if (batch) {
+              for (const [hash, owner] of proofRows) {
+                if (hash !== proof && batchOf(hash) === batch && owner === hmac) return { meta: { changes: 0 } };
+              }
+            }
             proofRows.set(proof, hmac);
             return { meta: { changes: 1 } };
           }
@@ -297,4 +312,62 @@ test('publicConfig：下发的 baseUrl 是根（客户端直接拼 /p/v1/… 与
     budgetMs: 180_000,
   });
   assert.equal(cfg.baseUrl, 'https://api.tokenshubs.com');
+});
+
+// ── /api/relay/redeem-check：兑换前批次预检 ──────────────────────────
+import { onRequest as redeemCheck } from './redeem-check.ts';
+
+const postCheck = (db, body, env = { CFG_ENC_KEY: ENC_KEY, RELAY_ID_KEY: ID_KEY }) =>
+  redeemCheck({
+    request: new Request('https://aibox.im/api/relay/redeem-check', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+    env: { TELEMETRY_DB: db, ...env },
+  });
+
+test('redeem-check：同批次本设备已绑一张 → batch-used；不写库', async () => {
+  const hmac = await deviceHmac(UUID, ID_KEY);
+  const OTHER = 'b'.repeat(64);
+  const db = makeDb({
+    proofs: { [PROOF]: hmac, [OTHER]: '' },
+    batches: { [PROOF]: 'Batch-A', [OTHER]: 'Batch-A' },
+  });
+  const res = await postCheck(db, { deviceId: UUID, codeProof: OTHER });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: false, reason: 'batch-used' });
+  assert.equal(db.proofRows.get(OTHER), '', '预检不得写绑定');
+});
+
+test('redeem-check：同码同设备幂等 ok；别的设备 code-used；未导入 not-found；坏参数 400', async () => {
+  const hmac = await deviceHmac(UUID, ID_KEY);
+  const db = makeDb({ proofs: { [PROOF]: hmac }, batches: { [PROOF]: 'Batch-A' } });
+  assert.deepEqual(await (await postCheck(db, { deviceId: UUID, codeProof: PROOF })).json(), { ok: true });
+  assert.deepEqual(
+    await (await postCheck(db, { deviceId: '3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f', codeProof: PROOF })).json(),
+    { ok: false, reason: 'code-used' },
+  );
+  assert.deepEqual(await (await postCheck(db, { deviceId: UUID, codeProof: PROOF.toUpperCase() })).json(), { ok: true });
+  assert.deepEqual(await (await postCheck(db, { deviceId: UUID, codeProof: 'c'.repeat(64) })).json(), {
+    ok: false,
+    reason: 'not-found',
+  });
+  const bad = await postCheck(db, { deviceId: 'not-uuid', codeProof: PROOF });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(await bad.json(), { ok: false, reason: 'bad-request' });
+});
+
+test('redeem-check：D1 失败 → 200 unavailable（客户端 fail-open）；非 POST → 405', async () => {
+  const hmac = await deviceHmac(UUID, ID_KEY);
+  const db = makeDb({ proofs: { [PROOF]: hmac }, failQuery: true });
+  assert.deepEqual(await (await postCheck(db, { deviceId: UUID, codeProof: PROOF })).json(), {
+    ok: false,
+    reason: 'unavailable',
+  });
+  const res = await redeemCheck({
+    request: new Request('https://aibox.im/api/relay/redeem-check', { method: 'GET' }),
+    env: { TELEMETRY_DB: db, RELAY_ID_KEY: ID_KEY },
+  });
+  assert.equal(res.status, 405);
 });

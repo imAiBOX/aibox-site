@@ -838,7 +838,7 @@ const en = {
     },
     timezones: {
       label: 'Time zone',
-      hint: 'The operator sets the schedule in Beijing time. Times on this page are converted to your selected zone (UTC by default).',
+      hint: 'All times on this page are shown in your selected time zone (UTC by default). Tap a zone above to switch.',
       utc: 'UTC',
       beijing: 'Beijing',
       tokyo: 'Tokyo',
@@ -887,7 +887,7 @@ const en = {
       'One code unlocks one machine — enter it in AiBOX → Settings → Activation.',
       'Codes are ordinary AiBOX activation codes in their own batch; normal purchased or issued codes are unaffected.',
     ],
-    footerNote: 'One code unlocks one machine. Codes are ordinary AiBOX activation codes and do not affect purchased codes. The operator sets the schedule in Beijing time; this page converts all times to your selected zone (UTC by default).',
+    footerNote: 'One code unlocks one machine. Codes are ordinary AiBOX activation codes and do not affect purchased codes. Times on this page are shown in your selected time zone (UTC by default).',
     back: 'Back to home',
   },
 
@@ -1721,7 +1721,7 @@ const zh: PagesDict = {
     },
     timezones: {
       label: '时间显示时区',
-      hint: '活动由后台按北京时间设置；本页所有时间会换算为你选择的时区显示（默认 UTC）。',
+      hint: '页面所有时间按你选择的时区显示（默认 UTC）；点击上方时区可切换。',
       utc: 'UTC',
       beijing: '北京',
       tokyo: '东京',
@@ -1770,7 +1770,7 @@ const zh: PagesDict = {
       '一张激活码只能解锁一台机器：在 AiBOX → 设置 → 启用 里输入。',
       '免费码是独立批次的普通 AiBOX 激活码，不影响正常购买或线下发放的激活码。',
     ],
-    footerNote: '一码一机。免费码是独立批次的普通 AiBOX 激活码，不影响正常购买/发放的码。后台按北京时间设置活动，本页会把所有时间换算为你选择的时区（默认 UTC）。',
+    footerNote: '一码一机。免费码是独立批次的普通 AiBOX 激活码，不影响正常购买/发放的码。页面时间按你选择的时区显示（默认 UTC）。',
     back: '返回首页',
   },
 

@@ -39,7 +39,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
   },
   "timezones": {
     "label": "Zona waktu tampilan",
-    "hint": "Acara diatur oleh pengelola dalam waktu Beijing; semua waktu di halaman ini dikonversi ke zona yang dipilih (default UTC).",
+    "hint": "Semua waktu di halaman ini ditampilkan dalam zona waktu yang kamu pilih (default UTC). Ketuk zona di atas untuk mengganti.",
     "utc": "UTC",
     "beijing": "Beijing",
     "tokyo": "Tokyo",
@@ -88,7 +88,7 @@ const part: Pick<PagesPartial, 'giveaway'> = {
     "Satu kode membuka satu mesin — masukkan di AiBOX → Pengaturan → Aktivasi.",
     "Kode gratis adalah kode aktivasi AiBOX biasa dalam batch khusus; kode yang dibeli atau dibagikan normal tidak terpengaruh."
   ],
-  "footerNote": "Satu kode untuk satu mesin. Kode gratis adalah kode AiBOX biasa dari batch khusus dan tidak memengaruhi kode berbayar. Acara diatur dalam waktu Beijing; halaman ini mengonversi semua waktu ke zona yang dipilih (default UTC).",
+  "footerNote": "Satu kode untuk satu mesin. Kode gratis adalah kode AiBOX biasa dari batch khusus dan tidak memengaruhi kode berbayar. Waktu di halaman ini ditampilkan dalam zona waktu yang kamu pilih (default UTC).",
   "back": "Kembali ke beranda"
 },
 };
