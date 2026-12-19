@@ -69,3 +69,18 @@ CREATE TABLE IF NOT EXISTS relay_license_claims (
   code        TEXT NOT NULL DEFAULT '',
   issued_at   INTEGER NOT NULL DEFAULT 0      -- epoch ms
 ) WITHOUT ROWID;
+
+-- 兑换码换取授权 / 台账入库的「持有证明」名单（2026-12-19 安全加固）。
+-- 只存 `sha256(紧凑大写兑换码)` —— **不存明文码、不存 device_token**。
+-- 运维把上游交付 CSV 的码只算摘要导入（私仓导入工具）；
+-- 客户端兑换成功后只交摘要，由 /api/relay/register 与 /api/license/from-relay 校验。
+-- 一张码最多绑定一台设备（device_hmac，空 = 尚未绑定）；同一设备可累计多张码。
+CREATE TABLE IF NOT EXISTS relay_redeem_codes (
+  code_hash   TEXT PRIMARY KEY,
+  batch       TEXT NOT NULL DEFAULT '',
+  face_cents  INTEGER NOT NULL DEFAULT 0,
+  device_hmac TEXT NOT NULL DEFAULT '',
+  claimed_at  INTEGER NOT NULL DEFAULT 0,
+  imported_at INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_relay_redeem_hmac ON relay_redeem_codes (device_hmac);

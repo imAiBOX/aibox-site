@@ -13,27 +13,49 @@ import { deviceHmac, isAcceptableBaseUrl, isDeviceId, normalizeBaseUrl, publicCo
 
 const UUID = 'b1f0c2d4-5e6a-4b8c-9d0e-1f2a3b4c5d6e';
 
-/** 假 D1：记录所有执行（SQL + 绑定参数）。 */
-function makeDb({ rows = [], failQuery = false, failWrite = false } = {}) {
+const PROOF = 'a'.repeat(64);
+
+/** 假 D1：记录 upsert 写；另支持设备存在查询 / 摘要名单绑定。 */
+function makeDb({ rows = [], existing = [], proofs = {}, failQuery = false, failWrite = false } = {}) {
   const exec = [];
+  const deviceRows = new Set(existing);
+  const proofRows = new Map(Object.entries(proofs));
+  const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
   return {
     exec,
+    deviceRows,
+    proofRows,
     prepare(sql) {
-      return {
-        bind(...args) {
-          return {
-            async run() {
-              if (failWrite) throw new Error('d1 down');
-              exec.push({ sql, args });
-              return { success: true };
-            },
-          };
+      const q = norm(sql);
+      const make = (args) => ({
+        async first() {
+          if (failQuery) throw new Error('d1 down');
+          if (/^SELECT device_hmac FROM relay_devices WHERE device_hmac = \?$/.test(q)) {
+            return deviceRows.has(args[0]) ? { device_hmac: args[0] } : null;
+          }
+          if (/^SELECT device_hmac FROM relay_redeem_codes WHERE code_hash = \?$/.test(q)) {
+            return proofRows.has(args[0]) ? { device_hmac: proofRows.get(args[0]) } : null;
+          }
+          return null;
         },
         async all() {
           if (failQuery) throw new Error('d1 down');
-          return { results: rows };
+          return { results: /^SELECT key, value FROM license_config/.test(q) ? rows : [] };
         },
-      };
+        async run() {
+          if (failWrite) throw new Error('d1 down');
+          if (/^UPDATE relay_redeem_codes SET device_hmac/.test(q)) {
+            const [hmac, , proof] = args;
+            if (!proofRows.has(proof) || proofRows.get(proof)) return { meta: { changes: 0 } };
+            proofRows.set(proof, hmac);
+            return { meta: { changes: 1 } };
+          }
+          exec.push({ sql, args });
+          if (/INSERT INTO relay_devices/.test(q)) deviceRows.add(args[0]);
+          return { success: true, meta: { changes: 1 } };
+        },
+      });
+      return { bind: (...args) => make(args), ...make([]) };
     },
   };
 }
@@ -122,14 +144,15 @@ test('channel：非 GET → 405；OPTIONS → 204', async () => {
   assert.equal(post.status, 405);
 });
 
-test('register：正常上报 → 落库参数里是 HMAC，不是明文 device.id', async () => {
+test('register：带真实码摘要的首次上报 → 绑定证明并落库参数里是 HMAC，不是明文 device.id', async () => {
   resetRelayConfigCache();
-  const db = makeDb();
+  const db = makeDb({ proofs: { [PROOF]: '' } });
   const res = await postRegister(db, {
     deviceId: UUID,
+    codeProof: PROOF,
     credits: 3000000,
     expiresAt: 1792592000,
-    clientVersion: '0.1.65',
+    clientVersion: '0.1.83',
     os: 'windows',
   });
   assert.equal(res.status, 200);
@@ -141,9 +164,36 @@ test('register：正常上报 → 落库参数里是 HMAC，不是明文 device.
   const expected = await deviceHmac(UUID, ID_KEY);
   assert.equal(args[0], expected);
   assert.equal(expected.length, 32);
+  assert.equal(db.proofRows.get(PROOF), expected, '摘要必须绑定到设备 HMAC');
   for (const a of args) {
     assert.notEqual(String(a), UUID, '明文 device.id 不能进 SQL 参数');
   }
+});
+
+test('register：新设备没有摘要/摘要未导入/摘要已绑别的设备 → 拒收（不写库）', async () => {
+  for (const [opts, body, reason] of [
+    [{ proofs: { [PROOF]: '' } }, { deviceId: UUID }, 'proof-required'],
+    [{ proofs: { [PROOF]: 'b'.repeat(32) } }, { deviceId: UUID, codeProof: PROOF }, 'code-used'],
+    [{ proofs: {} }, { deviceId: UUID, codeProof: PROOF }, 'not-found'],
+    [{ proofs: { [PROOF]: '' } }, { deviceId: UUID, codeProof: 'not-hex' }, 'proof-required'],
+  ]) {
+    const db = makeDb(opts);
+    const res = await postRegister(db, { ...body, credits: 1 });
+    assert.equal(res.status, 200);
+    const out = await res.json();
+    assert.equal(out.ok, false);
+    assert.equal(out.reason, reason);
+    assert.equal(db.exec.length, 0);
+  }
+});
+
+test('register：已存在设备后续刷新允许不带摘要（但绝不能新建行）', async () => {
+  const hmac = await deviceHmac(UUID, ID_KEY);
+  const db = makeDb({ existing: [hmac] });
+  const out = await (await postRegister(db, { deviceId: UUID, credits: 5 })).json();
+  assert.deepEqual(out, { ok: true });
+  assert.equal(db.exec.length, 1);
+  assert.match(db.exec[0].sql, /INSERT INTO relay_devices/);
 });
 
 test('register：非法 UUID / 坏 body → 400', async () => {
@@ -164,22 +214,24 @@ test('register：没配 RELAY_ID_KEY → 200 + dropped（宁可不存也不存�
 });
 
 test('register：D1 写失败 → 200 + dropped（不打扰用户）', async () => {
-  const body = await (await postRegister(makeDb({ failWrite: true }), { deviceId: UUID })).json();
+  const hmac = await deviceHmac(UUID, ID_KEY);
+  const body = await (await postRegister(makeDb({ failWrite: true, existing: [hmac] }), { deviceId: UUID })).json();
   assert.deepEqual(body, { ok: false, dropped: true });
 });
 
 test('register：脏数据被夹到上限，不写进库', async () => {
-  const db = makeDb();
-  await postRegister(db, { deviceId: UUID, credits: -5, expiresAt: 1e18 });
+  const db = makeDb({ proofs: { [PROOF]: '' } });
+  await postRegister(db, { deviceId: UUID, codeProof: PROOF, credits: -5, expiresAt: 1e18 });
   const { args } = db.exec[0];
   assert.equal(args[3], 0); // credits 负数 → 0
   assert.equal(args[4], 0); // expiresAt 超上限 → 0
 });
 
 test('register：带 usage → 额外写一行日用量（HMAC 落 key，同一天取大值）', async () => {
-  const db = makeDb();
+  const db = makeDb({ proofs: { [PROOF]: '' } });
   const res = await postRegister(db, {
     deviceId: UUID,
+    codeProof: PROOF,
     credits: 3000000,
     usage: { day: '2026-12-13', calls: 7, credits: 123456 },
   });
@@ -197,8 +249,8 @@ test('register：带 usage → 额外写一行日用量（HMAC 落 key，同一�
 
 test('register：usage 空/全零/坏日期 → 不写用量行', async () => {
   for (const usage of [undefined, {}, { calls: 0, credits: 0 }, { day: 'yesterday', calls: 1, credits: 2 }]) {
-    const db = makeDb();
-    await postRegister(db, { deviceId: UUID, usage });
+    const db = makeDb({ proofs: { [PROOF]: '' } });
+    await postRegister(db, { deviceId: UUID, codeProof: PROOF, usage });
     const only = db.exec.length;
     assert.ok(only <= 2, '最多两行');
     if (usage && usage.calls === 1) {

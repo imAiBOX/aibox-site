@@ -4,18 +4,20 @@
 // 上游 `POST /p/v1/activate` 把积分兑到这台设备（`device.id`），成功后再来这里换授权：
 // **一次操作 = 积分到账 + 本机已启用**，用户不用再找第二个码。
 //
-// 信任链很短，也很关键：
-// 1. 客户端给的是 `deviceId`（UUIDv4，上游 fixture）+ `deviceHash`（硬件指纹哈希）；
-// 2. 我们把 `deviceId` 换成 `HMAC(RELAY_ID_KEY, deviceId)` 前 32 hex，**只认 relay_devices 里
-//    真实存在且 active 的那一行** —— 没有「兑换成功过」的设备拿不到任何授权；
-// 3. `relay_license_claims` 是该设备的**一次性领取记录**：一个兑换来的设备只能换一张授权，
+// 信任链（2026-12-19 加固：不再信任客户端台账 / `relay_devices`）：
+// 1. 客户端给的是 `deviceId`（UUIDv4，上游 fixture）+ `deviceHash`（硬件指纹哈希）+
+//    `codeProof = sha256(紧凑大写兑换码)`（只交摘要，不交明文码 / 上游凭证）；
+// 2. 站点只认运维导入的 `relay_redeem_codes` 摘要：存在这张码且（未绑定或已绑定到本设备 HMAC）；
+//    一张码最多绑定一台设备。没有真实码的摘要（或别人的码）拿不到授权；
+// 3. `relay_license_claims` 是该设备的**一次性领取记录**：一设备只能换一张授权，
 //    且绑定第一次领取时那个 `deviceHash`（换机后的授权按激活码流程单独处理；积分迁移另按迁移码规则）。
 //
-// 为什么不要求客户端上传上游 `device_token`：站点没有渠道 secret，验不了上游签名；而
-// `device.id` 是随机 UUID，猜不出来，`device_hmac` 又只有服务端能算。真正防滥用的是「一设备一张」。
+// 为什么不要求客户端上传上游 `device_token`：站点不接触任何 bearer 凭证（避免我方成为盗刷面）；
+// 摘要证明来自真实交付的码，熵足够（≥100 bit），且只用于一次性授权领取。
 //
 // 失败语义与其它 license 接口一致：**一律 200 + `{ok:false, reason}`**，绝不 5xx。
 import { isDeviceId, deviceHmac, type RelayEnv } from '../../_lib/relay-config.ts';
+import { claimCodeProof, normalizeCodeProof } from '../../_lib/redeem-proof.ts';
 import {
   APP_VERSION_MAX,
   OS_MAX,
@@ -61,14 +63,12 @@ const INSERT_CLAIM_SQL =
 const DELETE_CLAIM_SQL = 'DELETE FROM relay_license_claims WHERE device_hmac = ? AND code = ?';
 const DELETE_UNUSED_CODE_SQL = "DELETE FROM license_codes WHERE code = ? AND status = 'unused'";
 
-const READ_RELAY_DEVICE_SQL =
-  "SELECT device_hmac AS hmac, status FROM relay_devices WHERE device_hmac = ?";
-
 interface ClaimRequest {
   deviceId: string;
   deviceHash: string;
   os: string;
   appVersion: string;
+  codeProof: string;
 }
 
 function parseClaim(body: unknown):
@@ -79,6 +79,9 @@ function parseClaim(body: unknown):
   if (!isDeviceId(o.deviceId)) return { ok: false, reason: 'bad-request' };
   const deviceHash = normalizeDeviceHash(o.deviceHash);
   if (!deviceHash) return { ok: false, reason: 'bad-request' };
+  const codeProof = normalizeCodeProof(o.codeProof);
+  // 旧客户端/缺证明统一按 not-bound（不透露摘要是否存在；客户端文案是「这台设备还没有兑换记录」）
+  if (!codeProof) return { ok: false, reason: 'not-bound' };
   return {
     ok: true,
     value: {
@@ -86,6 +89,7 @@ function parseClaim(body: unknown):
       deviceHash,
       os: cleanText(o.os, OS_MAX),
       appVersion: cleanText(o.appVersion, APP_VERSION_MAX),
+      codeProof,
     },
   };
 }
@@ -132,7 +136,7 @@ export const onRequest: PagesFunction<ClaimEnv> = async ({ request, env }) => {
 
   const parsed = parseClaim(await readJsonBody(request));
   if (!parsed.ok) return fail(parsed.reason);
-  const { deviceId, deviceHash, os, appVersion } = parsed.value;
+  const { deviceId, deviceHash, os, appVersion, codeProof } = parsed.value;
 
   const now = Date.now();
   try {
@@ -144,11 +148,9 @@ export const onRequest: PagesFunction<ClaimEnv> = async ({ request, env }) => {
     // 没配 RELAY_ID_KEY：算不出 hmac，也就无法判断「这台设备到底兑换过没有」→ 宁可拒绝。
     if (!hmac) return fail('unavailable');
 
-    const relayRow = await db
-      .prepare(READ_RELAY_DEVICE_SQL)
-      .bind(hmac)
-      .first<{ hmac?: unknown; status?: unknown }>();
-    if (!relayRow || String(relayRow.status ?? '') !== 'active') return fail('not-bound');
+    // 授权只认兑换码摘要绑定到本设备（不再信任 `relay_devices` 的可自助上报行）
+    const proof = await claimCodeProof(db, codeProof, hmac, now);
+    if (!proof.ok) return fail('not-bound');
 
     const existing = await readClaim(db, hmac);
     if (existing) {

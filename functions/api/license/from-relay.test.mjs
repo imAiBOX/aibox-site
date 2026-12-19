@@ -1,10 +1,9 @@
-// `POST /api/license/from-relay`：兑换码 → 授权的领取路径。
+// `POST /api/license/from-relay`：兑换码（摘要证明）→ 授权的领取路径。
 //
-// 这里只测**服务端**的部分（上游 `activate` 在客户端/Rust 侧，见 `relay.rs` 的单测）：
-// - 没有兑换记录的设备拿不到授权（not-bound）；
-// - 一台设备只能领一次：重复领取幂等回同一张码，换了 deviceHash 就拒；
-// - 领取失败（绑定不上）时 claim 与码都要撤回，不留下「领了一半」的行；
-// - 刷新令牌时 payload/到期时间按库里的现读（运营改字不用等换票）。
+// 2026-12-19 安全加固后：
+// - 只认运维导入的 `relay_redeem_codes` 摘要绑定（不再信任可匿名上报的 `relay_devices`）；
+// - 一台设备一张，同指纹幂等，换指纹拒；失败不留下「领了一半」的行；
+// - 传输只有 SHA-256 摘要，没有任何明文兑换码 / 上游 device_token。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -17,23 +16,30 @@ const TEST_SEED = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toStri
 const HASH = 'a'.repeat(64);
 const OTHER_HASH = 'b'.repeat(64);
 const DEVICE_ID = '3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f';
+const PROOF = crypto.createHash('sha256').update('ABXTEST1234567890ABCDEFGH').digest('hex');
 
 const norm = (sql) => sql.replace(/\s+/g, ' ').trim();
 
 /** 只覆盖本接口用到的语句（其余返回空，让失败显眼而不是静默通过）。 */
-function fakeDb({ codes = [], devices = [], relayDevices = [], claims = [], fail = false } = {}) {
+function fakeDb({
+  codes = [],
+  devices = [],
+  proofs = [{ code_hash: PROOF, device_hmac: '' }],
+  claims = [],
+  fail = false,
+} = {}) {
   const codeRows = new Map(
     codes.map((c) => [c.code, { activated_at: 0, revoked_at: 0, payload: '', expires_at: 0, ...c }]),
   );
   const deviceRows = new Map(devices.map((d) => [d.device_hash, { activated_at: 0, ...d }]));
-  const relayRows = new Map(relayDevices.map((r) => [r.device_hmac, { status: 'active', ...r }]));
+  const proofRows = new Map(proofs.map((p) => [p.code_hash, { device_hmac: '', claimed_at: 0, ...p }]));
   const claimRows = new Map(claims.map((c) => [c.device_hmac, { issued_at: 0, ...c }]));
   const rate = new Map();
 
   return {
     codeRows,
     deviceRows,
-    relayRows,
+    proofRows,
     claimRows,
     prepare(sql) {
       const q = norm(sql);
@@ -46,9 +52,9 @@ function fakeDb({ codes = [], devices = [], relayDevices = [], claims = [], fail
             rate.set(key, next);
             return { count: next };
           }
-          if (/^SELECT device_hmac AS hmac, status FROM relay_devices/.test(q)) {
-            const row = relayRows.get(params[0]);
-            return row ? { hmac: params[0], status: row.status } : null;
+          if (/^SELECT device_hmac FROM relay_redeem_codes WHERE code_hash = \?$/.test(q)) {
+            const row = proofRows.get(params[0]);
+            return row ? { device_hmac: row.device_hmac } : null;
           }
           if (/^SELECT device_hmac, device_hash, code, issued_at FROM relay_license_claims/.test(q)) {
             return claimRows.get(params[0]) ?? null;
@@ -70,6 +76,14 @@ function fakeDb({ codes = [], devices = [], relayDevices = [], claims = [], fail
         },
         async run() {
           if (fail) throw new Error('d1 down');
+          if (/^UPDATE relay_redeem_codes SET device_hmac/.test(q)) {
+            const [hmac, , proof] = params;
+            const row = proofRows.get(proof);
+            if (!row || row.device_hmac) return { meta: { changes: 0 } };
+            row.device_hmac = hmac;
+            row.claimed_at = params[1];
+            return { meta: { changes: 1 } };
+          }
           if (/^INSERT INTO license_codes/.test(q)) {
             const [code, batch, note, status, deviceHash, activatedAt, revokedAt, createdAt, updatedAt] = params;
             if (codeRows.has(code)) return { meta: { changes: 0 } };
@@ -156,13 +170,17 @@ function post(body) {
 }
 
 const call = async (db, body, over) => {
-  const res = await fromRelay({ request: post(body), env: env(db, over) });
+  const withProof =
+    body && typeof body === 'object' && !Array.isArray(body) && !('codeProof' in body)
+      ? { codeProof: PROOF, ...body }
+      : body;
+  const res = await fromRelay({ request: post(withProof), env: env(db, over) });
   return { status: res.status, body: await res.json() };
 };
 
 const hmacOf = (deviceId = DEVICE_ID, key = ID_KEY) => deviceHmac(deviceId, key);
 
-test('请求体：deviceId 必须是 UUIDv4、deviceHash 必须 64 位 hex', async () => {
+test('请求体：deviceId 必须 UUIDv4、deviceHash 必须 64 位 hex；非 POST 405', async () => {
   const db = fakeDb();
   for (const bad of [null, 'nope', {}, { deviceId: 'x', deviceHash: HASH }, { deviceId: DEVICE_ID, deviceHash: 'zz' }]) {
     const res = await call(db, bad);
@@ -173,64 +191,71 @@ test('请求体：deviceId 必须是 UUIDv4、deviceHash 必须 64 位 hex', asy
   assert.equal(wrongMethod.status, 405);
 });
 
+test('P0 回归：没有 codeProof（即使 relay_devices 有 active 行）一律 not-bound，不铸码', async () => {
+  const db = fakeDb();
+  const res = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH, codeProof: '' });
+  assert.equal(res.body.ok, false);
+  assert.equal(res.body.reason, 'not-bound');
+  assert.equal(db.codeRows.size, 0);
+  assert.equal(db.claimRows.size, 0);
+});
+
 test('没配 RELAY_ID_KEY → unavailable（算不出设备归属就别发授权）', async () => {
-  const db = fakeDb({ relayDevices: [{ device_hmac: await hmacOf() }] });
+  const db = fakeDb();
   const res = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH }, { RELAY_ID_KEY: '' });
   assert.equal(res.body.reason, 'unavailable');
 });
 
-test('这台设备没有兑换记录（或已 superseded）→ not-bound，一个码都不铸', async () => {
-  const none = await call(fakeDb(), { deviceId: DEVICE_ID, deviceHash: HASH });
-  assert.equal(none.body.reason, 'not-bound');
+test('摘要未导入 → not-bound；摘要已绑到别的设备 → not-bound；一个码不铸两张票', async () => {
+  const noProof = await call(fakeDb({ proofs: [] }), { deviceId: DEVICE_ID, deviceHash: HASH });
+  assert.equal(noProof.body.reason, 'not-bound');
+  assert.equal(noProof.body.ok, false);
 
-  const db = fakeDb({ relayDevices: [{ device_hmac: await hmacOf(), status: 'superseded' }] });
-  const stale = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
-  assert.equal(stale.body.reason, 'not-bound');
-  assert.equal(db.codeRows.size, 0, '不该铸码');
-  assert.equal(db.claimRows.size, 0, '不该写领取行');
+  const hmacOther = await hmacOf('11111111-1111-4111-8111-111111111111');
+  const db = fakeDb({ proofs: [{ code_hash: PROOF, device_hmac: hmacOther }] });
+  const used = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
+  assert.equal(used.body.reason, 'not-bound');
+  assert.equal(db.codeRows.size, 0);
 });
 
-test('首次领取：铸一个 batch=relay 的码、绑定设备、写 claim、回令牌', async () => {
-  const db = fakeDb({ relayDevices: [{ device_hmac: await hmacOf(), status: 'active' }] });
-  const res = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH, os: 'macos', appVersion: '0.1.67' });
-
+test('首次领取：绑定摘要、铸一个 batch=relay 的码、绑定设备、写 claim、回令牌', async () => {
+  const db = fakeDb();
+  const res = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH, os: 'macos', appVersion: '0.1.83' });
   assert.equal(res.body.ok, true);
   assert.equal(res.body.status, 'active');
   assert.match(res.body.code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/);
   assert.match(res.body.token, /^ablt1\./);
   assert.equal(res.body.deviceHashPrefix, HASH.slice(0, 8));
+  assert.equal(db.proofRows.get(PROOF).device_hmac, await hmacOf(), '摘要要绑定到本设备 HMAC');
 
   const code = db.codeRows.get(res.body.code);
-  assert.equal(code.batch, 'relay', '后台一眼能分清兑换来的码');
+  assert.equal(code.batch, 'relay');
   assert.equal(code.status, 'active');
   assert.equal(code.device_hash, HASH);
-  assert.equal(db.deviceRows.get(HASH).code, res.body.code, '设备行也写好了（verify 靠它）');
+  assert.equal(db.deviceRows.get(HASH).code, res.body.code);
   assert.equal(db.claimRows.get(await hmacOf()).code, res.body.code);
 });
 
-test('重复领取（同设备同指纹）→ 幂等：同一张码，不再铸新码', async () => {
-  const db = fakeDb({ relayDevices: [{ device_hmac: await hmacOf(), status: 'active' }] });
+test('重复领取（同设备同指纹同摘要）→ 幂等：同一张码，不再铸新码', async () => {
+  const db = fakeDb();
   const first = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
   assert.equal(first.body.ok, true);
   const minted = db.codeRows.size;
-
   const again = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
   assert.equal(again.body.ok, true);
-  assert.equal(again.body.code, first.body.code, '还是那张码');
-  assert.equal(db.codeRows.size, minted, '没有多铸码');
+  assert.equal(again.body.code, first.body.code);
+  assert.equal(db.codeRows.size, minted);
   assert.equal(db.claimRows.size, 1);
 });
 
-test('同一台兑换设备换了指纹（换机/伪造）→ device-already-active，不给第二张授权', async () => {
-  const db = fakeDb({ relayDevices: [{ device_hmac: await hmacOf(), status: 'active' }] });
+test('同一台兑换设备换了指纹 → device-already-active，不给第二张授权', async () => {
+  const db = fakeDb();
   await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
   const other = await call(db, { deviceId: DEVICE_ID, deviceHash: OTHER_HASH });
   assert.equal(other.body.ok, false);
   assert.equal(other.body.reason, 'device-already-active');
   assert.equal(db.claimRows.size, 1);
-  assert.equal(db.deviceRows.has(OTHER_HASH), false, '第二台机器一行都不写');
-
-  // 原机仍然拿得到（幂等路径不受影响）
+  assert.equal(db.deviceRows.has(OTHER_HASH), false);
   const mine = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
   assert.equal(mine.body.ok, true);
 });
@@ -238,18 +263,18 @@ test('同一台兑换设备换了指纹（换机/伪造）→ device-already-act
 test('已有 claim 但码被删/换绑 → unavailable（不假装成功、不悄悄重铸）', async () => {
   const hmac = await hmacOf();
   const gone = fakeDb({
-    relayDevices: [{ device_hmac: hmac, status: 'active' }],
+    proofs: [{ code_hash: PROOF, device_hmac: hmac }],
     claims: [{ device_hmac: hmac, device_hash: HASH, code: 'ZZZZ2345', issued_at: 1 }],
   });
   const res = await call(gone, { deviceId: DEVICE_ID, deviceHash: HASH });
   assert.equal(res.body.reason, 'unavailable');
-  assert.equal(gone.codeRows.size, 0, '不会顺手重铸');
+  assert.equal(gone.codeRows.size, 0);
 });
 
-test('claim 已存在但绑的是别的指纹 → 直接拒（不是 not-bound，也不是成功）', async () => {
+test('claim 已存在但绑的是别的指纹 → device-already-active', async () => {
   const hmac = await hmacOf();
   const db = fakeDb({
-    relayDevices: [{ device_hmac: hmac, status: 'active' }],
+    proofs: [{ code_hash: PROOF, device_hmac: hmac }],
     codes: [{ code: 'AAAA2345', status: 'active', device_hash: HASH }],
     devices: [{ device_hash: HASH, code: 'AAAA2345' }],
     claims: [{ device_hmac: hmac, device_hash: HASH, code: 'AAAA2345', issued_at: 5 }],
@@ -262,22 +287,22 @@ test('claim 已存在但绑的是别的指纹 → 直接拒（不是 not-bound�
 test('领取时 deviceHash 已绑了别的码 → 撤回 claim 与码（不留半截）', async () => {
   const hmac = await hmacOf();
   const db = fakeDb({
-    relayDevices: [{ device_hmac: hmac, status: 'active' }],
+    proofs: [{ code_hash: PROOF, device_hmac: hmac }],
     codes: [{ code: 'BBBB2345', status: 'active', device_hash: HASH }],
     devices: [{ device_hash: HASH, code: 'BBBB2345' }],
   });
   const res = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
   assert.equal(res.body.ok, false);
   assert.equal(res.body.reason, 'device-already-active');
-  assert.equal(db.claimRows.size, 0, 'claim 要撤回');
-  assert.equal(db.codeRows.size, 1, '只留原来那张码');
+  assert.equal(db.claimRows.size, 0);
+  assert.equal(db.codeRows.size, 1);
   assert.equal(db.codeRows.has('BBBB2345'), true);
 });
 
 test('码过期后不再续票（expired），与激活路径同一口径', async () => {
   const hmac = await hmacOf();
   const db = fakeDb({
-    relayDevices: [{ device_hmac: hmac, status: 'active' }],
+    proofs: [{ code_hash: PROOF, device_hmac: hmac }],
     codes: [{ code: 'CCCC2345', status: 'active', device_hash: HASH, expires_at: 1 }],
     devices: [{ device_hash: HASH, code: 'CCCC2345' }],
     claims: [{ device_hmac: hmac, device_hash: HASH, code: 'CCCC2345', issued_at: 5 }],
@@ -289,7 +314,7 @@ test('码过期后不再续票（expired），与激活路径同一口径', asyn
 test('payload 每次现读（运营后来改的内容，用户下次领取就能看到）', async () => {
   const hmac = await hmacOf();
   const db = fakeDb({
-    relayDevices: [{ device_hmac: hmac, status: 'active' }],
+    proofs: [{ code_hash: PROOF, device_hmac: hmac }],
     codes: [{ code: 'DDDD2345', status: 'active', device_hash: HASH, payload: '抽奖号 A-17' }],
     devices: [{ device_hash: HASH, code: 'DDDD2345' }],
     claims: [{ device_hmac: hmac, device_hash: HASH, code: 'DDDD2345', issued_at: 5 }],

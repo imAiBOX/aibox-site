@@ -257,6 +257,7 @@ export async function fingerprintOf(
 const SENSITIVE_PATTERNS: Array<[RegExp, (m: string) => string]> = [
   [/sk-[A-Za-z0-9_-]{8,}/g, () => 'sk-****'],
   [/ABX(?:-[A-Z0-9]{4}){1,8}/gi, () => 'ABX-****'],
+  [/\bABX[A-Z0-9]{16,}\b/gi, () => 'ABX-****'],
   [/api[_-]?key\s*[:=]\s*\S+/gi, () => 'api_key=****'],
   [/authorization\s*:\s*bearer\s+\S+/gi, () => 'authorization: Bearer ****'],
   [/(?:anthropic|openai|openrouter|tokenshubs)/gi, () => '[redacted]'],

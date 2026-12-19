@@ -8,9 +8,13 @@
 //    也没有任何上游凭证（`device_token` 永远只在用户机器的 OS 安全存储里）。
 // 2. **一律 200**：这是「顺便上报」，客户端没有责任，也不该因为我们抽风而挡住用户。
 //    没配 `RELAY_ID_KEY` → `ok:false, dropped:true`（宁可不存，也不存明文）。
-// 3. **不做限速依赖**：这里只写一行 upsert；真正的额度控制在上游。
+// 3. **新设备首次落库必须有兑换码摘要证明**（`codeProof = sha256(紧凑大写 code)`）：
+//    证明码确实由运维导入过（`relay_redeem_codes`）并绑定到本设备 HMAC。
+//    已存在设备的后续余额/用量刷新不需要重复证明（老行只能被更新，不能凭空新建）。
+//    `from-relay` 独立校验同一份证明，**不再信任本台账**决定是否发授权。
 import { JSON_HEADERS, json, readJsonBody, type Env } from '../../_lib/license-api.ts';
 import { deviceHmac, isDeviceId, readRelayConfig, type RelayEnv } from '../../_lib/relay-config.ts';
+import { claimCodeProof, normalizeCodeProof } from '../../_lib/redeem-proof.ts';
 
 type RegisterEnv = Env & RelayEnv;
 
@@ -68,6 +72,8 @@ function num(v: unknown, fallback = 0): number {
   return Number.isFinite(n) && n >= 0 && n <= MAX_CREDITS ? Math.floor(n) : fallback;
 }
 
+const READ_DEVICE_EXISTS_SQL = 'SELECT device_hmac FROM relay_devices WHERE device_hmac = ?';
+
 export const onRequest: PagesFunction<RegisterEnv> = async ({ request, env }) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEADERS });
   if (request.method !== 'POST') {
@@ -93,8 +99,25 @@ export const onRequest: PagesFunction<RegisterEnv> = async ({ request, env }) =>
     return json({ ok: false, dropped: true });
   }
 
-  const config = await readRelayConfig(db, env);
   const nowMs = Date.now();
+  const proof = normalizeCodeProof(o.codeProof);
+  let exists = false;
+  try {
+    const row = await db
+      .prepare(READ_DEVICE_EXISTS_SQL)
+      .bind(hmac)
+      .first<{ device_hmac?: unknown }>();
+    exists = Boolean(row);
+  } catch {
+    return json({ ok: false, dropped: true });
+  }
+  if (!exists) {
+    if (!proof) return json({ ok: false, reason: 'proof-required', dropped: true });
+    const claimed = await claimCodeProof(db, proof, hmac, nowMs);
+    if (!claimed.ok) return json({ ok: false, reason: claimed.reason, dropped: true });
+  }
+
+  const config = await readRelayConfig(db, env);
   const credits = num(o.credits);
   const expiresAt = num(o.expiresAt);
   const clientVersion = str(o.clientVersion, 32);
