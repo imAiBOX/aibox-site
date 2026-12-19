@@ -18,6 +18,7 @@
 // 失败语义与其它 license 接口一致：**一律 200 + `{ok:false, reason}`**，绝不 5xx。
 import { isDeviceId, deviceHmac, type RelayEnv } from '../../_lib/relay-config.ts';
 import { claimCodeProof, normalizeCodeProof } from '../../_lib/redeem-proof.ts';
+import { isVersionBlocked, readLicenseConfig } from '../../_lib/license-config.ts';
 import {
   APP_VERSION_MAX,
   OS_MAX,
@@ -140,6 +141,8 @@ export const onRequest: PagesFunction<ClaimEnv> = async ({ request, env }) => {
 
   const now = Date.now();
   try {
+    const config = await readLicenseConfig(db, env, now);
+    if (isVersionBlocked(appVersion, config.minVersion)) return fail('update-required');
     // 限速与激活共用一个桶（同设备每小时 10 次 / 同 IP 30 次）：这个接口一次会写两行，更要算。
     const limited = await enforceRateLimit(db, deviceHash, request, now);
     if (limited) return fail(limited);

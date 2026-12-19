@@ -120,6 +120,8 @@ export type LicenseFailReason =
   | 'not-bound'
   | 'not-found'
   | 'mismatch'
+  // 客户端版本低于后台设置的最低可用版本：请升级客户端后重试（不是网络故障）
+  | 'update-required'
   // 支付总开关关着：**不是**故障，是运营选择不卖。客户端据此隐藏购买入口，
   // 不能与 `unavailable`（连不上/没配好）共用一条文案。
   | 'payment-disabled'

@@ -753,6 +753,7 @@ test('config-status：未配置 → enabled:false + 默认价目；配置好 →
     enabled: false,
     // 默认不要求激活码（产品定位：下载就能用）
     required: false,
+    minVersion: '',
     amount: '12.50',
     asset: 'USDT',
     chainKey: 'bsc',
@@ -764,7 +765,7 @@ test('config-status：未配置 → enabled:false + 默认价目；配置好 →
 
   resetLicenseConfigCache();
   const ready = await call(configStatus, get('/api/license/config-status'), makeEnv(fakeDb({ config: await seededConfig() })));
-  assert.deepEqual(ready.body, { ok: true, enabled: true, required: false, amount: '12.50', asset: 'USDT', chainKey: 'bsc' });
+  assert.deepEqual(ready.body, { ok: true, enabled: true, required: false, minVersion: '', amount: '12.50', asset: 'USDT', chainKey: 'bsc' });
 
   // 总闸：license.required=1 时公开端点如实说「要激活码」（不销售也能要求）
   resetLicenseConfigCache();
@@ -852,4 +853,37 @@ test('order：没有签名密钥时只回码、不回令牌（客户端退化用
   assert.equal(res.body.status, 'paid');
   assert.equal(res.body.code, CODE);
   assert.equal(res.body.token, undefined);
+});
+
+
+test('最低版本闸门：isVersionBlocked / normalizeMinVersion 严格三段数字，空=不限制', async () => {
+  const { isVersionBlocked, normalizeMinVersion } = await import('../_lib/license-config.ts');
+  assert.equal(normalizeMinVersion(' 0.1.84 '), '0.1.84');
+  assert.equal(normalizeMinVersion('v0.1.84'), '');
+  assert.equal(normalizeMinVersion('0.1'), '');
+  assert.equal(normalizeMinVersion(''), '');
+  assert.equal(isVersionBlocked('0.1.83', ''), false, '空最低版本不限制');
+  assert.equal(isVersionBlocked('0.1.83', '0.1.84'), true);
+  assert.equal(isVersionBlocked('0.1.84', '0.1.84'), false);
+  assert.equal(isVersionBlocked('0.1.85', '0.1.84'), false);
+  assert.equal(isVersionBlocked('0.2.0', '0.1.84'), false);
+  assert.equal(isVersionBlocked('', '0.1.84'), true, '没上报版本 → 视为过低');
+  assert.equal(isVersionBlocked('not-a-version', '0.1.84'), true);
+  assert.equal(isVersionBlocked('0.1.83', 'garbage'), false, '配置非法 fail-open，不误伤所有人');
+});
+
+
+test('config-status：返回后台设置的 minVersion（app.min_version）', async () => {
+  resetLicenseConfigCache();
+  const db = fakeDb({ config: await seededConfig({ 'app.min_version': '0.1.84' }) });
+  const res = await call(configStatus, get('/api/license/config-status'), makeEnv(db));
+  assert.equal(res.body.minVersion, '0.1.84');
+  // 非法值按空（不限制）暴露，避免客户端解析错值
+  resetLicenseConfigCache();
+  const bad = await call(
+    configStatus,
+    get('/api/license/config-status'),
+    makeEnv(fakeDb({ config: await seededConfig({ 'app.min_version': 'v0.1.84' }) })),
+  );
+  assert.equal(bad.body.minVersion, '');
 });

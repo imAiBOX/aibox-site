@@ -8,7 +8,8 @@
 // 失败（同样 200 `{ok:false, reason}`）：
 // - `not-bound`：这台设备没有绑定记录（含码行已被人工删除）；
 // - `revoked`：码被后台吊销，用户该看到「已停用，请联系客服」而不是「从没激活过」。
-import { decideRestore, isCodeExpired, parseRestoreRequest } from '../../_lib/license.ts';
+import { APP_VERSION_MAX, cleanText, decideRestore, isCodeExpired, parseRestoreRequest } from '../../_lib/license.ts';
+import { isVersionBlocked, readLicenseConfig } from '../../_lib/license-config.ts';
 import {
   JSON_HEADERS,
   activeBody,
@@ -28,12 +29,16 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const db = env.TELEMETRY_DB;
   if (!db) return fail('unavailable');
 
-  const parsed = parseRestoreRequest(await readJsonBody(request));
+  const raw = await readJsonBody(request);
+  const parsed = parseRestoreRequest(raw);
   if (!parsed.ok) return fail(parsed.reason);
   const { deviceHash } = parsed.value;
+  const appVersion = cleanText((raw as Record<string, unknown> | null)?.appVersion, APP_VERSION_MAX);
 
   const now = Date.now();
   try {
+    const config = await readLicenseConfig(db, env, now);
+    if (isVersionBlocked(appVersion, config.minVersion)) return fail('update-required');
     const limited = await enforceRateLimit(db, deviceHash, request, now);
     if (limited) return fail(limited);
 

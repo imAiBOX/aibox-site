@@ -10,7 +10,7 @@
 // 会带着退避计时器反复重试并弹错误提示；而这里的每个失败都有确定的答案。
 import { RATE_SQL, hourBucket, isRateLimited } from '../../_lib/license.ts';
 import { createAipayOrder, buildMerchantOrderId, resolveFetch } from '../../_lib/aipay.ts';
-import { isPurchasable, readLicenseConfig } from '../../_lib/license-config.ts';
+import { isPurchasable, isVersionBlocked, readLicenseConfig } from '../../_lib/license-config.ts';
 import { insertOrder, deviceHasActiveCode } from '../../_lib/license-orders-api.ts';
 import { PAY_RATE_PER_HOUR, parsePurchaseRequest, payRateKey } from '../../_lib/license-orders.ts';
 import {
@@ -44,6 +44,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     if (await deviceHasActiveCode(db, deviceHash)) return fail('already-active');
 
     const config = await readLicenseConfig(db, env, now);
+    if (isVersionBlocked(appVersion, config.minVersion)) return fail('update-required');
     // 两种失败要分开：
     // - 总开关关着 = 运营明确不卖 → `payment-disabled`（客户端据此不渲染购买入口）；
     // - 开关开着但 key/价目没配齐 = 配置事故 → `unavailable`（别让用户以为是我们关了支付）

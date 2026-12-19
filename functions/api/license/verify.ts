@@ -6,7 +6,8 @@
 // - 只有 `reason:"revoked"` 才允许客户端降级为只读；`not-found` / `mismatch` 一律**不拦人**
 //   （换主板、换系统、人工清库都可能让服务端「不认识」这台机器，踢人比漏放代价大得多）。
 // - 只读接口：一次 1 次行读，不写库（每天每台设备最多一次，额度可忽略）。
-import { decideVerify, isCodeExpired, parseVerifyRequest } from '../../_lib/license.ts';
+import { APP_VERSION_MAX, cleanText, decideVerify, isCodeExpired, parseVerifyRequest } from '../../_lib/license.ts';
+import { isVersionBlocked, readLicenseConfig } from '../../_lib/license-config.ts';
 import {
   JSON_HEADERS,
   activeBody,
@@ -25,11 +26,15 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
   const db = env.TELEMETRY_DB;
   if (!db) return fail('unavailable');
 
-  const parsed = parseVerifyRequest(await readJsonBody(request));
+  const raw = await readJsonBody(request);
+  const parsed = parseVerifyRequest(raw);
   if (!parsed.ok) return fail(parsed.reason);
   const { code, deviceHash } = parsed.value;
+  const appVersion = cleanText((raw as Record<string, unknown> | null)?.appVersion, APP_VERSION_MAX);
 
   try {
+    const config = await readLicenseConfig(db, env, Date.now());
+    if (isVersionBlocked(appVersion, config.minVersion)) return fail('update-required');
     // verify 本身只读，但限速仍要算：这个接口的读量是唯一可能被刷的部分（免费层 500 万行读/日）
     const limited = await enforceRateLimit(db, deviceHash, request, Date.now());
     if (limited) return fail(limited);

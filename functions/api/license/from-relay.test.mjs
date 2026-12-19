@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { onRequest as fromRelay } from './from-relay.ts';
 import { deviceHmac } from '../../_lib/relay-config.ts';
+import { resetLicenseConfigCache } from '../../_lib/license-config.ts';
 
 const ENC_KEY = 'cfg-enc-test-key';
 const ID_KEY = 'relay-id-key-for-tests';
@@ -26,6 +27,7 @@ function fakeDb({
   devices = [],
   proofs = [{ code_hash: PROOF, device_hmac: '' }],
   claims = [],
+  config = [],
   fail = false,
 } = {}) {
   const codeRows = new Map(
@@ -77,6 +79,9 @@ function fakeDb({
         },
         async all() {
           if (fail) throw new Error('d1 down');
+          if (/^SELECT key, value FROM license_config/.test(q)) {
+            return { results: config };
+          }
           if (/^SELECT code FROM license_codes WHERE code IN/.test(q)) {
             return { results: params.filter((c) => codeRows.has(c)).map((c) => ({ code: c })) };
           }
@@ -344,4 +349,36 @@ test('D1 挂了 → unavailable（200，不 5xx）', async () => {
   const res = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH });
   assert.equal(res.status, 200);
   assert.equal(res.body.ok, false);
+});
+
+
+test('最低版本闸门：低于后台 app.min_version 的客户端 from-relay 回 update-required，不绑定不铸码', async () => {
+  resetLicenseConfigCache();
+  const db = fakeDb({
+    proofs: [{ code_hash: PROOF, device_hmac: '' }],
+    config: [{ key: 'app.min_version', value: '0.1.84' }],
+  });
+  const old = await call(db, {
+    deviceId: DEVICE_ID,
+    deviceHash: HASH,
+    os: 'macos',
+    appVersion: '0.1.83',
+    codeProof: PROOF,
+  });
+  assert.equal(old.status, 200);
+  assert.deepEqual(old.body, { ok: false, reason: 'update-required' });
+  assert.equal(db.proofRows.get(PROOF).device_hmac, '', '版本不足不得绑定兑换码');
+  assert.equal(db.claimRows.size, 0);
+  assert.equal(db.codeRows.size, 0);
+  // 缺少 appVersion 的旧客户端同样被拒（默认 minVersion 为空时不影响任何人）
+  const noVersion = await call(db, { deviceId: DEVICE_ID, deviceHash: HASH, codeProof: PROOF });
+  assert.equal(noVersion.body.reason, 'update-required');
+  // 达到最低版本：不再被版本闸门拦（进入正常 proof 校验，本次 proof 仍未绑定 → not-bound）
+  const okVer = await call(db, {
+    deviceId: DEVICE_ID,
+    deviceHash: HASH,
+    appVersion: '0.1.84',
+    codeProof: PROOF,
+  });
+  assert.equal(okVer.body.ok, true, '达到最低版本后正常领取授权');
 });

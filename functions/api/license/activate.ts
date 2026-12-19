@@ -10,6 +10,7 @@
 //   客户端应把不认识的 reason 当成「暂时验证不了，稍后再试」，不要清掉本地已激活状态。
 // - 不记录 IP 原文：只用它的哈希做限速键（`license_rate.key` 前缀 `ip:`）。
 import { decideActivate, isCodeExpired, parseActivateRequest } from '../../_lib/license.ts';
+import { isVersionBlocked, readLicenseConfig } from '../../_lib/license-config.ts';
 import {
   JSON_HEADERS,
   activeBody,
@@ -36,6 +37,8 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
 
   const now = Date.now();
   try {
+    const config = await readLicenseConfig(db, env, now);
+    if (isVersionBlocked(appVersion, config.minVersion)) return fail('update-required');
     const limited = await enforceRateLimit(db, deviceHash, request, now);
     if (limited) return fail(limited);
 

@@ -19,6 +19,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
       ok: true,
       enabled: false,
       required: false,
+      minVersion: '',
       amount: DEFAULT_PLAN.amount,
       asset: DEFAULT_PLAN.asset,
       chainKey: DEFAULT_PLAN.chainKey,
@@ -34,6 +35,7 @@ export const onRequest: PagesFunction<Env> = async ({ request, env }) => {
     // 是否需要激活（默认 false）。客户端据此决定「不激活能不能用」——这是产品的总闸，
     // 不是支付开关：不卖码也可以强制要码（内测发码）。
     required: config.required,
+    minVersion: config.minVersion,
     amount: plan.amount,
     asset: plan.asset,
     chainKey: plan.chainKey,

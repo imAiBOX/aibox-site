@@ -27,6 +27,9 @@ export const CONFIG_KEYS = [
   // 产品总闸：'1' = 必须有激活码才能装机/升级（默认 0 = 不需要）。
   // 与支付开关无关：可以不卖码但仍然要求码（内测发码），也可以卖码但不强制。
   'license.required',
+  // 客户端最低可用版本（x.y.z；缺省/空 = 不限制）。低于它的客户端在本站会收到
+  // `update-required`（授权相关接口）；新版客户端还会显示更新拦截页。
+  'app.min_version',
 ] as const;
 
 /** aipay 默认 base URL（可在配置里覆盖，便于指向沙箱）。 */
@@ -70,6 +73,8 @@ export interface LicenseConfig {
    * 每次联网检查都更新本地缓存（关掉也立刻生效）。
    */
   required: boolean;
+  /** 客户端最低可用版本 x.y.z；空串 = 不限制 */
+  minVersion: string;
 }
 
 const EMPTY_CONFIG: LicenseConfig = {
@@ -80,7 +85,38 @@ const EMPTY_CONFIG: LicenseConfig = {
   webhookSecret: '',
   plan: null,
   required: false,
+  minVersion: '',
 };
+
+/** 版本号严格三段数字（不带 v / 后缀；后台与站点共用同一口径）。 */
+const MIN_VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+export function normalizeMinVersion(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim();
+  return MIN_VERSION_RE.test(s) ? s : '';
+}
+
+function semverParts(raw: string): [number, number, number] | null {
+  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(raw.trim());
+  if (!m) return null;
+  const parts = [Number(m[1]), Number(m[2]), Number(m[3])] as [number, number, number];
+  return parts.every((n) => Number.isSafeInteger(n)) ? parts : null;
+}
+
+/** 当前客户端版本是否低于最低要求（空/非法 min 不限制；缺少/非法 appVersion 视为过低）。 */
+export function isVersionBlocked(appVersion: unknown, minVersion: unknown): boolean {
+  const min = normalizeMinVersion(minVersion);
+  if (!min) return false;
+  const cur = semverParts(typeof appVersion === 'string' ? appVersion : '');
+  const req = semverParts(min);
+  if (!req) return false;
+  if (!cur) return true;
+  for (let i = 0; i < 3; i += 1) {
+    if (cur[i] !== req[i]) return cur[i] < req[i];
+  }
+  return false;
+}
 
 export type ConfigEnv = { CFG_ENC_KEY?: string };
 
@@ -278,6 +314,7 @@ export async function readLicenseConfig(db: LicenseDb, env: ConfigEnv | undefine
     apiKey: (apiKey ?? '').trim(),
     webhookSecret: (webhookSecret ?? '').trim(),
     plan: parsePlan((raw.get('aipay.plan') ?? '').trim()),
+    minVersion: normalizeMinVersion(raw.get('app.min_version') ?? ''),
     required: (raw.get('license.required') ?? '').trim() === '1',
   };
 
