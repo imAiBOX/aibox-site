@@ -180,6 +180,10 @@ const dictPt = {
       title: 'Comentários - e-mail e envio pelo app | aibox.im',
       desc: 'Encontrou um bug ou uma instalação que não termina? Use o relato com um clique no app ou escreva para hi@aibox.im — um diagnóstico sem dados sensíveis ajuda mais.',
     },
+    giveaway: {
+      title: "Distribuição gratuita de códigos de ativação | aibox.im",
+      desc: "A cada rodada é liberado um lote limitado de códigos de ativação. Passe pela verificação humana, toque uma vez — só quem ganha vê o código. Quem chega primeiro leva.",
+    },
     privacy: {
       title:
         'Privacidade - sem cookies, sem conta, sua chave nunca passa por nós | aibox.im',

@@ -183,6 +183,10 @@ const dictTr = {
       title: 'Geri bildirim - e-posta ve uygulama içi sorun bildirimi | aibox.im',
       desc: 'Bir hata mı buldunuz, bitmeyen bir kurulum mu? Uygulamada tek tıkla sorun bildirimi kullanın ya da hi@aibox.im adresine yazın — kişisel verilerden arındırılmış tanılama en çok yardımcı olanı.',
     },
+    giveaway: {
+      title: "Ücretsiz etkinleştirme kodu dağıtımı | aibox.im",
+      desc: "Her dağıtımda sınırlı sayıda etkinleştirme kodu açılır. İnsan doğrulamasını geçin, bir kez dokunun — kodu yalnızca kazanan kişi görür. Önce gelen alır.",
+    },
     privacy: {
       title: 'Gizlilik - çerez yok, hesap yok, anahtarınız bizden geçmez | aibox.im',
       desc: 'AiBOX gizliliği: çerez yok, hesap yok, API anahtarınız makinenizde kalır, günlükler yerelde kalır ve burada sizi tanımlayan hiçbir şey yok.',

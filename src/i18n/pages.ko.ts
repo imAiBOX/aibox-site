@@ -12,6 +12,7 @@ import part4 from './parts/smartscreen.ko.ts';
 import part5 from './parts/gatekeeper.ko.ts';
 import part6 from './parts/netcheck.ko.ts';
 import part7 from './parts/openclaw.ko.ts';
+import part9 from './parts/giveaway.ko.ts';
 import part8 from './parts/collections.ko.ts';
 
 const dict: PagesPartial = {
@@ -303,4 +304,5 @@ export default {
   ...part6,
   ...part7,
   ...part8,
+  ...part9,
 } as PagesPartial;

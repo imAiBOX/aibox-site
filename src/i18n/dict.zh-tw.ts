@@ -175,6 +175,10 @@ const dictZhTw = {
       title: '意見回饋 - 電子郵件與用戶端一鍵回報 | aibox.im',
       desc: '遇到 bug，或安裝卡住不結束？用用戶端的一鍵回報，或寄信到 hi@aibox.im——附上去識別化的診斷資訊最有幫助。',
     },
+    giveaway: {
+      title: "免費搶啟用碼 | aibox.im",
+      desc: "每批限量發放啟用碼：通過人機驗證，點一下「搶一張」，碼只會顯示給搶到的人。先搶先贏。",
+    },
     privacy: {
       title: '隱私權 - 沒有 Cookie、不需要帳號、你的 key 不經過我們 | aibox.im',
       desc: 'AiBOX 隱私權說明：官網沒有 Cookie、不需要帳號，API key 只留在你的機器上，日誌留在本機，也不會用任何東西認出你。',

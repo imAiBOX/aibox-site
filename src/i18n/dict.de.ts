@@ -183,6 +183,10 @@ const dictDe = {
       title: 'Rückmeldung – E-Mail und Ein-Klick-Bericht in der App | aibox.im',
       desc: 'Ein Fehler, eine Installation, die nicht fertig wird? Nutzen Sie den Ein-Klick-Bericht in der App oder schreiben Sie an hi@aibox.im. Diagnosedaten ohne persönliche Angaben helfen uns.',
     },
+    giveaway: {
+      title: "Kostenloser Aktivierungscode-Drop | aibox.im",
+      desc: "Bei jedem Drop wird eine begrenzte Zahl Aktivierungscodes freigegeben. Bestehen Sie die kurze Menschenprüfung und tippen Sie einmal – nur die Person, die den Code erhält, sieht ihn. Wer zuerst kommt, mahlt zuerst.",
+    },
     privacy: {
       title: 'Datenschutz – keine Cookies, kein Konto, Ihr Schlüssel bleibt bei Ihnen | aibox.im',
       desc: 'Datenschutz bei AiBOX: keine Cookies, kein Konto, Ihr API-Schlüssel bleibt auf Ihrem Rechner, Protokolle bleiben lokal – und nichts hier kann Sie identifizieren.',

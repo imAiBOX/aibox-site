@@ -183,6 +183,10 @@ const dictVi = {
       title: 'Góp ý — email và báo cáo trong ứng dụng | aibox.im',
       desc: 'Gặp lỗi hay một bản cài mãi không xong? Hãy dùng báo cáo một cú nhấp trong ứng dụng hoặc gửi email tới hi@aibox.im — thông tin chẩn đoán đã lọc giúp ích nhất.',
     },
+    giveaway: {
+      title: "Phát mã kích hoạt miễn phí | aibox.im",
+      desc: "Mỗi đợt mở ra một số lượng mã kích hoạt giới hạn. Vượt qua xác minh con người, nhấn một lần — chỉ người nhận được mới thấy mã. Ai nhanh người đó thắng.",
+    },
     privacy: {
       title: 'Quyền riêng tư — không cookie, không tài khoản, khoá không đi qua chúng tôi | aibox.im',
       desc: 'Quyền riêng tư của AiBOX: không cookie, không tài khoản, khoá API ở lại trên máy bạn, nhật ký chỉ lưu cục bộ và không có gì ở đây nhận ra bạn.',

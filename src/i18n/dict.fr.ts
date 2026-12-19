@@ -184,6 +184,10 @@ const dictFr = {
       title: 'Votre avis - e-mail et rapport dans l’app | aibox.im',
       desc: 'Un bug, ou une installation qui ne se termine pas ? Utilisez le rapport en un clic dans l’app ou écrivez à hi@aibox.im — des diagnostics expurgés aident beaucoup.',
     },
+    giveaway: {
+      title: "Distribution gratuite de codes d’activation | aibox.im",
+      desc: "À chaque distribution, une série limitée de codes d’activation est libérée. Passez la vérification humaine, cliquez une fois : seul le gagnant voit son code. Premier arrivé, premier servi.",
+    },
     privacy: {
       title: 'Confidentialité - sans cookies, sans compte, votre clé ne passe jamais par nous | aibox.im',
       desc: 'Confidentialité chez AiBOX : pas de cookies, pas de compte, votre clé API reste sur votre machine, les journaux restent en local — et rien ici ne permet de vous identifier.',

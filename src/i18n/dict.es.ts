@@ -183,6 +183,10 @@ const dictEs = {
       title: 'Opiniones: correo y envío desde la app | aibox.im',
       desc: '¿Te has topado con un fallo o con una instalación que no termina? Usa el envío con un clic desde la app o escribe a hi@aibox.im: ayuda mucho incluir el diagnóstico sin datos personales.',
     },
+    giveaway: {
+      title: "Entrega gratuita de códigos de activación | aibox.im",
+      desc: "En cada entrega se libera un lote limitado de códigos. Supera la verificación humana, pulsa una vez y solo quien lo consigue ve su código. El primero que llega se lo queda.",
+    },
     privacy: {
       title: 'Privacidad: sin cookies, sin cuenta, tu clave nunca pasa por nosotros | aibox.im',
       desc: 'La privacidad en AiBOX: sin cookies, sin cuenta, tu clave de API se queda en tu máquina, los registros son locales y nada de lo que hay aquí te identifica.',

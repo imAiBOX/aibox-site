@@ -183,6 +183,10 @@ const dictId = {
       title: 'Masukan - email dan laporan di dalam aplikasi | aibox.im',
       desc: 'Menemukan bug atau pemasangan yang tidak pernah selesai? Pakai laporan sekali klik di dalam aplikasi atau kirim email ke hi@aibox.im — diagnostik yang sudah disensor paling membantu.',
     },
+    giveaway: {
+      title: "Drop kode aktivasi gratis | aibox.im",
+      desc: "Setiap drop melepas sejumlah kode aktivasi terbatas. Lewati verifikasi manusia, ketuk sekali — hanya pemenang yang melihat kodenya. Siapa cepat, dia dapat.",
+    },
     privacy: {
       title: 'Privasi - tanpa cookie, tanpa akun, kunci Anda tidak melewati kami | aibox.im',
       desc: 'Privasi AiBOX: tanpa cookie, tanpa akun, API key Anda tetap di komputer Anda, catatan tetap lokal, dan tidak ada apa pun di sini yang mengenali Anda.',

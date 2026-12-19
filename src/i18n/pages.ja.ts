@@ -12,6 +12,7 @@ import part4 from './parts/smartscreen.ja.ts';
 import part5 from './parts/gatekeeper.ja.ts';
 import part6 from './parts/netcheck.ja.ts';
 import part7 from './parts/openclaw.ja.ts';
+import part9 from './parts/giveaway.ja.ts';
 import part8 from './parts/collections.ja.ts';
 
 const dict: PagesPartial = {
@@ -303,4 +304,5 @@ export default {
   ...part6,
   ...part7,
   ...part8,
+  ...part9,
 } as PagesPartial;
